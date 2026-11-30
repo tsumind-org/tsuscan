@@ -2,7 +2,7 @@
 
 ## Báo lỗ hổng
 
-**KHÔNG mở issue công khai.** Dùng [Báo cáo lỗ hổng riêng tư của GitHub](https://github.com/tsudev-org/tsuscan/security/advisories/new).
+**KHÔNG mở issue công khai.** Dùng [Báo cáo lỗ hổng riêng tư của GitHub](https://github.com/tsumind-org/tsuscan/security/advisories/new).
 Gửi kèm: thành phần (app/máy chủ/web), phiên bản, cách tái hiện, tác động. Phản hồi trong 7 ngày, bản sửa lỗi
 nghiêm trọng trong 30 ngày. Quy trình chung: [`.standards/SECURITY.md`](.standards/SECURITY.md).
 
@@ -18,5 +18,7 @@ nghiêm trọng trong 30 ngày. Quy trình chung: [`.standards/SECURITY.md`](.st
 Mỗi bản phát hành kèm `SHA256SUMS` và chứng thực nguồn gốc bản build:
 
 ```bash
-gh attestation verify <tệp> --repo tsudev-org/tsuscan
+gh attestation verify <tệp> --repo tsumind-org/tsuscan
 ```
+
+Bản phát hành trước 30/11/2026 (khi org GitHub còn tên `tsudev-org`) mang danh tính ký cũ / Releases built before 30/11/2026 carry the old signing identity: dùng / use `tsudev-org/tsuscan` thay cho / instead of `tsumind-org/tsuscan` (TMNC-EXCEPTION).

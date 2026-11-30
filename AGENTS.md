@@ -37,7 +37,7 @@ xuất tại repo `tsudev-standards` theo `.standards/docs/SYNC.md` mục 1.
 ### B.1. Repo này là gì
 
 - **Loại**: app di động + desktop + web app + website + dịch vụ (monorepo, hình trạng B của `PROJECT_STRUCTURE.md`)
-- **Sản phẩm**: Tsu Scan - quét tài liệu xử lý trên thiết bị, OCR tiếng Việt, đồng bộ E2EE. Repo `tsudev-org/tsuscan`.
+- **Sản phẩm**: Tsu Scan - quét tài liệu xử lý trên thiết bị, OCR tiếng Việt, đồng bộ E2EE. Repo `tsumind-org/tsuscan`.
 - **Stack**: Rust (`crates/*`, lõi dùng chung), Flutter (`apps/app`, 6 đích) qua `flutter_rust_bridge`, TypeScript +
   Cloudflare Workers + Hono + D1 + R2 (`services/sync-api`), Astro (`apps/site`). Lý do: `docs/adr/0001-*`.
 - **Hạng xác thực**: B - app có kết nối; dùng ngoại tuyến không cần tài khoản; IdP tsudev.com qua máy chủ (ADR-0003).
