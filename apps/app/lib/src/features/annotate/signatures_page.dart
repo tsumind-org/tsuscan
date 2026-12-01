@@ -121,7 +121,11 @@ class _AddMenu extends StatelessWidget {
     final l = AppLocalizations.of(context);
     return MenuAnchor(
       menuChildren: [
-        MenuItemButton(leadingIcon: const Icon(Icons.gesture), onPressed: () => onPick(false), child: Text(l.signatureDraw)),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.gesture),
+          onPressed: () => onPick(false),
+          child: Text(l.signatureDraw),
+        ),
         MenuItemButton(
           leadingIcon: const Icon(Icons.photo_outlined),
           onPressed: () => onPick(true),
@@ -165,7 +169,10 @@ class _SignatureThumbState extends State<SignatureThumb> {
     child: FutureBuilder<Uint8List>(
       future: _png,
       builder: (_, snap) => snap.hasData
-          ? Padding(padding: const EdgeInsets.all(TsSpace.s1), child: Image.memory(snap.data!, fit: BoxFit.contain))
+          ? Padding(
+              padding: const EdgeInsets.all(TsSpace.s1),
+              child: Image.memory(snap.data!, fit: BoxFit.contain),
+            )
           : const SizedBox.shrink(),
     ),
   );
@@ -202,7 +209,12 @@ Future<String?> createSignature(BuildContext context, {required bool fromPhoto})
       png = await drawSignature(context);
     }
     if (png == null || !context.mounted) return null;
-    final name = await askName(context, title: l.signatureName, label: l.signatureName, initial: l.signatureDefaultName);
+    final name = await askName(
+      context,
+      title: l.signatureName,
+      label: l.signatureName,
+      initial: l.signatureDefaultName,
+    );
     if (name == null || !context.mounted) return null;
     final id = await repo.addSignature(name, png);
     if (context.mounted) showInfo(context, l.signatureSaved);
@@ -252,7 +264,11 @@ Future<Uint8List?> pickSignature(BuildContext context) {
                         if (sheet.mounted) Navigator.of(sheet).pop(png);
                       },
                     ),
-                  ListTile(leading: const Icon(Icons.gesture), title: Text(l.signatureDraw), onTap: () => create(false)),
+                  ListTile(
+                    leading: const Icon(Icons.gesture),
+                    title: Text(l.signatureDraw),
+                    onTap: () => create(false),
+                  ),
                   ListTile(
                     leading: const Icon(Icons.photo_outlined),
                     title: Text(l.signatureFromPhoto),
@@ -270,7 +286,8 @@ Future<Uint8List?> pickSignature(BuildContext context) {
 
 /// Khung ký tay toàn màn hình. Trả PNG nền trong suốt (vẽ ở 3× để nét mịn khi chèn lớn), `null` khi hủy/trống.
 Future<Uint8List?> drawSignature(BuildContext context) =>
-    Navigator.of(context).push(MaterialPageRoute<Uint8List>(fullscreenDialog: true, builder: (_) => const SignaturePad()));
+    Navigator.of(context)
+        .push(MaterialPageRoute<Uint8List>(fullscreenDialog: true, builder: (_) => const SignaturePad()));
 
 /// Khung ký tay.
 class SignaturePad extends StatefulWidget {

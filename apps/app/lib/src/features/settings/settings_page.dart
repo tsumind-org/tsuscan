@@ -122,9 +122,8 @@ class _SettingsPageState extends State<SettingsPage> {
                 ListTile(
                   leading: const Icon(Icons.draw_outlined),
                   title: Text(l.signaturesTitle),
-                  onTap: () => Navigator.of(
-                    context,
-                  ).push(MaterialPageRoute<void>(builder: (_) => const SignaturesPage())),
+                  onTap: () =>
+                      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SignaturesPage())),
                 ),
                 if (lockSupported) ...[
                   section(l.settingsSecurity),

@@ -213,7 +213,9 @@ class _DocumentPageState extends State<DocumentScreen> {
   // ------------------------------------------------------------ thao tác trang (P7a)
 
   Future<void> _annotate(PageInfo page, AnnotateTool tool) => Navigator.of(context).push(
-    MaterialPageRoute<bool>(builder: (_) => AnnotatePage(page: page, initialTool: tool)),
+    MaterialPageRoute<bool>(
+      builder: (_) => AnnotatePage(page: page, initialTool: tool),
+    ),
   );
 
   Future<void> _rotate(PageInfo page, int quarterTurns) =>
@@ -533,7 +535,9 @@ class _PageCard extends StatelessWidget {
               // Khóa theo kích thước ⇒ xoay xong ảnh thu nhỏ được tải lại.
               Expanded(
                 child: PageThumbnail(
-                  key: ValueKey('${page.id}:${page.width}x${page.height}:${AppScope.of(context).changes.pageRevision(page.id)}'),
+                  key: ValueKey(
+                    '${page.id}:${page.width}x${page.height}:${AppScope.of(context).changes.pageRevision(page.id)}',
+                  ),
                   pageId: page.id,
                   aspect: pageAspect(page.width, page.height),
                 ),

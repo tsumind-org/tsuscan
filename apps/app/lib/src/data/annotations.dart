@@ -61,7 +61,9 @@ final class InkStroke extends AnnotationItem {
     't': highlighter ? 'hl' : 'pen',
     'c': color.toARGB32(),
     'w': width,
-    'pts': [for (final p in points) ...[_r(p.dx), _r(p.dy)]],
+    'pts': [
+      for (final p in points) ...[_r(p.dx), _r(p.dy)],
+    ],
   };
 
   @override
@@ -123,8 +125,7 @@ final class TextNote extends AnnotationItem {
   }
 
   @override
-  TextNote translated(double dx, double dy) =>
-      copyWith(position: position.translate(dx, dy));
+  TextNote translated(double dx, double dy) => copyWith(position: position.translate(dx, dy));
 
   TextNote copyWith({Offset? position, double? size, String? text, Color? color}) => TextNote(
     color: color ?? this.color,

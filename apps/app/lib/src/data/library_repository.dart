@@ -326,8 +326,7 @@ final class RustLibraryRepository implements LibraryRepository {
 
   @override
   Future<List<SavedSignature>> listSignatures() async => [
-    for (final s in await _h.listSignatures())
-      SavedSignature(id: s.id, name: s.name, width: s.width, height: s.height),
+    for (final s in await _h.listSignatures()) SavedSignature(id: s.id, name: s.name, width: s.width, height: s.height),
   ];
 
   @override

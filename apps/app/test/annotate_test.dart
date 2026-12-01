@@ -21,7 +21,12 @@ void main() {
           width: 0.004,
           points: [Offset(0.1, 0.2), Offset(0.123456789, 0.4)],
         ),
-        const InkStroke(highlighter: true, color: Color(0x88F9A825), width: 0.025, points: [Offset(0, 0), Offset(1, 1)]),
+        const InkStroke(
+          highlighter: true,
+          color: Color(0x88F9A825),
+          width: 0.025,
+          points: [Offset(0, 0), Offset(1, 1)],
+        ),
         const TextNote(color: Color(0xFFC62828), position: Offset(0.1, 0.1), size: 0.035, text: 'Đã duyệt'),
         SignatureStamp(rect: const Rect.fromLTWH(0.6, 0.8, 0.3, 0.1), png: _png),
       ]);
@@ -40,7 +45,9 @@ void main() {
       for (final bad in [null, '', '{', '[]', '{"v":2,"items":[]}', '{"v":1}']) {
         expect(AnnotationLayer.parse(bad).isEmpty, isTrue, reason: '$bad');
       }
-      final mixed = AnnotationLayer.parse('{"v":1,"items":[{"t":"js"},{"t":"text","c":1,"x":0,"y":0,"s":0.1,"r":0,"text":"a"}]}');
+      final mixed = AnnotationLayer.parse(
+        '{"v":1,"items":[{"t":"js"},{"t":"text","c":1,"x":0,"y":0,"s":0.1,"r":0,"text":"a"}]}',
+      );
       expect(mixed.items.single, isA<TextNote>());
     });
 

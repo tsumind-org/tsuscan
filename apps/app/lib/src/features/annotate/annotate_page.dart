@@ -225,10 +225,7 @@ class _AnnotatePageState extends State<AnnotatePage> {
         final l = AppLocalizations.of(context);
         final text = await _askText(l.annotateTextPrompt);
         if (text == null || !mounted) return;
-        _commit([
-          ..._items,
-          TextNote(color: Color(_color), position: n, size: _textSizes[_thickness], text: text),
-        ]);
+        _commit([..._items, TextNote(color: Color(_color), position: n, size: _textSizes[_thickness], text: text)]);
         setState(() {
           _tool = AnnotateTool.select;
           _selected = _items.length - 1;
@@ -467,11 +464,7 @@ class _AnnotatePageState extends State<AnnotatePage> {
               enabled: !_busy,
               onSelected: (_) => _flatten(),
               itemBuilder: (_) => [
-                PopupMenuItem(
-                  value: 'flatten',
-                  enabled: _items.isNotEmpty,
-                  child: Text(l.annotateFlatten),
-                ),
+                PopupMenuItem(value: 'flatten', enabled: _items.isNotEmpty, child: Text(l.annotateFlatten)),
               ],
             ),
             IconButton(
@@ -642,7 +635,11 @@ class _AnnotatePageState extends State<AnnotatePage> {
             ),
           ],
           if (it is TextNote)
-            TextButton.icon(onPressed: _editSelectedText, icon: const Icon(Icons.edit_outlined), label: Text(l.toolText)),
+            TextButton.icon(
+              onPressed: _editSelectedText,
+              icon: const Icon(Icons.edit_outlined),
+              label: Text(l.toolText),
+            ),
           TextButton.icon(
             onPressed: _deleteSelected,
             style: TextButton.styleFrom(foregroundColor: p.danger),

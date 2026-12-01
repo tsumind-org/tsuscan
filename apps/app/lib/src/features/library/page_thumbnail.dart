@@ -13,13 +13,7 @@ import '../annotate/annotation_painter.dart';
 double pageAspect(int width, int height) => width > 0 && height > 0 ? width / height : 0.7071;
 
 class PageThumbnail extends StatefulWidget {
-  const PageThumbnail({
-    super.key,
-    required this.pageId,
-    this.maxSide = 320,
-    this.fit = BoxFit.cover,
-    this.aspect,
-  });
+  const PageThumbnail({super.key, required this.pageId, this.maxSide = 320, this.fit = BoxFit.cover, this.aspect});
   final String pageId;
   final int maxSide;
   final BoxFit fit;
