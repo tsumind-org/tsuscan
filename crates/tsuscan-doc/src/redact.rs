@@ -6,39 +6,15 @@
 //!    thì bỏ cả dòng (ước lượng ký tự kém tin cậy ⇒ chọn che thừa thay vì lộ).
 //! 3. Bộ xuất PDF ghi lại ảnh + chữ từ mô hình đã che, không sao chép đối tượng PDF gốc nào ⇒ không còn bản cũ.
 
-use image::{DynamicImage, GenericImage, Rgba};
 use tsuscan_imaging::{Point, Quad};
 use tsuscan_ml::ocr::OcrLine;
 
 use crate::model::Page;
 
-/// Hình chữ nhật trục thẳng theo điểm ảnh của ảnh trang.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Rect {
-    /// Trái.
-    pub x: f64,
-    /// Trên.
-    pub y: f64,
-    /// Rộng.
-    pub w: f64,
-    /// Cao.
-    pub h: f64,
-}
+pub use tsuscan_imaging::annotate::Rect;
 
-impl Rect {
-    /// Tạo hình chữ nhật.
-    #[must_use]
-    pub const fn new(x: f64, y: f64, w: f64, h: f64) -> Self {
-        Self { x, y, w, h }
-    }
-
-    fn valid(&self) -> bool {
-        [self.x, self.y, self.w, self.h].iter().all(|v| v.is_finite()) && self.w > 0.0 && self.h > 0.0
-    }
-
-    fn overlaps_y(&self, y0: f64, y1: f64) -> bool {
-        y0 < self.y + self.h && y1 > self.y
-    }
+fn overlaps_y(r: &Rect, y0: f64, y1: f64) -> bool {
+    y0 < r.y + r.h && y1 > r.y
 }
 
 /// Báo cáo sau khi che.
@@ -90,7 +66,7 @@ fn cut_line(line: &OcrLine, rects: &[Rect]) -> (Vec<OcrLine>, bool) {
     let (x0, y0, x1, y1) = bounds(&line.quad);
     let hits: Vec<&Rect> = rects
         .iter()
-        .filter(|r| r.overlaps_y(y0, y1) && x0 < r.x + r.w && x1 > r.x)
+        .filter(|r| overlaps_y(r, y0, y1) && x0 < r.x + r.w && x1 > r.x)
         .collect();
     if hits.is_empty() {
         return (vec![line.clone()], false);
@@ -137,23 +113,9 @@ fn cut_line(line: &OcrLine, rects: &[Rect]) -> (Vec<OcrLine>, bool) {
     (out, true)
 }
 
-fn paint(img: &mut DynamicImage, r: &Rect) {
-    let (w, h) = (f64::from(img.width()), f64::from(img.height()));
-    // Nới 1 điểm ảnh để không sót viền khử răng cưa.
-    let xa = (r.x - 1.0).floor().clamp(0.0, w) as u32;
-    let ya = (r.y - 1.0).floor().clamp(0.0, h) as u32;
-    let xb = (r.x + r.w + 1.0).ceil().clamp(0.0, w) as u32;
-    let yb = (r.y + r.h + 1.0).ceil().clamp(0.0, h) as u32;
-    for y in ya..yb {
-        for x in xa..xb {
-            img.put_pixel(x, y, Rgba([0, 0, 0, 255]));
-        }
-    }
-}
-
 /// Che các vùng trên trang: tô đen điểm ảnh và cắt chữ OCR tương ứng. Vùng không hợp lệ bị bỏ qua.
 pub fn redact(page: &mut Page, rects: &[Rect]) -> RedactReport {
-    let rects: Vec<Rect> = rects.iter().copied().filter(Rect::valid).collect();
+    let rects: Vec<Rect> = rects.iter().copied().filter(Rect::is_valid).collect();
     let mut report = RedactReport {
         regions: rects.len(),
         ..RedactReport::default()
@@ -161,16 +123,7 @@ pub fn redact(page: &mut Page, rects: &[Rect]) -> RedactReport {
     if rects.is_empty() {
         return report;
     }
-    // Ảnh 16 bit/float hiếm gặp: quy về RGB8 trước khi tô để chắc chắn ghi đè được.
-    if !matches!(
-        page.image,
-        DynamicImage::ImageLuma8(_) | DynamicImage::ImageRgb8(_) | DynamicImage::ImageRgba8(_)
-    ) {
-        page.image = DynamicImage::ImageRgb8(page.image.to_rgb8());
-    }
-    for r in &rects {
-        paint(&mut page.image, r);
-    }
+    tsuscan_imaging::annotate::redact(&mut page.image, &rects);
     if let Some(ocr) = page.ocr.as_mut() {
         let mut lines = Vec::with_capacity(ocr.lines.len());
         for l in &ocr.lines {
@@ -231,6 +184,7 @@ pub fn find_text(page: &Page, needle: &str) -> Vec<Rect> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use image::DynamicImage;
     use tsuscan_ml::OcrPageResult;
 
     fn line(text: &str, x0: f64, y0: f64, x1: f64, y1: f64) -> OcrLine {

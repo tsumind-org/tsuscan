@@ -6,6 +6,7 @@ import '../../data/library_repository.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/feedback.dart';
 import '../../utils/format.dart';
+import '../annotate/annotate_page.dart';
 import 'import_images.dart';
 import 'page_thumbnail.dart';
 
@@ -211,6 +212,10 @@ class _DocumentPageState extends State<DocumentScreen> {
 
   // ------------------------------------------------------------ thao tác trang (P7a)
 
+  Future<void> _annotate(PageInfo page, AnnotateTool tool) => Navigator.of(context).push(
+    MaterialPageRoute<bool>(builder: (_) => AnnotatePage(page: page, initialTool: tool)),
+  );
+
   Future<void> _rotate(PageInfo page, int quarterTurns) =>
       _run(() => _app.repository.rotatePage(page.id, quarterTurns));
 
@@ -306,6 +311,14 @@ class _DocumentPageState extends State<DocumentScreen> {
             title: Text(l.documentPageLabel(page.position + 1)),
             actions: [
               IconButton(
+                tooltip: l.pageAnnotate,
+                icon: const Icon(Icons.draw_outlined),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  _annotate(page, AnnotateTool.pen);
+                },
+              ),
+              IconButton(
                 tooltip: l.actionDelete,
                 icon: const Icon(Icons.delete_outline),
                 onPressed: () async {
@@ -322,7 +335,12 @@ class _DocumentPageState extends State<DocumentScreen> {
                 child: InteractiveViewer(
                   maxScale: 6,
                   child: Center(
-                    child: PageThumbnail(pageId: page.id, maxSide: 1024, fit: BoxFit.contain),
+                    child: PageThumbnail(
+                      pageId: page.id,
+                      maxSide: 1024,
+                      fit: BoxFit.contain,
+                      aspect: pageAspect(page.width, page.height),
+                    ),
                   ),
                 ),
               ),
@@ -346,6 +364,8 @@ class _DocumentPageState extends State<DocumentScreen> {
       tooltip: l.pageActions,
       icon: Icon(Icons.more_vert, size: 18, color: p.textSecondary),
       onSelected: (v) => switch (v) {
+        'annotate' => _annotate(page, AnnotateTool.pen),
+        'redact' => _annotate(page, AnnotateTool.redact),
         'right' => _rotate(page, 1),
         'left' => _rotate(page, 3),
         'earlier' => _shift(page, -1),
@@ -355,6 +375,9 @@ class _DocumentPageState extends State<DocumentScreen> {
         _ => _deletePage(page),
       },
       itemBuilder: (_) => [
+        PopupMenuItem(value: 'annotate', child: _menuRow(Icons.draw_outlined, l.pageAnnotate)),
+        PopupMenuItem(value: 'redact', child: _menuRow(Icons.hide_source, l.pageRedact)),
+        const PopupMenuDivider(),
         PopupMenuItem(value: 'right', child: _menuRow(Icons.rotate_right, l.pageRotateRight)),
         PopupMenuItem(value: 'left', child: _menuRow(Icons.rotate_left, l.pageRotateLeft)),
         PopupMenuItem(value: 'earlier', enabled: index > 0, child: _menuRow(Icons.arrow_back, l.pageMoveEarlier)),
@@ -509,7 +532,11 @@ class _PageCard extends StatelessWidget {
             children: [
               // Khóa theo kích thước ⇒ xoay xong ảnh thu nhỏ được tải lại.
               Expanded(
-                child: PageThumbnail(key: ValueKey('${page.id}:${page.width}x${page.height}'), pageId: page.id),
+                child: PageThumbnail(
+                  key: ValueKey('${page.id}:${page.width}x${page.height}:${AppScope.of(context).changes.pageRevision(page.id)}'),
+                  pageId: page.id,
+                  aspect: pageAspect(page.width, page.height),
+                ),
               ),
               Divider(height: 1, color: p.border),
               Row(

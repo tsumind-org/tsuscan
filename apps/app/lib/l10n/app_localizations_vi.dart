@@ -717,4 +717,171 @@ class AppLocalizationsVi extends AppLocalizations {
   String documentMerged(int count, String title) {
     return 'Đã ghép $count trang từ \"$title\"';
   }
+
+  @override
+  String get pageAnnotate => 'Chú thích & ký';
+
+  @override
+  String get pageRedact => 'Che thông tin';
+
+  @override
+  String annotateTitle(int page) {
+    return 'Chú thích trang $page';
+  }
+
+  @override
+  String get toolPen => 'Bút';
+
+  @override
+  String get toolHighlighter => 'Đánh dấu';
+
+  @override
+  String get toolText => 'Văn bản';
+
+  @override
+  String get toolSignature => 'Chữ ký';
+
+  @override
+  String get toolSelect => 'Chọn & di chuyển';
+
+  @override
+  String get toolEraser => 'Tẩy';
+
+  @override
+  String get toolRedact => 'Che';
+
+  @override
+  String get annotateRedo => 'Làm lại';
+
+  @override
+  String annotateColor(String name) {
+    return 'Màu $name';
+  }
+
+  @override
+  String get colorBlack => 'đen';
+
+  @override
+  String get colorBlue => 'xanh dương';
+
+  @override
+  String get colorRed => 'đỏ';
+
+  @override
+  String get colorGreen => 'xanh lá';
+
+  @override
+  String get colorYellow => 'vàng';
+
+  @override
+  String get annotateThickness => 'Độ dày';
+
+  @override
+  String get annotateSize => 'Cỡ';
+
+  @override
+  String get annotateTextPrompt => 'Nội dung văn bản';
+
+  @override
+  String get annotateDeleteItem => 'Xóa đối tượng';
+
+  @override
+  String get annotateSelectHint => 'Chạm vào chữ hoặc chữ ký để chọn, kéo để di chuyển';
+
+  @override
+  String get annotateFlatten => 'Làm phẳng vào ảnh';
+
+  @override
+  String get annotateFlattenTitle => 'Làm phẳng chú thích?';
+
+  @override
+  String get annotateFlattenBody => 'Chú thích và chữ ký sẽ được in hẳn vào ảnh trang, không sửa hay gỡ được nữa.';
+
+  @override
+  String get annotateFlattenDone => 'Đã làm phẳng chú thích vào ảnh';
+
+  @override
+  String get annotateDiscardTitle => 'Bỏ thay đổi?';
+
+  @override
+  String get annotateDiscardBody => 'Các chú thích chưa lưu sẽ mất.';
+
+  @override
+  String get annotateDiscard => 'Bỏ';
+
+  @override
+  String get annotateSaved => 'Đã lưu chú thích';
+
+  @override
+  String get redactHint => 'Kéo để khoanh vùng cần che';
+
+  @override
+  String redactApply(int count) {
+    return 'Che $count vùng';
+  }
+
+  @override
+  String get redactClear => 'Bỏ các vùng đã khoanh';
+
+  @override
+  String redactConfirmTitle(int count) {
+    return 'Che vĩnh viễn $count vùng?';
+  }
+
+  @override
+  String get redactConfirmBody =>
+      'Điểm ảnh trong vùng che bị xóa hẳn và thay bằng màu đen. Chữ nhận dạng (OCR) của trang cũng bị xóa để không còn chữ trong vùng che. Không thể hoàn tác.';
+
+  @override
+  String get redactConfirmAction => 'Che vĩnh viễn';
+
+  @override
+  String redactDone(int count) {
+    return 'Đã che $count vùng';
+  }
+
+  @override
+  String get signaturesTitle => 'Chữ ký của tôi';
+
+  @override
+  String get signaturesEmpty => 'Chưa có chữ ký';
+
+  @override
+  String get signaturesEmptyBody => 'Vẽ chữ ký hoặc chụp chữ ký trên giấy. Chữ ký được mã hóa trong kho trên máy này.';
+
+  @override
+  String get signaturesBody =>
+      'Chữ ký được mã hóa trong kho trên máy. Đây là chữ ký hình (như ký tay lên bản in), không phải chữ ký số.';
+
+  @override
+  String get signatureDraw => 'Vẽ chữ ký';
+
+  @override
+  String get signatureFromPhoto => 'Từ ảnh chụp chữ ký';
+
+  @override
+  String get signatureName => 'Tên chữ ký';
+
+  @override
+  String get signatureDefaultName => 'Chữ ký';
+
+  @override
+  String get signatureClear => 'Xóa nét';
+
+  @override
+  String get signaturePadHint => 'Ký vào khung bên dưới';
+
+  @override
+  String signatureDeleteTitle(String name) {
+    return 'Xóa chữ ký \"$name\"?';
+  }
+
+  @override
+  String get signatureDeleteBody => 'Chữ ký đã chèn vào tài liệu không bị ảnh hưởng.';
+
+  @override
+  String get signatureSaved => 'Đã lưu chữ ký';
+
+  @override
+  String get signaturePick => 'Chọn chữ ký để chèn';
 }

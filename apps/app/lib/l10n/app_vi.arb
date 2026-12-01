@@ -469,5 +469,98 @@
         "type": "String"
       }
     }
-  }
+  },
+  "pageAnnotate": "Chú thích & ký",
+  "pageRedact": "Che thông tin",
+  "annotateTitle": "Chú thích trang {page}",
+  "@annotateTitle": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "toolPen": "Bút",
+  "toolHighlighter": "Đánh dấu",
+  "toolText": "Văn bản",
+  "toolSignature": "Chữ ký",
+  "toolSelect": "Chọn & di chuyển",
+  "toolEraser": "Tẩy",
+  "toolRedact": "Che",
+  "annotateRedo": "Làm lại",
+  "annotateColor": "Màu {name}",
+  "@annotateColor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "colorBlack": "đen",
+  "colorBlue": "xanh dương",
+  "colorRed": "đỏ",
+  "colorGreen": "xanh lá",
+  "colorYellow": "vàng",
+  "annotateThickness": "Độ dày",
+  "annotateSize": "Cỡ",
+  "annotateTextPrompt": "Nội dung văn bản",
+  "annotateDeleteItem": "Xóa đối tượng",
+  "annotateSelectHint": "Chạm vào chữ hoặc chữ ký để chọn, kéo để di chuyển",
+  "annotateFlatten": "Làm phẳng vào ảnh",
+  "annotateFlattenTitle": "Làm phẳng chú thích?",
+  "annotateFlattenBody": "Chú thích và chữ ký sẽ được in hẳn vào ảnh trang, không sửa hay gỡ được nữa.",
+  "annotateFlattenDone": "Đã làm phẳng chú thích vào ảnh",
+  "annotateDiscardTitle": "Bỏ thay đổi?",
+  "annotateDiscardBody": "Các chú thích chưa lưu sẽ mất.",
+  "annotateDiscard": "Bỏ",
+  "annotateSaved": "Đã lưu chú thích",
+  "redactHint": "Kéo để khoanh vùng cần che",
+  "redactApply": "Che {count} vùng",
+  "@redactApply": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "redactClear": "Bỏ các vùng đã khoanh",
+  "redactConfirmTitle": "Che vĩnh viễn {count} vùng?",
+  "@redactConfirmTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "redactConfirmBody": "Điểm ảnh trong vùng che bị xóa hẳn và thay bằng màu đen. Chữ nhận dạng (OCR) của trang cũng bị xóa để không còn chữ trong vùng che. Không thể hoàn tác.",
+  "redactConfirmAction": "Che vĩnh viễn",
+  "redactDone": "Đã che {count} vùng",
+  "@redactDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "signaturesTitle": "Chữ ký của tôi",
+  "signaturesEmpty": "Chưa có chữ ký",
+  "signaturesEmptyBody": "Vẽ chữ ký hoặc chụp chữ ký trên giấy. Chữ ký được mã hóa trong kho trên máy này.",
+  "signaturesBody": "Chữ ký được mã hóa trong kho trên máy. Đây là chữ ký hình (như ký tay lên bản in), không phải chữ ký số.",
+  "signatureDraw": "Vẽ chữ ký",
+  "signatureFromPhoto": "Từ ảnh chụp chữ ký",
+  "signatureName": "Tên chữ ký",
+  "signatureDefaultName": "Chữ ký",
+  "signatureClear": "Xóa nét",
+  "signaturePadHint": "Ký vào khung bên dưới",
+  "signatureDeleteTitle": "Xóa chữ ký \"{name}\"?",
+  "@signatureDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "signatureDeleteBody": "Chữ ký đã chèn vào tài liệu không bị ảnh hưởng.",
+  "signatureSaved": "Đã lưu chữ ký",
+  "signaturePick": "Chọn chữ ký để chèn"
 }

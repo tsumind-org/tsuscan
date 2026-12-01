@@ -3093,6 +3093,8 @@ dependencies = [
  "getrandom",
  "image",
  "rxing",
+ "serde",
+ "serde_json",
  "subtle",
  "tsuscan-imaging",
  "tsuscan-vault",

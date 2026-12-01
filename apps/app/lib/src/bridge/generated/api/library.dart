@@ -10,8 +10,8 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 import 'scan.dart';
 
-// These functions are ignored because they are not marked as `pub`: `clean_name`, `doc_dto`, `encode_jpeg`, `key_from`, `lock`, `now_ms`, `vault_page_document`, `wrap`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+// These functions are ignored because they are not marked as `pub`: `clean_name`, `doc_dto`, `encode_jpeg`, `key_from`, `lock`, `now_ms`, `page_text`, `vault_page_document`, `wrap`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
 /// Sinh khóa CSDL 32 byte ngẫu nhiên (app cất vào kho bí mật của thiết bị).
 ///
@@ -35,6 +35,13 @@ abstract class LibraryHandle implements RustOpaqueInterface {
     required List<double> corners,
     required String filter,
   });
+
+  /// Lưu chữ ký: ảnh (PNG vẽ tay hoặc từ `signature_from_photo`) được giải mã có giới hạn, cắt viền trong suốt, co
+  /// cạnh dài ≤ 1600 và mã hóa lại PNG (bỏ siêu dữ liệu) trước khi vào kho. Trả id.
+  ///
+  /// # Errors
+  /// `InvalidInput` (tên rỗng/quá dài, ảnh trống, đã đủ 50 chữ ký), `UnsupportedImage`, `Storage`.
+  Future<String> addSignature({required String name, required List<int> png});
 
   /// Tạo kho mới (lần chạy đầu). Không bao giờ ghi đè kho có sẵn.
   ///
@@ -80,6 +87,12 @@ abstract class LibraryHandle implements RustOpaqueInterface {
   /// `NotFound`, `Storage`.
   Future<void> deletePage({required String pageId});
 
+  /// Xóa hẳn chữ ký lưu sẵn (chữ ký đã chèn vào trang không bị ảnh hưởng - được nhúng trong lớp chú thích).
+  ///
+  /// # Errors
+  /// `NotFound`, `Storage`.
+  Future<void> deleteSignature({required String id});
+
   /// Xóa nhãn.
   ///
   /// # Errors
@@ -97,6 +110,13 @@ abstract class LibraryHandle implements RustOpaqueInterface {
   /// # Errors
   /// `Storage`.
   Future<List<TagDto>> documentTags({required String documentId});
+
+  /// Làm phẳng: trộn `overlay_png` (lớp chú thích Dart đã vẽ, RGBA, cùng tỉ lệ trang) vào ảnh trang, ghi ảnh mới
+  /// (tệp cũ xóa hẳn) và bỏ lớp chú thích. Chữ OCR giữ nguyên. Không hoàn tác được.
+  ///
+  /// # Errors
+  /// `InvalidInput` (lớp sai tỉ lệ), `UnsupportedImage`, `NotFound`, `Storage`.
+  Future<void> flattenPage({required String pageId, required List<int> overlayPng});
 
   /// Nhập một ảnh (JPEG/PNG/WebP) làm trang cuối: giải mã có giới hạn, xoay theo EXIF rồi mã hóa lại JPEG - siêu
   /// dữ liệu gốc (vị trí GPS, máy chụp) bị bỏ. Trả id trang.
@@ -128,6 +148,12 @@ abstract class LibraryHandle implements RustOpaqueInterface {
   /// # Errors
   /// `Storage`.
   Future<List<PageDto>> listPages({required String documentId});
+
+  /// Chữ ký lưu sẵn, mới nhất trước.
+  ///
+  /// # Errors
+  /// `Storage`.
+  Future<List<SignatureDto>> listSignatures();
 
   /// Danh sách nhãn.
   ///
@@ -161,6 +187,12 @@ abstract class LibraryHandle implements RustOpaqueInterface {
   static Future<LibraryHandle> open({required String root, required List<int> dbKey}) =>
       RustLib.instance.api.crateApiLibraryLibraryHandleOpen(root: root, dbKey: dbKey);
 
+  /// Lớp chú thích JSON của trang (`None` = chưa có). Định dạng: `api::annotate`.
+  ///
+  /// # Errors
+  /// `NotFound`, `Storage`.
+  Future<String?> pageAnnotations({required String pageId});
+
   /// Ảnh trang đầy đủ (byte đã giải mã khỏi tệp mã hóa) - để xem phóng to/xuất.
   ///
   /// # Errors
@@ -186,6 +218,14 @@ abstract class LibraryHandle implements RustOpaqueInterface {
   /// `Storage`.
   Future<int> purgeTrash({required bool expiredOnly});
 
+  /// Che thông tin XÓA HẲN: tô đen các vùng `rects` (mỗi vùng 4 số x, y, rộng, cao chuẩn hóa 0..1 theo trang) ngay
+  /// trên điểm ảnh, ghi ảnh mới bằng FK mới, xóa hẳn tệp cũ (FK cũ bị xóa ⇒ bản mã cũ vô dụng) và bỏ toàn bộ chữ OCR
+  /// của trang (P7c chạy lại OCR trên ảnh đã che ⇒ chữ vùng che không thể còn). Trả số vùng đã che.
+  ///
+  /// # Errors
+  /// `InvalidInput` (rỗng/sai số lượng/quá nhiều vùng), `NotFound`, `Storage`.
+  Future<int> redactPage({required String pageId, required List<double> rects});
+
   /// Đổi tên tài liệu.
   ///
   /// # Errors
@@ -197,6 +237,12 @@ abstract class LibraryHandle implements RustOpaqueInterface {
   /// # Errors
   /// `InvalidInput`, `NotFound`, `Storage`.
   Future<void> renameFolder({required String id, required String name});
+
+  /// Đổi tên chữ ký.
+  ///
+  /// # Errors
+  /// `InvalidInput`, `NotFound`, `Storage`.
+  Future<void> renameSignature({required String id, required String name});
 
   /// Sắp lại trang của tài liệu: `order` là hoán vị đúng của mọi trang.
   ///
@@ -223,11 +269,23 @@ abstract class LibraryHandle implements RustOpaqueInterface {
   /// `Storage`.
   Future<List<SearchHitDto>> search({required String query, required int limit});
 
+  /// Lưu lớp chú thích (kiểm hợp lệ + giới hạn trong Rust; rỗng/`None` = xóa lớp). Ảnh gốc không đổi.
+  ///
+  /// # Errors
+  /// `InvalidInput` (sai định dạng/vượt giới hạn), `NotFound`, `Storage`.
+  Future<void> setPageAnnotations({required String pageId, String? json});
+
   /// Gắn/gỡ nhãn khỏi tài liệu.
   ///
   /// # Errors
   /// `NotFound`, `Storage`.
   Future<void> setTag({required String documentId, required String tagId, required bool on_});
+
+  /// PNG của chữ ký.
+  ///
+  /// # Errors
+  /// `NotFound`, `Storage`.
+  Future<Uint8List> signaturePng({required String id});
 
   /// Bỏ tài liệu vào thùng rác (tự xóa hẳn sau 30 ngày).
   ///
@@ -395,6 +453,46 @@ class SearchHitDto {
           title == other.title &&
           score == other.score &&
           accentExact == other.accentExact;
+}
+
+/// Chữ ký lưu sẵn (DTO).
+class SignatureDto {
+  /// Id.
+  final String id;
+
+  /// Tên.
+  final String name;
+
+  /// Rộng (px).
+  final int width;
+
+  /// Cao (px).
+  final int height;
+
+  /// Lúc tạo (ms Unix).
+  final PlatformInt64 createdMs;
+
+  const SignatureDto({
+    required this.id,
+    required this.name,
+    required this.width,
+    required this.height,
+    required this.createdMs,
+  });
+
+  @override
+  int get hashCode => id.hashCode ^ name.hashCode ^ width.hashCode ^ height.hashCode ^ createdMs.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SignatureDto &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          width == other.width &&
+          height == other.height &&
+          createdMs == other.createdMs;
 }
 
 /// Nhãn (DTO).

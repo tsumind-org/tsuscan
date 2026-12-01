@@ -4,6 +4,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../app_scope.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/feedback.dart';
+import '../annotate/signatures_page.dart';
 import '../lock/pin_setup.dart';
 
 /// Phiên bản app hiển thị (khớp pubspec `version`).
@@ -117,6 +118,13 @@ class _SettingsPageState extends State<SettingsPage> {
                       const RadioListTile(value: 'en', title: Text('English')),
                     ],
                   ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.draw_outlined),
+                  title: Text(l.signaturesTitle),
+                  onTap: () => Navigator.of(
+                    context,
+                  ).push(MaterialPageRoute<void>(builder: (_) => const SignaturesPage())),
                 ),
                 if (lockSupported) ...[
                   section(l.settingsSecurity),

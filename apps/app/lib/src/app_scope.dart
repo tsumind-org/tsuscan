@@ -38,9 +38,20 @@ class AppScope extends InheritedWidget {
 /// Bộ đếm thay đổi dữ liệu thư viện.
 class LibraryChanges extends ChangeNotifier {
   int _rev = 0;
+  final _pageRev = <String, int>{};
   int get revision => _rev;
+
+  /// Lần sửa ảnh/lớp chú thích của trang (che, làm phẳng, chú thích) - khóa ảnh thu nhỏ để tải lại khi cùng kích thước.
+  int pageRevision(String pageId) => _pageRev[pageId] ?? 0;
+
   void bump() {
     _rev++;
     notifyListeners();
+  }
+
+  /// Báo ảnh/lớp chú thích của trang vừa đổi.
+  void touchPage(String pageId) {
+    _pageRev[pageId] = pageRevision(pageId) + 1;
+    bump();
   }
 }

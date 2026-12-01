@@ -1315,6 +1315,312 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã ghép {count} trang từ \"{title}\"'**
   String documentMerged(int count, String title);
+
+  /// No description provided for @pageAnnotate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chú thích & ký'**
+  String get pageAnnotate;
+
+  /// No description provided for @pageRedact.
+  ///
+  /// In vi, this message translates to:
+  /// **'Che thông tin'**
+  String get pageRedact;
+
+  /// No description provided for @annotateTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chú thích trang {page}'**
+  String annotateTitle(int page);
+
+  /// No description provided for @toolPen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bút'**
+  String get toolPen;
+
+  /// No description provided for @toolHighlighter.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh dấu'**
+  String get toolHighlighter;
+
+  /// No description provided for @toolText.
+  ///
+  /// In vi, this message translates to:
+  /// **'Văn bản'**
+  String get toolText;
+
+  /// No description provided for @toolSignature.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chữ ký'**
+  String get toolSignature;
+
+  /// No description provided for @toolSelect.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn & di chuyển'**
+  String get toolSelect;
+
+  /// No description provided for @toolEraser.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tẩy'**
+  String get toolEraser;
+
+  /// No description provided for @toolRedact.
+  ///
+  /// In vi, this message translates to:
+  /// **'Che'**
+  String get toolRedact;
+
+  /// No description provided for @annotateRedo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Làm lại'**
+  String get annotateRedo;
+
+  /// No description provided for @annotateColor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Màu {name}'**
+  String annotateColor(String name);
+
+  /// No description provided for @colorBlack.
+  ///
+  /// In vi, this message translates to:
+  /// **'đen'**
+  String get colorBlack;
+
+  /// No description provided for @colorBlue.
+  ///
+  /// In vi, this message translates to:
+  /// **'xanh dương'**
+  String get colorBlue;
+
+  /// No description provided for @colorRed.
+  ///
+  /// In vi, this message translates to:
+  /// **'đỏ'**
+  String get colorRed;
+
+  /// No description provided for @colorGreen.
+  ///
+  /// In vi, this message translates to:
+  /// **'xanh lá'**
+  String get colorGreen;
+
+  /// No description provided for @colorYellow.
+  ///
+  /// In vi, this message translates to:
+  /// **'vàng'**
+  String get colorYellow;
+
+  /// No description provided for @annotateThickness.
+  ///
+  /// In vi, this message translates to:
+  /// **'Độ dày'**
+  String get annotateThickness;
+
+  /// No description provided for @annotateSize.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cỡ'**
+  String get annotateSize;
+
+  /// No description provided for @annotateTextPrompt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung văn bản'**
+  String get annotateTextPrompt;
+
+  /// No description provided for @annotateDeleteItem.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa đối tượng'**
+  String get annotateDeleteItem;
+
+  /// No description provided for @annotateSelectHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chạm vào chữ hoặc chữ ký để chọn, kéo để di chuyển'**
+  String get annotateSelectHint;
+
+  /// No description provided for @annotateFlatten.
+  ///
+  /// In vi, this message translates to:
+  /// **'Làm phẳng vào ảnh'**
+  String get annotateFlatten;
+
+  /// No description provided for @annotateFlattenTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Làm phẳng chú thích?'**
+  String get annotateFlattenTitle;
+
+  /// No description provided for @annotateFlattenBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chú thích và chữ ký sẽ được in hẳn vào ảnh trang, không sửa hay gỡ được nữa.'**
+  String get annotateFlattenBody;
+
+  /// No description provided for @annotateFlattenDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã làm phẳng chú thích vào ảnh'**
+  String get annotateFlattenDone;
+
+  /// No description provided for @annotateDiscardTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ thay đổi?'**
+  String get annotateDiscardTitle;
+
+  /// No description provided for @annotateDiscardBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các chú thích chưa lưu sẽ mất.'**
+  String get annotateDiscardBody;
+
+  /// No description provided for @annotateDiscard.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ'**
+  String get annotateDiscard;
+
+  /// No description provided for @annotateSaved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu chú thích'**
+  String get annotateSaved;
+
+  /// No description provided for @redactHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kéo để khoanh vùng cần che'**
+  String get redactHint;
+
+  /// No description provided for @redactApply.
+  ///
+  /// In vi, this message translates to:
+  /// **'Che {count} vùng'**
+  String redactApply(int count);
+
+  /// No description provided for @redactClear.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ các vùng đã khoanh'**
+  String get redactClear;
+
+  /// No description provided for @redactConfirmTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Che vĩnh viễn {count} vùng?'**
+  String redactConfirmTitle(int count);
+
+  /// No description provided for @redactConfirmBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm ảnh trong vùng che bị xóa hẳn và thay bằng màu đen. Chữ nhận dạng (OCR) của trang cũng bị xóa để không còn chữ trong vùng che. Không thể hoàn tác.'**
+  String get redactConfirmBody;
+
+  /// No description provided for @redactConfirmAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Che vĩnh viễn'**
+  String get redactConfirmAction;
+
+  /// No description provided for @redactDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã che {count} vùng'**
+  String redactDone(int count);
+
+  /// No description provided for @signaturesTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chữ ký của tôi'**
+  String get signaturesTitle;
+
+  /// No description provided for @signaturesEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có chữ ký'**
+  String get signaturesEmpty;
+
+  /// No description provided for @signaturesEmptyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vẽ chữ ký hoặc chụp chữ ký trên giấy. Chữ ký được mã hóa trong kho trên máy này.'**
+  String get signaturesEmptyBody;
+
+  /// No description provided for @signaturesBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chữ ký được mã hóa trong kho trên máy. Đây là chữ ký hình (như ký tay lên bản in), không phải chữ ký số.'**
+  String get signaturesBody;
+
+  /// No description provided for @signatureDraw.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vẽ chữ ký'**
+  String get signatureDraw;
+
+  /// No description provided for @signatureFromPhoto.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ ảnh chụp chữ ký'**
+  String get signatureFromPhoto;
+
+  /// No description provided for @signatureName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên chữ ký'**
+  String get signatureName;
+
+  /// No description provided for @signatureDefaultName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chữ ký'**
+  String get signatureDefaultName;
+
+  /// No description provided for @signatureClear.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa nét'**
+  String get signatureClear;
+
+  /// No description provided for @signaturePadHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ký vào khung bên dưới'**
+  String get signaturePadHint;
+
+  /// No description provided for @signatureDeleteTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa chữ ký \"{name}\"?'**
+  String signatureDeleteTitle(String name);
+
+  /// No description provided for @signatureDeleteBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chữ ký đã chèn vào tài liệu không bị ảnh hưởng.'**
+  String get signatureDeleteBody;
+
+  /// No description provided for @signatureSaved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu chữ ký'**
+  String get signatureSaved;
+
+  /// No description provided for @signaturePick.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn chữ ký để chèn'**
+  String get signaturePick;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

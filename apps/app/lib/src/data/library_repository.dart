@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import '../bridge/generated/api/annotate.dart' as ffi_annotate;
 import '../bridge/generated/api/library.dart' as ffi;
 import '../bridge/generated/api/library.dart' show FolderDto, SearchHitDto, TagDto;
 import '../bridge/generated/api/text.dart';
@@ -65,6 +66,15 @@ final class TrashedDocument {
   final Document document;
   final int trashedMs;
   final int purgeAtMs;
+}
+
+/// Chữ ký lưu sẵn (ảnh lấy riêng qua [LibraryRepository.signaturePng]).
+final class SavedSignature {
+  const SavedSignature({required this.id, required this.name, required this.width, required this.height});
+  final String id;
+  final String name;
+  final int width;
+  final int height;
 }
 
 /// Số ngày tài liệu nằm trong thùng rác trước khi bị xóa hẳn (khớp `TRASH_RETENTION_DAYS` của kho).
@@ -156,6 +166,29 @@ abstract interface class LibraryRepository {
   Future<void> movePages(List<String> pageIds, String targetDocumentId, {int? at});
 
   Future<List<SearchHitDto>> search(String query, {int limit = 200});
+
+  // ---- P7b: chú thích, che, chữ ký
+
+  /// Lớp chú thích JSON của trang (`null` = chưa có). Định dạng: `data/annotations.dart`.
+  Future<String?> pageAnnotations(String pageId);
+
+  /// Lưu lớp chú thích (`null`/rỗng = xóa). Ảnh gốc không đổi.
+  Future<void> setPageAnnotations(String pageId, String? json);
+
+  /// Trộn lớp đã vẽ (PNG trong suốt, cùng tỉ lệ trang) vào ảnh trang và bỏ lớp chú thích. Không hoàn tác được.
+  Future<void> flattenPage(String pageId, Uint8List overlayPng);
+
+  /// Che xóa hẳn: [rects] gồm bộ 4 số (x, y, rộng, cao) chuẩn hóa 0..1. Chữ OCR của trang bị bỏ. Trả số vùng đã che.
+  Future<int> redactPage(String pageId, List<double> rects);
+
+  Future<List<SavedSignature>> listSignatures();
+  Future<String> addSignature(String name, Uint8List png);
+  Future<Uint8List> signaturePng(String id);
+  Future<void> renameSignature(String id, String name);
+  Future<void> deleteSignature(String id);
+
+  /// Tách chữ ký từ ảnh chụp chữ ký trên giấy (nền → trong suốt, mực → [ink] ARGB nếu có). Trả PNG.
+  Future<Uint8List> signatureFromPhoto(Uint8List image, {int? ink});
 
   /// Các đoạn cần tô sáng trong [text] theo [query] (cùng quy tắc chuẩn hóa với tìm kiếm).
   List<HighlightRange> highlight(String text, String query);
@@ -276,6 +309,42 @@ final class RustLibraryRepository implements LibraryRepository {
 
   @override
   Future<List<SearchHitDto>> search(String query, {int limit = 200}) => _h.search(query: query, limit: limit);
+
+  @override
+  Future<String?> pageAnnotations(String pageId) => _h.pageAnnotations(pageId: pageId);
+
+  @override
+  Future<void> setPageAnnotations(String pageId, String? json) => _h.setPageAnnotations(pageId: pageId, json: json);
+
+  @override
+  Future<void> flattenPage(String pageId, Uint8List overlayPng) =>
+      _h.flattenPage(pageId: pageId, overlayPng: overlayPng);
+
+  @override
+  Future<int> redactPage(String pageId, List<double> rects) =>
+      _h.redactPage(pageId: pageId, rects: Float64List.fromList(rects));
+
+  @override
+  Future<List<SavedSignature>> listSignatures() async => [
+    for (final s in await _h.listSignatures())
+      SavedSignature(id: s.id, name: s.name, width: s.width, height: s.height),
+  ];
+
+  @override
+  Future<String> addSignature(String name, Uint8List png) => _h.addSignature(name: name, png: png);
+
+  @override
+  Future<Uint8List> signaturePng(String id) => _h.signaturePng(id: id);
+
+  @override
+  Future<void> renameSignature(String id, String name) => _h.renameSignature(id: id, name: name);
+
+  @override
+  Future<void> deleteSignature(String id) => _h.deleteSignature(id: id);
+
+  @override
+  Future<Uint8List> signatureFromPhoto(Uint8List image, {int? ink}) =>
+      ffi_annotate.signatureFromPhoto(image: image, ink: ink);
 
   @override
   List<HighlightRange> highlight(String text, String query) => viHighlight(text: text, query: query);
