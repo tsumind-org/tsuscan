@@ -22,19 +22,21 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| (trống - P7b xong, chờ merge PR; kế tiếp P7c) | | |
+| (trống - kế tiếp P7c, nhánh `feat/p7c-ocr`) | | |
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
-- 02/12/2026 - P7b Chú thích + chữ ký + che thông tin (agent-scan, nhánh `feat/p7b-annotate`): kho lược đồ v3 (cột
+- 02/12/2026 - P7b Chú thích + chữ ký + che thông tin (agent-scan, PR #16 squash `1ecdd2f`): kho lược đồ v3 (cột
   `pages.annotations` niêm phong DK ngữ cảnh `an|<trang>`, bảng `signatures` - tệp `.tsf` FK bọc MK ngữ cảnh `sk|<id>`,
   tối đa 50, xóa = bia mộ + xóa tệp); lớp chú thích JSON v1 tọa độ chuẩn hóa (bút, bút dạ quang, chữ, chữ ký nhúng PNG)
   kiểm chặt ở biên Rust (`tsuscan-ffi` `api/annotate.rs`), xoay trang xoay cả lớp, chuyển trang niêm phong lại bằng DK
   đích; làm phẳng (Dart vẽ lớp PNG → Rust ghép), che xóa hẳn điểm ảnh trong Rust + xóa FK cũ + bỏ chữ OCR; trình sửa
   hoàn tác/làm lại, tẩy, chọn/kéo, "Chữ ký của tôi" (vẽ tay hoặc tách từ ảnh). Thuật toán ảnh chuyển từ `tsuscan-doc`
   sang `tsuscan-imaging::annotate` (giữ `.so` nhỏ). Phiếu rà soát `docs/security-reviews/20261202-p7b-annotate.md`.
-  Test: vault +5 (gồm nâng v1/v2→v3), imaging +, ffi +4 tích hợp, Dart `annotate_test.dart`. Chưa chạy thật (không có
-  máy qua adb).
+  Test: vault +5 (gồm nâng v1/v2→v3), imaging +, ffi +4 tích hợp, Dart `annotate_test.dart`. CI 11/11 đạt; job iOS +
+  macOS không ký không lấy được runner macOS (GitHub hết sức chứa, không phải lỗi mã) - xem lại lần chạy trên `main`.
+  Chưa chạy thật (không có máy qua adb). Nhánh cũ `feat/p7b-annotate` trên GitHub chỉ còn 2 commit tài liệu đã có
+  trong `main` - 👤 xóa được.
 
 - 24/11/2026 - P7a Tổ chức trang + thùng rác (agent-scan, PR #12 squash `35598d4`): kho lược đồ v2 (`trashed_ms`), thùng
   rác 30 ngày (Hoàn tác, khôi phục, xóa vĩnh viễn, tự dọn khi mở kho, không lập chỉ mục tìm kiếm), xoay/sắp xếp trang,
