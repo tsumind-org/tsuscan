@@ -16,6 +16,8 @@ final class MemoryLibraryRepository implements LibraryRepository {
   final _docTags = <String, Set<String>>{};
   final _pages = <String, List<(PageInfo, Uint8List)>>{};
   final _trashed = <String, int>{};
+  final _annotations = <String, String>{};
+  final _signatures = <String, (SavedSignature, Uint8List)>{};
   var _seq = 0;
 
   String _id() => (++_seq).toRadixString(16).padLeft(32, '0');
@@ -338,4 +340,73 @@ final class MemoryLibraryRepository implements LibraryRepository {
   List<HighlightRange> highlight(String text, String query) => [
     for (final (s, e) in viHighlightRanges(text, query)) HighlightRange(start: s, end: e),
   ];
+
+  // ---- P7b. Bản bộ nhớ không giải mã ảnh: che/làm phẳng thay ảnh trang bằng ảnh do lớp trên vẽ sẵn thì không có, nên
+  // chỉ đổi dữ liệu đi kèm (chữ OCR, lớp chú thích). Web lưu dữ liệu thật ở P11 qua lõi WASM.
+
+  @override
+  Future<String?> pageAnnotations(String pageId) async {
+    _locate(pageId);
+    return _annotations[pageId];
+  }
+
+  @override
+  Future<void> setPageAnnotations(String pageId, String? json) async {
+    _locate(pageId);
+    if (json == null || json.isEmpty || json.contains('"items":[]')) {
+      _annotations.remove(pageId);
+    } else {
+      if (json.length > 4 * 1024 * 1024) {
+        throw const ApiError(kind: ApiErrorKind.invalidInput, detail: 'lớp chú thích quá lớn');
+      }
+      _annotations[pageId] = json;
+    }
+  }
+
+  @override
+  Future<void> flattenPage(String pageId, Uint8List overlayPng) async {
+    _locate(pageId);
+    _annotations.remove(pageId);
+  }
+
+  @override
+  Future<int> redactPage(String pageId, List<double> rects) async {
+    final (docId, i) = _locate(pageId);
+    if (rects.isEmpty || rects.length % 4 != 0) {
+      throw const ApiError(kind: ApiErrorKind.invalidInput, detail: 'vùng che không hợp lệ');
+    }
+    final list = _pages[docId]!;
+    final (p, bytes) = list[i];
+    list[i] = (PageInfo(id: p.id, position: p.position, width: p.width, height: p.height), bytes);
+    return rects.length ~/ 4;
+  }
+
+  @override
+  Future<List<SavedSignature>> listSignatures() async => [for (final s in _signatures.values) s.$1].reversed.toList();
+
+  @override
+  Future<String> addSignature(String name, Uint8List png) async {
+    final n = _clean(name);
+    if (png.isEmpty) throw const ApiError(kind: ApiErrorKind.invalidInput, detail: 'chữ ký trống');
+    final id = _id();
+    _signatures[id] = (SavedSignature(id: id, name: n, width: 1, height: 1), png);
+    return id;
+  }
+
+  @override
+  Future<Uint8List> signaturePng(String id) async => _need(_signatures[id]).$2;
+
+  @override
+  Future<void> renameSignature(String id, String name) async {
+    final (s, png) = _need(_signatures[id]);
+    _signatures[id] = (SavedSignature(id: id, name: _clean(name), width: s.width, height: s.height), png);
+  }
+
+  @override
+  Future<void> deleteSignature(String id) async {
+    _need(_signatures.remove(id));
+  }
+
+  @override
+  Future<Uint8List> signatureFromPhoto(Uint8List image, {int? ink}) async => image;
 }

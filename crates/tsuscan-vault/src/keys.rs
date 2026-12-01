@@ -186,6 +186,18 @@ pub mod context {
     pub fn file(file_id: &str) -> String {
         format!("fk|{file_id}")
     }
+
+    /// FK của tệp chữ ký `sig_id` bọc bằng MK (chữ ký không thuộc tài liệu nào).
+    #[must_use]
+    pub fn signature(sig_id: &str) -> String {
+        format!("sk|{sig_id}")
+    }
+
+    /// Lớp chú thích của trang `page_id`, niêm phong bằng DK của tài liệu chứa trang.
+    #[must_use]
+    pub fn annotations(page_id: &str) -> String {
+        format!("an|{page_id}")
+    }
 }
 
 /// Bọc `key` bằng `kek` trong ngữ cảnh `ctx`.

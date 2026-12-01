@@ -5,7 +5,7 @@ use rusqlite::Connection;
 use crate::error::{Result, VaultError};
 
 /// Phiên bản lược đồ hiện tại (`PRAGMA user_version`).
-pub const VERSION: i64 = 2;
+pub const VERSION: i64 = 3;
 
 const V1: &str = r"
 CREATE TABLE meta (
@@ -88,6 +88,24 @@ ALTER TABLE documents ADD COLUMN trashed_ms INTEGER;
 CREATE INDEX documents_trash ON documents(deleted, trashed_ms);
 ";
 
+/// v3 (P7b): lớp chú thích vector của trang (phong bì niêm phong bằng DK, tách khỏi ảnh gốc để sửa/xóa được) và chữ
+/// ký lưu sẵn (ảnh PNG nền trong suốt trong tệp `.tsf` riêng, FK bọc bằng MK - không thuộc tài liệu nào).
+const V3: &str = r"
+ALTER TABLE pages ADD COLUMN annotations BLOB;
+CREATE TABLE signatures (
+    id TEXT PRIMARY KEY NOT NULL,
+    name TEXT NOT NULL,
+    width INTEGER NOT NULL,
+    height INTEGER NOT NULL,
+    wrapped_fk BLOB,
+    plain_len INTEGER NOT NULL,
+    created_ms INTEGER NOT NULL,
+    hlc TEXT NOT NULL,
+    deleted INTEGER NOT NULL DEFAULT 0
+) STRICT;
+CREATE INDEX signatures_live ON signatures(deleted, created_ms);
+";
+
 /// Đưa lược đồ lên [`VERSION`].
 ///
 /// # Errors
@@ -109,5 +127,61 @@ pub fn migrate(conn: &mut Connection) -> Result<()> {
         tx.pragma_update(None, "user_version", 2)?;
         tx.commit()?;
     }
+    if current < 3 {
+        let tx = conn.transaction()?;
+        tx.execute_batch(V3)?;
+        tx.pragma_update(None, "user_version", 3)?;
+        tx.commit()?;
+    }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used)]
+    use super::*;
+
+    #[test]
+    fn upgrades_v1_and_v2_keeping_rows() {
+        for start in [1, 2] {
+            let mut conn = Connection::open_in_memory().unwrap();
+            conn.execute_batch(V1).unwrap();
+            if start == 2 {
+                conn.execute_batch(V2).unwrap();
+            }
+            conn.pragma_update(None, "user_version", start).unwrap();
+            conn.execute_batch(
+                "INSERT INTO documents(id, title, created_ms, updated_ms, wrapped_dk, hlc)
+                 VALUES ('d', 'T', 1, 1, x'00', 'h');
+                 INSERT INTO pages(id, document_id, position, width, height, dpi, ocr_text, hlc)
+                 VALUES ('p', 'd', 0, 1, 1, 0, 'chữ', 'h');",
+            )
+            .unwrap();
+            migrate(&mut conn).unwrap();
+            let v: i64 = conn.query_row("PRAGMA user_version", [], |r| r.get(0)).unwrap();
+            assert_eq!(v, VERSION);
+            let (text, ann): (String, Option<Vec<u8>>) = conn
+                .query_row(
+                    "SELECT ocr_text, annotations FROM pages WHERE id = 'p'",
+                    [],
+                    |r| Ok((r.get(0)?, r.get(1)?)),
+                )
+                .unwrap();
+            assert_eq!(text, "chữ");
+            assert!(ann.is_none());
+            let n: i64 = conn
+                .query_row("SELECT COUNT(*) FROM signatures", [], |r| r.get(0))
+                .unwrap();
+            assert_eq!(n, 0);
+            // Chạy lại không đổi gì.
+            migrate(&mut conn).unwrap();
+        }
+    }
+
+    #[test]
+    fn refuses_newer_schema() {
+        let mut conn = Connection::open_in_memory().unwrap();
+        conn.pragma_update(None, "user_version", VERSION + 1).unwrap();
+        assert!(migrate(&mut conn).is_err());
+    }
 }

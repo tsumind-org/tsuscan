@@ -729,4 +729,173 @@ class AppLocalizationsEn extends AppLocalizations {
   String documentMerged(int count, String title) {
     return 'Merged $count pages from \"$title\"';
   }
+
+  @override
+  String get pageAnnotate => 'Annotate & sign';
+
+  @override
+  String get pageRedact => 'Redact';
+
+  @override
+  String annotateTitle(int page) {
+    return 'Annotate page $page';
+  }
+
+  @override
+  String get toolPen => 'Pen';
+
+  @override
+  String get toolHighlighter => 'Highlighter';
+
+  @override
+  String get toolText => 'Text';
+
+  @override
+  String get toolSignature => 'Signature';
+
+  @override
+  String get toolSelect => 'Select & move';
+
+  @override
+  String get toolEraser => 'Eraser';
+
+  @override
+  String get toolRedact => 'Redact';
+
+  @override
+  String get annotateRedo => 'Redo';
+
+  @override
+  String annotateColor(String name) {
+    return 'Color $name';
+  }
+
+  @override
+  String get colorBlack => 'black';
+
+  @override
+  String get colorBlue => 'blue';
+
+  @override
+  String get colorRed => 'red';
+
+  @override
+  String get colorGreen => 'green';
+
+  @override
+  String get colorYellow => 'yellow';
+
+  @override
+  String get annotateThickness => 'Thickness';
+
+  @override
+  String get annotateSize => 'Size';
+
+  @override
+  String get annotateTextPrompt => 'Text';
+
+  @override
+  String get annotateDeleteItem => 'Delete item';
+
+  @override
+  String get annotateSelectHint => 'Tap a text or signature to select, drag to move';
+
+  @override
+  String get annotateFlatten => 'Flatten into image';
+
+  @override
+  String get annotateFlattenTitle => 'Flatten annotations?';
+
+  @override
+  String get annotateFlattenBody =>
+      'Annotations and signatures will be burned into the page image and can no longer be edited or removed.';
+
+  @override
+  String get annotateFlattenDone => 'Annotations flattened into the image';
+
+  @override
+  String get annotateDiscardTitle => 'Discard changes?';
+
+  @override
+  String get annotateDiscardBody => 'Unsaved annotations will be lost.';
+
+  @override
+  String get annotateDiscard => 'Discard';
+
+  @override
+  String get annotateSaved => 'Annotations saved';
+
+  @override
+  String get redactHint => 'Drag to mark areas to redact';
+
+  @override
+  String redactApply(int count) {
+    return 'Redact $count areas';
+  }
+
+  @override
+  String get redactClear => 'Clear marked areas';
+
+  @override
+  String redactConfirmTitle(int count) {
+    return 'Permanently redact $count areas?';
+  }
+
+  @override
+  String get redactConfirmBody =>
+      'Pixels in the marked areas are erased and replaced with black. The page\'s recognized text (OCR) is removed too so no hidden text remains. This cannot be undone.';
+
+  @override
+  String get redactConfirmAction => 'Redact permanently';
+
+  @override
+  String redactDone(int count) {
+    return 'Redacted $count areas';
+  }
+
+  @override
+  String get signaturesTitle => 'My signatures';
+
+  @override
+  String get signaturesEmpty => 'No signatures yet';
+
+  @override
+  String get signaturesEmptyBody =>
+      'Draw a signature or use a photo of one on paper. Signatures are encrypted in the vault on this device.';
+
+  @override
+  String get signaturesBody =>
+      'Signatures are encrypted in the vault on this device. They are images (like signing a printout), not digital signatures.';
+
+  @override
+  String get signatureDraw => 'Draw signature';
+
+  @override
+  String get signatureFromPhoto => 'From a photo';
+
+  @override
+  String get signatureName => 'Signature name';
+
+  @override
+  String get signatureDefaultName => 'Signature';
+
+  @override
+  String get signatureClear => 'Clear';
+
+  @override
+  String get signaturePadHint => 'Sign in the box below';
+
+  @override
+  String signatureDeleteTitle(String name) {
+    return 'Delete signature \"$name\"?';
+  }
+
+  @override
+  String get signatureDeleteBody => 'Signatures already placed in documents are not affected.';
+
+  @override
+  String get signatureSaved => 'Signature saved';
+
+  @override
+  String get signaturePick => 'Choose a signature to insert';
 }

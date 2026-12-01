@@ -24,6 +24,8 @@ argon2 = "0.6.0"
 subtle = "2.6.1"
 zeroize = "1.9.2"
 getrandom = "0.4.3"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json.workspace = true
 
 # KHÔNG kế thừa `unsafe_code = "forbid"` của workspace: mã do flutter_rust_bridge sinh (`frb_generated.rs`) dùng
 # `unsafe` để trao con trỏ qua FFI (docs/ARCHITECTURE.md mục 5 - ngoại lệ duy nhất cùng backend phần cứng).

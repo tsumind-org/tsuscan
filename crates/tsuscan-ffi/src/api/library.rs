@@ -14,6 +14,7 @@ use tsuscan_vault::store::{DB_FILE, DocumentFilter, NewPage, TRASH_RETENTION_MS}
 use tsuscan_vault::{Key32, Vault};
 use zeroize::Zeroizing;
 
+use super::annotate::{Layer, MAX_SIG_SIDE, encode_png, fit_side, sanitize_layer};
 use super::error::{ApiError, ApiErrorKind, ApiResult};
 use super::scan::{CapturedImage, MAX_SCAN_SIDE, SCAN_JPEG_QUALITY};
 
@@ -137,6 +138,21 @@ fn clean_name(name: &str) -> ApiResult<&str> {
         return Err(ApiError::new(ApiErrorKind::InvalidInput, "tên không hợp lệ"));
     }
     Ok(t)
+}
+
+/// Chữ ký lưu sẵn (DTO).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SignatureDto {
+    /// Id.
+    pub id: String,
+    /// Tên.
+    pub name: String,
+    /// Rộng (px).
+    pub width: u32,
+    /// Cao (px).
+    pub height: u32,
+    /// Lúc tạo (ms Unix).
+    pub created_ms: i64,
 }
 
 /// Kho đã mở khóa. Dart giữ đối tượng này (opaque); hủy ⇒ khóa chủ tự xóa khỏi bộ nhớ.
@@ -543,7 +559,188 @@ impl LibraryHandle {
         let (w, h) = (img.width(), img.height());
         let jpeg = encode_jpeg(&img, SCAN_JPEG_QUALITY)?;
         drop(img);
-        Ok(vault.replace_page_image(&page_id, &jpeg, w, h, Some((&text, None)))?)
+        // Lớp chú thích xoay theo trang (tọa độ chuẩn hóa). Lớp hỏng không chặn việc xoay ảnh.
+        let layer = match vault.page_annotations(&page_id)? {
+            Some(raw) => std::str::from_utf8(&raw)
+                .ok()
+                .and_then(|j| Layer::parse(j).ok())
+                .map(|mut l| {
+                    l.rotate(turns);
+                    l.to_json()
+                })
+                .transpose()?,
+            None => None,
+        };
+        vault.replace_page_image(&page_id, &jpeg, w, h, Some((&text, None)))?;
+        if let Some(j) = layer {
+            vault.set_page_annotations(&page_id, Some(j.as_bytes()))?;
+        }
+        Ok(())
+    }
+
+    // ------------------------------------------------------------ chú thích + che (P7b)
+
+    /// Lớp chú thích JSON của trang (`None` = chưa có). Định dạng: `api::annotate`.
+    ///
+    /// # Errors
+    /// `NotFound`, `Storage`.
+    pub fn page_annotations(&self, page_id: String) -> ApiResult<Option<String>> {
+        let raw = self.lock().page_annotations(&page_id)?;
+        Ok(match raw {
+            Some(b) => Some(
+                String::from_utf8(b.to_vec())
+                    .map_err(|_| ApiError::new(ApiErrorKind::Storage, "lớp chú thích hỏng"))?,
+            ),
+            None => None,
+        })
+    }
+
+    /// Lưu lớp chú thích (kiểm hợp lệ + giới hạn trong Rust; rỗng/`None` = xóa lớp). Ảnh gốc không đổi.
+    ///
+    /// # Errors
+    /// `InvalidInput` (sai định dạng/vượt giới hạn), `NotFound`, `Storage`.
+    pub fn set_page_annotations(&self, page_id: String, json: Option<String>) -> ApiResult<()> {
+        let clean = match json {
+            Some(j) => sanitize_layer(&j)?,
+            None => None,
+        };
+        Ok(self
+            .lock()
+            .set_page_annotations(&page_id, clean.as_deref().map(str::as_bytes))?)
+    }
+
+    /// Làm phẳng: trộn `overlay_png` (lớp chú thích Dart đã vẽ, RGBA, cùng tỉ lệ trang) vào ảnh trang, ghi ảnh mới
+    /// (tệp cũ xóa hẳn) và bỏ lớp chú thích. Chữ OCR giữ nguyên. Không hoàn tác được.
+    ///
+    /// # Errors
+    /// `InvalidInput` (lớp sai tỉ lệ), `UnsupportedImage`, `NotFound`, `Storage`.
+    pub fn flatten_page(&self, page_id: String, overlay_png: Vec<u8>) -> ApiResult<()> {
+        let overlay = tsuscan_imaging::decode(&overlay_png)?.to_rgba8();
+        drop(overlay_png);
+        let mut vault = self.lock();
+        let text = page_text(&vault, &page_id)?;
+        let bytes = vault.page_image(&page_id)?;
+        let img = tsuscan_imaging::decode(&bytes)?;
+        drop(bytes);
+        let (w, h) = (img.width(), img.height());
+        // Lớp có thể được vẽ ở độ phân giải thấp hơn (giới hạn bộ nhớ GPU) nhưng phải cùng tỉ lệ (sai lệch ≤ 2%).
+        let ra = f64::from(overlay.width()) / f64::from(overlay.height());
+        let rb = f64::from(w) / f64::from(h);
+        if (ra / rb - 1.0).abs() > 0.02 {
+            return Err(ApiError::new(
+                ApiErrorKind::InvalidInput,
+                "lớp chú thích sai tỉ lệ trang",
+            ));
+        }
+        let overlay = if overlay.width() == w {
+            overlay
+        } else {
+            image::imageops::resize(&overlay, w, h, FilterType::Triangle)
+        };
+        let out = tsuscan_imaging::annotate::composite(&img, &overlay, 0, 0, None)?;
+        drop(img);
+        let jpeg = encode_jpeg(&out, SCAN_JPEG_QUALITY)?;
+        drop(out);
+        vault.replace_page_image(&page_id, &jpeg, w, h, Some((&text, None)))?;
+        vault.set_page_annotations(&page_id, None)?;
+        Ok(())
+    }
+
+    /// Che thông tin XÓA HẲN: tô đen các vùng `rects` (mỗi vùng 4 số x, y, rộng, cao chuẩn hóa 0..1 theo trang) ngay
+    /// trên điểm ảnh, ghi ảnh mới bằng FK mới, xóa hẳn tệp cũ (FK cũ bị xóa ⇒ bản mã cũ vô dụng) và bỏ toàn bộ chữ OCR
+    /// của trang (P7c chạy lại OCR trên ảnh đã che ⇒ chữ vùng che không thể còn). Trả số vùng đã che.
+    ///
+    /// # Errors
+    /// `InvalidInput` (rỗng/sai số lượng/quá nhiều vùng), `NotFound`, `Storage`.
+    pub fn redact_page(&self, page_id: String, rects: Vec<f64>) -> ApiResult<u32> {
+        use tsuscan_imaging::annotate::{MAX_REDACT_RECTS, Rect};
+        if rects.is_empty() || !rects.len().is_multiple_of(4) || rects.len() / 4 > MAX_REDACT_RECTS {
+            return Err(ApiError::new(ApiErrorKind::InvalidInput, "vùng che không hợp lệ"));
+        }
+        let mut vault = self.lock();
+        let bytes = vault.page_image(&page_id)?;
+        let mut img = tsuscan_imaging::decode(&bytes)?;
+        drop(bytes);
+        let (w, h) = (img.width(), img.height());
+        let (fw, fh) = (f64::from(w), f64::from(h));
+        let px: Vec<Rect> = rects
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .map(|r| Rect::new(r[0] * fw, r[1] * fh, r[2] * fw, r[3] * fh))
+            .collect();
+        let n = tsuscan_imaging::annotate::redact(&mut img, &px);
+        if n == 0 {
+            return Err(ApiError::new(ApiErrorKind::InvalidInput, "vùng che không hợp lệ"));
+        }
+        let jpeg = encode_jpeg(&img, SCAN_JPEG_QUALITY)?;
+        drop(img);
+        vault.replace_page_image(&page_id, &jpeg, w, h, Some(("", None)))?;
+        Ok(n as u32)
+    }
+
+    // ------------------------------------------------------------ chữ ký lưu sẵn (P7b)
+
+    /// Lưu chữ ký: ảnh (PNG vẽ tay hoặc từ `signature_from_photo`) được giải mã có giới hạn, cắt viền trong suốt, co
+    /// cạnh dài ≤ 1600 và mã hóa lại PNG (bỏ siêu dữ liệu) trước khi vào kho. Trả id.
+    ///
+    /// # Errors
+    /// `InvalidInput` (tên rỗng/quá dài, ảnh trống, đã đủ 50 chữ ký), `UnsupportedImage`, `Storage`.
+    pub fn add_signature(&self, name: String, png: Vec<u8>) -> ApiResult<String> {
+        let name = clean_name(&name)?;
+        let img = tsuscan_imaging::decode(&png)?.to_rgba8();
+        drop(png);
+        let img = tsuscan_imaging::annotate::trim_transparent(&img)
+            .ok_or_else(|| ApiError::new(ApiErrorKind::InvalidInput, "chữ ký trống"))?;
+        let img = fit_side(img, MAX_SIG_SIDE);
+        let bytes = encode_png(&img)?;
+        Ok(self
+            .lock()
+            .add_signature(name, &bytes, img.width(), img.height())?)
+    }
+
+    /// Chữ ký lưu sẵn, mới nhất trước.
+    ///
+    /// # Errors
+    /// `Storage`.
+    pub fn list_signatures(&self) -> ApiResult<Vec<SignatureDto>> {
+        Ok(self
+            .lock()
+            .list_signatures()?
+            .into_iter()
+            .map(|s| SignatureDto {
+                id: s.id,
+                name: s.name,
+                width: s.width,
+                height: s.height,
+                created_ms: s.created_ms,
+            })
+            .collect())
+    }
+
+    /// PNG của chữ ký.
+    ///
+    /// # Errors
+    /// `NotFound`, `Storage`.
+    pub fn signature_png(&self, id: String) -> ApiResult<Vec<u8>> {
+        Ok(self.lock().signature_image(&id)?.to_vec())
+    }
+
+    /// Đổi tên chữ ký.
+    ///
+    /// # Errors
+    /// `InvalidInput`, `NotFound`, `Storage`.
+    pub fn rename_signature(&self, id: String, name: String) -> ApiResult<()> {
+        let name = clean_name(&name)?;
+        Ok(self.lock().rename_signature(&id, name)?)
+    }
+
+    /// Xóa hẳn chữ ký lưu sẵn (chữ ký đã chèn vào trang không bị ảnh hưởng - được nhúng trong lớp chú thích).
+    ///
+    /// # Errors
+    /// `NotFound`, `Storage`.
+    pub fn delete_signature(&self, id: String) -> ApiResult<()> {
+        Ok(self.lock().delete_signature(&id)?)
     }
 
     /// Sắp lại trang của tài liệu: `order` là hoán vị đúng của mọi trang.
@@ -618,6 +815,15 @@ pub(crate) fn encode_jpeg(img: &DynamicImage, quality: u8) -> ApiResult<Vec<u8>>
     let bytes = out.into_inner();
     debug_assert_eq!(image::guess_format(&bytes).ok(), Some(ImageFormat::Jpeg));
     Ok(bytes)
+}
+
+fn page_text(vault: &Vault, page_id: &str) -> ApiResult<String> {
+    Ok(vault
+        .list_pages(&vault_page_document(vault, page_id)?)?
+        .into_iter()
+        .find(|p| p.id == page_id)
+        .map(|p| p.ocr_text)
+        .unwrap_or_default())
 }
 
 fn vault_page_document(vault: &Vault, page_id: &str) -> ApiResult<String> {

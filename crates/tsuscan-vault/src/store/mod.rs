@@ -20,6 +20,7 @@ use zeroize::Zeroizing;
 
 pub use search::SearchHit;
 
+use crate::envelope::{self, Kind};
 use crate::error::{Result, VaultError};
 use crate::hlc::{Clock, Hlc, wall_now_ms};
 use crate::key::{Key32, fill_random};
@@ -32,6 +33,27 @@ pub const DB_FILE: &str = "vault.db";
 pub const FILES_DIR: &str = "files";
 /// Giới hạn kích thước một ảnh trang đưa vào kho (200 MiB) - chặn lỗi gọi nhầm làm đầy bộ nhớ.
 pub const MAX_FILE_BYTES: u64 = 200 * 1024 * 1024;
+/// Giới hạn lớp chú thích của một trang (bản rõ, 4 MiB).
+pub const MAX_ANNOTATION_BYTES: usize = 4 * 1024 * 1024;
+/// Giới hạn ảnh chữ ký (bản rõ PNG, 8 MiB).
+pub const MAX_SIGNATURE_BYTES: usize = 8 * 1024 * 1024;
+/// Số chữ ký lưu sẵn tối đa.
+pub const MAX_SIGNATURES: i64 = 50;
+
+/// Chữ ký lưu sẵn.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SignatureInfo {
+    /// Id.
+    pub id: String,
+    /// Tên do người dùng đặt.
+    pub name: String,
+    /// Rộng (px).
+    pub width: u32,
+    /// Cao (px).
+    pub height: u32,
+    /// Lúc tạo (ms Unix).
+    pub created_ms: i64,
+}
 
 /// Thông tin một tài liệu.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -488,7 +510,7 @@ impl Vault {
         };
         let tx = self.conn.transaction()?;
         tx.execute(
-            "UPDATE pages SET deleted = 1, file_id = NULL, ocr_text = '', ocr_blob = NULL, hlc = ?2
+            "UPDATE pages SET deleted = 1, file_id = NULL, ocr_text = '', ocr_blob = NULL, annotations = NULL, hlc = ?2
              WHERE document_id = ?1",
             params![id, hlc],
         )?;
@@ -706,7 +728,8 @@ impl Vault {
         let hlc = self.tick()?;
         let tx = self.conn.transaction()?;
         tx.execute(
-            "UPDATE pages SET deleted = 1, file_id = NULL, ocr_text = '', ocr_blob = NULL, hlc = ?2 WHERE id = ?1",
+            "UPDATE pages SET deleted = 1, file_id = NULL, ocr_text = '', ocr_blob = NULL, annotations = NULL, hlc = ?2
+             WHERE id = ?1",
             params![page_id, hlc],
         )?;
         if let Some(f) = &file {
@@ -915,6 +938,8 @@ impl Vault {
         }
         // Ghi các tệp mới trước; lỗi giữa chừng ⇒ xóa tệp đã ghi, CSDL không đổi.
         let mut written: Vec<(String, Vec<u8>, usize, Option<String>)> = Vec::with_capacity(moves.len());
+        // Lớp chú thích: mở bằng DK nguồn, niêm phong lại bằng DK đích (cùng lý do với ảnh).
+        let mut annotations: Vec<Option<Vec<u8>>> = Vec::with_capacity(moves.len());
         let res = (|| -> Result<()> {
             for (pid, src) in &moves {
                 let old: Option<String> =
@@ -927,6 +952,7 @@ impl Vault {
                 let data = self.read_file(&src_dk, &old)?;
                 let (fid, wrapped) = self.write_file(&target_dk, &data)?;
                 written.push((fid, wrapped, data.len(), Some(old)));
+                annotations.push(self.reseal_annotations(pid, &src_dk, &target_dk)?);
             }
             Ok(())
         })();
@@ -950,11 +976,11 @@ impl Vault {
                     .collect::<std::result::Result<_, _>>()?
             };
             let at = at.unwrap_or(order.len()).min(order.len());
-            for ((pid, _), (fid, wrapped, len, old)) in moves.iter().zip(&written) {
+            for (((pid, _), (fid, wrapped, len, old)), ann) in moves.iter().zip(&written).zip(&annotations) {
                 insert_file_row(&tx, fid, target, wrapped, *len)?;
                 tx.execute(
-                    "UPDATE pages SET document_id = ?2, file_id = ?3, hlc = ?4 WHERE id = ?1",
-                    params![pid, target, fid, hlc],
+                    "UPDATE pages SET document_id = ?2, file_id = ?3, annotations = ?5, hlc = ?4 WHERE id = ?1",
+                    params![pid, target, fid, hlc, ann],
                 )?;
                 if let Some(o) = old {
                     tx.execute("DELETE FROM files WHERE id = ?1", [o])?;
@@ -1065,6 +1091,192 @@ impl Vault {
     }
 }
 
+impl Vault {
+    // ---------------------------------------------------------------- chú thích
+
+    /// Đặt lớp chú thích của trang (`None`/rỗng = xóa lớp). Kho không đọc nội dung: niêm phong bằng DK của tài liệu
+    /// (ngữ cảnh `an|<id trang>`), ảnh gốc không đổi.
+    ///
+    /// # Errors
+    /// [`VaultError::NotFound`]; [`VaultError::Format`] khi quá [`MAX_ANNOTATION_BYTES`]; lỗi SQLite.
+    pub fn set_page_annotations(&mut self, page_id: &str, data: Option<&[u8]>) -> Result<()> {
+        let data = data.filter(|d| !d.is_empty());
+        if data.is_some_and(|d| d.len() > MAX_ANNOTATION_BYTES) {
+            return Err(VaultError::Format("lớp chú thích quá lớn"));
+        }
+        let doc = self.page_document(page_id)?;
+        let sealed = match data {
+            Some(d) => {
+                let dk = self.document_key(&doc)?;
+                Some(envelope::seal(
+                    &dk,
+                    Kind::Record,
+                    context::annotations(page_id).as_bytes(),
+                    d,
+                )?)
+            }
+            None => None,
+        };
+        let hlc = self.tick()?;
+        let tx = self.conn.transaction()?;
+        tx.execute(
+            "UPDATE pages SET annotations = ?2, hlc = ?3 WHERE id = ?1",
+            params![page_id, sealed, hlc],
+        )?;
+        tx.execute(
+            "UPDATE documents SET updated_ms = ?2, hlc = ?3 WHERE id = ?1",
+            params![doc, now_ms(), hlc],
+        )?;
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Lớp chú thích của trang (đã mở niêm phong), `None` khi chưa có.
+    ///
+    /// # Errors
+    /// [`VaultError::NotFound`]; [`VaultError::Decrypt`] khi bản niêm phong bị sửa/tráo; lỗi SQLite.
+    pub fn page_annotations(&self, page_id: &str) -> Result<Option<Zeroizing<Vec<u8>>>> {
+        let doc = self.page_document(page_id)?;
+        let Some(sealed) = self.annotations_sealed(page_id)? else {
+            return Ok(None);
+        };
+        let dk = self.document_key(&doc)?;
+        Ok(Some(envelope::open(
+            &dk,
+            Kind::Record,
+            context::annotations(page_id).as_bytes(),
+            &sealed,
+        )?))
+    }
+
+    fn annotations_sealed(&self, page_id: &str) -> Result<Option<Vec<u8>>> {
+        self.conn
+            .query_row(
+                "SELECT annotations FROM pages WHERE id = ?1 AND deleted = 0",
+                [page_id],
+                |r| r.get::<_, Option<Vec<u8>>>(0),
+            )
+            .optional()?
+            .ok_or(VaultError::NotFound("trang"))
+    }
+
+    /// Mở lớp chú thích bằng DK nguồn và niêm phong lại bằng DK đích (chuyển trang giữa tài liệu).
+    fn reseal_annotations(&self, page_id: &str, src: &Key32, dst: &Key32) -> Result<Option<Vec<u8>>> {
+        let Some(sealed) = self.annotations_sealed(page_id)? else {
+            return Ok(None);
+        };
+        let ctx = context::annotations(page_id);
+        let plain = envelope::open(src, Kind::Record, ctx.as_bytes(), &sealed)?;
+        Ok(Some(envelope::seal(dst, Kind::Record, ctx.as_bytes(), &plain)?))
+    }
+
+    // ---------------------------------------------------------------- chữ ký
+
+    /// Lưu chữ ký (byte ảnh PNG đã làm sạch ở tầng trên) vào tệp mã hóa riêng, FK bọc bằng MK. Trả id.
+    ///
+    /// # Errors
+    /// [`VaultError::Format`] khi tên rỗng/ảnh rỗng/quá lớn/đã đủ [`MAX_SIGNATURES`]; lỗi vào/ra, SQLite.
+    pub fn add_signature(&mut self, name: &str, png: &[u8], width: u32, height: u32) -> Result<String> {
+        let name = name.trim();
+        if name.is_empty() {
+            return Err(VaultError::Format("tên chữ ký rỗng"));
+        }
+        if png.is_empty() || png.len() > MAX_SIGNATURE_BYTES || width == 0 || height == 0 {
+            return Err(VaultError::Format("ảnh chữ ký không hợp lệ"));
+        }
+        let count: i64 =
+            self.conn
+                .query_row("SELECT COUNT(*) FROM signatures WHERE deleted = 0", [], |r| {
+                    r.get(0)
+                })?;
+        if count >= MAX_SIGNATURES {
+            return Err(VaultError::Format("đã đủ số chữ ký lưu sẵn"));
+        }
+        let (id, wrapped) = self.write_file_ctx(&self.mk, png, context::signature)?;
+        let hlc = self.tick()?;
+        let res = self.conn.execute(
+            "INSERT INTO signatures(id, name, width, height, wrapped_fk, plain_len, created_ms, hlc)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+            params![id, name, width, height, wrapped, png.len() as i64, now_ms(), hlc],
+        );
+        if let Err(e) = res {
+            remove_if_exists(&self.file_path(&id))?;
+            return Err(e.into());
+        }
+        Ok(id)
+    }
+
+    /// Chữ ký lưu sẵn, mới nhất trước.
+    ///
+    /// # Errors
+    /// Lỗi SQLite.
+    pub fn list_signatures(&self) -> Result<Vec<SignatureInfo>> {
+        let mut st = self.conn.prepare(
+            "SELECT id, name, width, height, created_ms FROM signatures WHERE deleted = 0
+             ORDER BY created_ms DESC, id",
+        )?;
+        let rows = st.query_map([], |r| {
+            Ok(SignatureInfo {
+                id: r.get(0)?,
+                name: r.get(1)?,
+                width: r.get(2)?,
+                height: r.get(3)?,
+                created_ms: r.get(4)?,
+            })
+        })?;
+        Ok(rows.collect::<std::result::Result<_, _>>()?)
+    }
+
+    /// Byte PNG của chữ ký (giải mã + kiểm toàn vẹn).
+    ///
+    /// # Errors
+    /// [`VaultError::NotFound`]; [`VaultError::Decrypt`] khi tệp bị sửa/tráo; lỗi vào/ra.
+    pub fn signature_image(&self, id: &str) -> Result<Zeroizing<Vec<u8>>> {
+        let (wrapped, plain_len): (Vec<u8>, i64) = self
+            .conn
+            .query_row(
+                "SELECT wrapped_fk, plain_len FROM signatures WHERE id = ?1 AND deleted = 0",
+                [id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()?
+            .ok_or(VaultError::NotFound("chữ ký"))?;
+        self.read_file_ctx(&self.mk, id, &wrapped, plain_len, context::signature)
+    }
+
+    /// Đổi tên chữ ký.
+    ///
+    /// # Errors
+    /// [`VaultError::NotFound`]; [`VaultError::Format`] khi tên rỗng; lỗi SQLite.
+    pub fn rename_signature(&mut self, id: &str, name: &str) -> Result<()> {
+        let name = name.trim();
+        if name.is_empty() {
+            return Err(VaultError::Format("tên chữ ký rỗng"));
+        }
+        self.require("signatures", id, "chữ ký")?;
+        let hlc = self.tick()?;
+        self.conn.execute(
+            "UPDATE signatures SET name = ?2, hlc = ?3 WHERE id = ?1",
+            params![id, name, hlc],
+        )?;
+        Ok(())
+    }
+
+    /// Xóa chữ ký: bia mộ (cho đồng bộ) + bỏ FK đã bọc + xóa hẳn tệp.
+    ///
+    /// # Errors
+    /// [`VaultError::NotFound`]; lỗi SQLite/vào ra.
+    pub fn delete_signature(&mut self, id: &str) -> Result<()> {
+        self.require("signatures", id, "chữ ký")?;
+        let hlc = self.tick()?;
+        self.conn.execute(
+            "UPDATE signatures SET deleted = 1, name = '', wrapped_fk = NULL, hlc = ?2 WHERE id = ?1",
+            params![id, hlc],
+        )?;
+        remove_if_exists(&self.file_path(id))
+    }
+}
+
 /// Điều kiện lọc dùng chung cho danh sách + đếm: ?1 = mọi thư mục, ?2 = thư mục, ?3 = nhãn.
 const DOC_FILTER: &str = "(?1 = 1 OR d.folder_id IS ?2)
     AND (?3 IS NULL OR EXISTS (SELECT 1 FROM document_tags t
@@ -1158,6 +1370,11 @@ fn renumber(
 impl Vault {
     /// Ghi tệp mã hóa (tạm + đổi tên ⇒ không bao giờ để lại tệp ghi dở). Trả id tệp + FK đã bọc bằng DK.
     fn write_file(&self, dk: &Key32, data: &[u8]) -> Result<(String, Vec<u8>)> {
+        self.write_file_ctx(dk, data, context::file)
+    }
+
+    /// Như [`Self::write_file`] nhưng chọn ngữ cảnh bọc khóa/luồng (`ctx(id)`) - tệp chữ ký dùng `sk|<id>` + MK.
+    fn write_file_ctx(&self, kek: &Key32, data: &[u8], ctx: fn(&str) -> String) -> Result<(String, Vec<u8>)> {
         if data.len() as u64 > MAX_FILE_BYTES {
             return Err(VaultError::Format("ảnh trang quá lớn"));
         }
@@ -1170,13 +1387,7 @@ impl Vault {
         let tmp = path.with_extension("tmp");
         let res = (|| -> Result<()> {
             let mut f = fs::File::create(&tmp)?;
-            stream::encrypt(
-                &fk,
-                context::file(&id).as_bytes(),
-                data.len() as u64,
-                data,
-                &mut f,
-            )?;
+            stream::encrypt(&fk, ctx(&id).as_bytes(), data.len() as u64, data, &mut f)?;
             f.flush()?;
             f.sync_all()?;
             fs::rename(&tmp, &path)?;
@@ -1186,7 +1397,7 @@ impl Vault {
             let _ = fs::remove_file(&tmp);
             return Err(e);
         }
-        let wrapped = keys::wrap(dk, &context::file(&id), &fk)?;
+        let wrapped = keys::wrap(kek, &ctx(&id), &fk)?;
         Ok((id, wrapped))
     }
 
@@ -1200,7 +1411,18 @@ impl Vault {
             )
             .optional()?
             .ok_or(VaultError::NotFound("tệp"))?;
-        let fk = keys::unwrap(dk, &context::file(file_id), &wrapped)?;
+        self.read_file_ctx(dk, file_id, &wrapped, plain_len, context::file)
+    }
+
+    fn read_file_ctx(
+        &self,
+        kek: &Key32,
+        file_id: &str,
+        wrapped: &[u8],
+        plain_len: i64,
+        ctx: fn(&str) -> String,
+    ) -> Result<Zeroizing<Vec<u8>>> {
+        let fk = keys::unwrap(kek, &ctx(file_id), wrapped)?;
         let f = fs::File::open(self.file_path(file_id))?;
         let cap = usize::try_from(plain_len)
             .unwrap_or(0)
@@ -1208,7 +1430,7 @@ impl Vault {
         let mut out = Zeroizing::new(Vec::with_capacity(cap));
         let n = stream::decrypt(
             &fk,
-            context::file(file_id).as_bytes(),
+            ctx(file_id).as_bytes(),
             std::io::BufReader::new(f),
             &mut *out,
         )?;

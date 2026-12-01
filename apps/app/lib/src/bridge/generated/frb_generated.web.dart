@@ -7,6 +7,7 @@
 // ignore_for_file: argument_type_not_assignable
 
 import 'api.dart';
+import 'api/annotate.dart';
 import 'api/error.dart';
 import 'api/library.dart';
 import 'api/pin.dart';
@@ -139,6 +140,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<SearchHitDto> dco_decode_list_search_hit_dto(dynamic raw);
 
   @protected
+  List<SignatureDto> dco_decode_list_signature_dto(dynamic raw);
+
+  @protected
   List<TagDto> dco_decode_list_tag_dto(dynamic raw);
 
   @protected
@@ -167,6 +171,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SearchHitDto dco_decode_search_hit_dto(dynamic raw);
+
+  @protected
+  SignatureDto dco_decode_signature_dto(dynamic raw);
 
   @protected
   TagDto dco_decode_tag_dto(dynamic raw);
@@ -298,6 +305,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<SearchHitDto> sse_decode_list_search_hit_dto(SseDeserializer deserializer);
 
   @protected
+  List<SignatureDto> sse_decode_list_signature_dto(SseDeserializer deserializer);
+
+  @protected
   List<TagDto> sse_decode_list_tag_dto(SseDeserializer deserializer);
 
   @protected
@@ -326,6 +336,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SearchHitDto sse_decode_search_hit_dto(SseDeserializer deserializer);
+
+  @protected
+  SignatureDto sse_decode_signature_dto(SseDeserializer deserializer);
 
   @protected
   TagDto sse_decode_tag_dto(SseDeserializer deserializer);
@@ -463,6 +476,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_search_hit_dto(List<SearchHitDto> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_signature_dto(List<SignatureDto> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_tag_dto(List<TagDto> self, SseSerializer serializer);
 
   @protected
@@ -491,6 +507,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_search_hit_dto(SearchHitDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_signature_dto(SignatureDto self, SseSerializer serializer);
 
   @protected
   void sse_encode_tag_dto(TagDto self, SseSerializer serializer);

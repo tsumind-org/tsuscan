@@ -5,10 +5,10 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] **P7a - Tổ chức trang + thùng rác** - mã + test xong trên `feat/p7a-organize`, chờ PR/CI + chạy thật (phiếu
-  `logs/handover/20261124-08_p7a-to-chuc-trang-thung-rac.md`)
-- [ ] P7b - Chú thích + chữ ký + che thông tin
-- [ ] P7c - OCR trong app + đặt tên thông minh, nhận diện giấy tờ, danh thiếp → vCard
+- [ ] **👤 Chạy thật P7a + P7b trên điện thoại** - cắm Galaxy M32 qua USB (bật gỡ lỗi USB) rồi agent tự làm theo phiếu
+  `logs/handover/20261124-08_p7a-to-chuc-trang-thung-rac.md` mục 3-4; adb nay ở `~/tools/android-sdk/platform-tools/adb`
+  (đường Windows cũ không còn). 02/12/2026: `adb devices` trống.
+- [ ] **P7c - OCR trong app** + đặt tên thông minh, nhận diện giấy tờ, danh thiếp → vCard
 - [ ] Phiếu GP1 - Google Play Console (sau P6, cần 👤 bấm gửi duyệt); PRO1/PRO2 sau P8
 - [ ] P8 - Máy chủ sync-api (cần 👤 token Cloudflare, client OIDC)
 - [ ] P9 - Đồng bộ trong app
@@ -22,9 +22,24 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| P7a Tổ chức trang + thùng rác (`feat/p7a-organize`) | agent-scan | 24/11/2026 |
+| (trống - P7b xong, chờ merge PR; kế tiếp P7c) | | |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 02/12/2026 - P7b Chú thích + chữ ký + che thông tin (agent-scan, nhánh `feat/p7b-annotate`): kho lược đồ v3 (cột
+  `pages.annotations` niêm phong DK ngữ cảnh `an|<trang>`, bảng `signatures` - tệp `.tsf` FK bọc MK ngữ cảnh `sk|<id>`,
+  tối đa 50, xóa = bia mộ + xóa tệp); lớp chú thích JSON v1 tọa độ chuẩn hóa (bút, bút dạ quang, chữ, chữ ký nhúng PNG)
+  kiểm chặt ở biên Rust (`tsuscan-ffi` `api/annotate.rs`), xoay trang xoay cả lớp, chuyển trang niêm phong lại bằng DK
+  đích; làm phẳng (Dart vẽ lớp PNG → Rust ghép), che xóa hẳn điểm ảnh trong Rust + xóa FK cũ + bỏ chữ OCR; trình sửa
+  hoàn tác/làm lại, tẩy, chọn/kéo, "Chữ ký của tôi" (vẽ tay hoặc tách từ ảnh). Thuật toán ảnh chuyển từ `tsuscan-doc`
+  sang `tsuscan-imaging::annotate` (giữ `.so` nhỏ). Phiếu rà soát `docs/security-reviews/20261202-p7b-annotate.md`.
+  Test: vault +5 (gồm nâng v1/v2→v3), imaging +, ffi +4 tích hợp, Dart `annotate_test.dart`. Chưa chạy thật (không có
+  máy qua adb).
+
+- 24/11/2026 - P7a Tổ chức trang + thùng rác (agent-scan, PR #12 squash `35598d4`): kho lược đồ v2 (`trashed_ms`), thùng
+  rác 30 ngày (Hoàn tác, khôi phục, xóa vĩnh viễn, tự dọn khi mở kho, không lập chỉ mục tìm kiếm), xoay/sắp xếp trang,
+  chuyển/tách/ghép tài liệu (mã hóa lại bằng DK đích), kính lúp khi kéo góc. Phiếu rà soát
+  `docs/security-reviews/20261124-p7a-organize.md`. Test: vault +5, ffi +1, Dart 47. Chưa chạy thật (điện thoại ngắt adb).
 
 - 24/11/2026 - P6 Quét bằng camera (agent-scan, PR #9 squash `a7bee25`): dò mép thời gian thực trong lõi Rust, tự chụp,
   chụp loạt, chế độ Tài liệu/CCCD/Danh thiếp/Bảng trắng/Ảnh/Sách (tách 2 trang)/QR-mã vạch, duyệt + sửa trang, nhớ chế
@@ -69,6 +84,11 @@
   CI (quy ước + gitleaks), Dependabot.
 
 ## Quyết định quan trọng
+
+- 02/12/2026 - P7b: lớp chú thích là dữ liệu riêng của trang (không đốt vào ảnh) tới khi người dùng "Làm phẳng"; chữ
+  ký chèn vào trang được NHÚNG trong lớp (xóa chữ ký lưu sẵn không đổi tài liệu đã ký); che luôn xóa toàn bộ chữ OCR
+  của trang (P7c chạy lại OCR). Việc sau: fuzz bộ đọc lớp chú thích (`Layer::parse`) theo `LANGUAGE_SELECTION.md` 5.2
+  khi đồng bộ (P9) đưa lớp từ máy khác vào; đồng bộ bộ quy ước v11.0.0 (NN1) theo CHANGELOG của tsumind-standards.
 
 - 24/11/2026 - P7 chia P7a/P7b/P7c (`docs/PLAN.md`). Thùng rác 30 ngày bằng cột `trashed_ms` (lược đồ v2), tài liệu
   trong thùng rác không có dòng FTS; chuyển trang giữa tài liệu luôn mã hóa lại bằng FK mới/DK đích

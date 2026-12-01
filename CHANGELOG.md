@@ -4,6 +4,16 @@ Theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản theo
 
 ## [Chưa phát hành]
 
+### P7b (02/12/2026) - Chú thích + chữ ký + che thông tin
+
+- Trình chú thích trang: bút, bút dạ quang, ghi chú chữ, chèn chữ ký, chọn/kéo, tẩy, hoàn tác/làm lại; chọn màu và độ
+  dày. Lớp chú thích lưu riêng (không đốt vào ảnh), hiện trên ảnh thu nhỏ, xoay theo trang và đi theo trang khi chuyển.
+- "Làm phẳng": đốt lớp chú thích vào ảnh trang (giữ chữ OCR).
+- Che thông tin xóa hẳn: tô đen điểm ảnh trong lõi Rust, ghi ảnh mới bằng khóa mới, xóa tệp + khóa cũ, bỏ chữ OCR của
+  trang; hỏi xác nhận vì không hoàn tác được.
+- "Chữ ký của tôi" (Cài đặt): vẽ tay hoặc tách chữ ký từ ảnh chụp, đổi tên, xóa; lưu mã hóa trong kho, tối đa 50.
+- Kho lược đồ v3 (cột `pages.annotations`, bảng `signatures`; nâng cấp tự động từ v1/v2).
+
 ### P7a (24/11/2026) - Tổ chức trang + thùng rác
 
 - Thùng rác 30 ngày: "Xóa" tài liệu chuyển vào thùng rác (có Hoàn tác), khôi phục, xóa vĩnh viễn, dọn sạch; tự xóa hẳn
