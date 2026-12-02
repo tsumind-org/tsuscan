@@ -8,6 +8,9 @@
 - [ ] **👤 Chạy thật P7a + P7b trên điện thoại** - cắm Galaxy M32 qua USB (bật gỡ lỗi USB) rồi agent tự làm theo phiếu
   `logs/handover/20261124-08_p7a-to-chuc-trang-thung-rac.md` mục 3-4; adb nay ở `~/tools/android-sdk/platform-tools/adb`
   (đường Windows cũ không còn). 02/12/2026: `adb devices` trống.
+- [ ] **Phiếu NN1** - đồng bộ bộ quy ước v11.1.0 (ngôn ngữ mạnh 5.2, nền tảng theo giai đoạn 5.3, website riêng 5.1, ngưỡng ngữ
+  cảnh): `logs/handover/20261202-NN1_ngon-ngu-manh-nen-tang-theo-giai-doan-website-rieng.md`, PR riêng trước P7c. Lưu ý: B.4
+  "iOS phát triển song song" (chủ dự án 19/11) lệch thứ tự GĐ3 của 5.3 ⇒ ghi lý do + AKB decision, không gỡ CI iOS/macOS.
 - [ ] **P7c - OCR trong app** + đặt tên thông minh, nhận diện giấy tờ, danh thiếp → vCard
 - [ ] Phiếu GP1 - Google Play Console (sau P6, cần 👤 bấm gửi duyệt); PRO1/PRO2 sau P8
 - [ ] P8 - Máy chủ sync-api (cần 👤 token Cloudflare, client OIDC)
