@@ -1,7 +1,7 @@
 # PHIẾU - NN1: ngôn ngữ mạnh, nền tảng theo giai đoạn, website sản phẩm riêng (bộ quy ước v11.0.0 + v11.1.0)
 
 - **Mã phiếu**: 20261202-NN1 - **Từ**: phiên điều phối (tsumind-standards) - **Đến**: phiên repo `tsuscan`
-- **Trạng thái**: MỞ - **Gốc**: chủ dự án yêu cầu 02/12/2026; bộ quy ước phiếu `20261202-NN1`, `20261202-PH1`
+- **Trạng thái**: ĐÓNG (02/12/2026, PR #17) - **Gốc**: chủ dự án yêu cầu 02/12/2026; bộ quy ước phiếu `20261202-NN1`, `20261202-PH1`
 - **Ưu tiên**: thường - làm sau việc đang dở; khai báo (mục 2) là PR nhỏ, phần thiếu thành Phase riêng trong `docs/PLAN.md`
 
 ## 1. Đồng bộ
@@ -38,7 +38,15 @@
 
 ## 7. Kết quả (phiên repo điền)
 
-- GĐ hiện tại / GĐ1-2-3: 
-- Website (host, kiểu hero, thứ tự khối): 
-- Khoảng trống 5.2 → Phase: 
-- PR: 
+- GĐ hiện tại / GĐ1-2-3: GĐ1 (chưa phát hành) - GĐ1 Android + Windows → GĐ2 Linux + Web/PWA → GĐ3 iOS + macOS; giữ
+  `ios/`, `macos/` + job dựng không ký đã có (5.3 điểm 4), không thêm việc iOS mới; đúng thứ tự 5.3 ⇒ không AKB decision
+  (`docs/ARCHITECTURE.md` mục 7, AGENTS B.4 sửa theo tin nhắn projects-20)
+- Website (host, kiểu hero, thứ tự khối): `tsuscan.tsumind.com` (chưa dựng ⇒ P11); hero = bản chạy thử tương tác
+  trước/sau (thanh trượt ảnh chụp nghiêng ↔ trang nắn phẳng có lớp chữ OCR); khối: hero → Ba bước → tính năng theo tình
+  huống giấy tờ (thẻ chọn, không lưới biểu tượng) → Ảnh không rời máy → máy scan thật Windows → nền tảng + tải về theo GĐ
+  → FAQ → nhật ký phiên bản → hệ sinh thái (`docs/ARCHITECTURE.md` mục 8)
+- Khoảng trống 5.2 → Phase: S1 trong `docs/PLAN.md` - fuzz định kỳ trong CI (5 đích có sẵn chưa chạy định kỳ), đích fuzz
+  `Layer::parse` + bộ đọc mới P7c, bảng phiên bản → tên thuật toán (phong bì/luồng/lớp chú thích) + theo dõi ML-KEM,
+  Kotlin `allWarningsAsErrors` (PR riêng). TS `strict` + `noUncheckedIndexedAccess` ghi vào tiêu chí P8/P11 (chưa có mã TS).
+  Đã đạt: `forbid(unsafe_code)` workspace, clippy `-D warnings`, `cargo deny`, `flutter analyze --fatal-infos`, THREAT_MODEL
+- PR: tsumind-org/tsuscan#17
