@@ -1,5 +1,5 @@
 // TỆP SINH TỰ ĐỘNG bởi tool/gen_tokens.dart - KHÔNG SỬA TAY.
-// Nguồn: .standards/tokens/design-tokens.json v2.0.0
+// Nguồn: .standards/tokens/design-tokens.json v4.0.0
 
 import 'dart:ui' show Color;
 
@@ -22,6 +22,10 @@ final class TsPalette {
     required this.primaryActive,
     required this.onPrimary,
     required this.focusRing,
+    required this.accent,
+    required this.glow,
+    required this.iconInfo,
+    required this.iconNav,
     required this.success,
     required this.warning,
     required this.danger,
@@ -45,6 +49,10 @@ final class TsPalette {
   final Color primaryActive;
   final Color onPrimary;
   final Color focusRing;
+  final Color accent;
+  final Color glow;
+  final Color iconInfo;
+  final Color iconNav;
   final Color success;
   final Color warning;
   final Color danger;
@@ -52,51 +60,59 @@ final class TsPalette {
   final Color onStatus;
   final Color overlay;
   static const light = TsPalette(
-    bgBase: Color(0xFFEEF4FB),
-    bgSurface: Color(0xFFFFFFFF),
-    bgSubtle: Color(0xFFE3EDF8),
-    bgHover: Color(0xFFDCE8F6),
-    border: Color(0xFFC9D9EC),
-    borderStrong: Color(0xFF9FB8D4),
-    borderControl: Color(0xFF74899F),
-    textPrimary: Color(0xFF1C2B3A),
-    textSecondary: Color(0xFF44607C),
-    textMuted: Color(0xFF52627A),
-    textLink: Color(0xFF1D4ED8),
-    primary: Color(0xFF2563EB),
-    primaryHover: Color(0xFF1D4ED8),
-    primaryActive: Color(0xFF1E40AF),
+    bgBase: Color(0xFFEEF1F5),
+    bgSurface: Color(0xFFF8FAFC),
+    bgSubtle: Color(0xFFE9EDF2),
+    bgHover: Color(0xFFE6EAF0),
+    border: Color(0xFFD5DBE3),
+    borderStrong: Color(0xFFC3CBD6),
+    borderControl: Color(0xFF64748B),
+    textPrimary: Color(0xFF0A0A0A),
+    textSecondary: Color(0xFF334155),
+    textMuted: Color(0xFF475569),
+    textLink: Color(0xFF0757A3),
+    primary: Color(0xFF0868C4),
+    primaryHover: Color(0xFF0757A3),
+    primaryActive: Color(0xFF064785),
     onPrimary: Color(0xFFFFFFFF),
-    focusRing: Color(0xFF2563EB),
+    focusRing: Color(0xFF0868C4),
+    accent: Color(0xFF0D6E89),
+    glow: Color(0x1A0868C4),
+    iconInfo: Color(0xFF0369A1),
+    iconNav: Color(0xFF0757A3),
     success: Color(0xFF15803D),
     warning: Color(0xFFB45309),
     danger: Color(0xFFDC2626),
     info: Color(0xFF0369A1),
     onStatus: Color(0xFFFFFFFF),
-    overlay: Color(0x730F1B2D),
+    overlay: Color(0x730A0A0A),
   );
   static const dark = TsPalette(
-    bgBase: Color(0xFF0F1B2D),
-    bgSurface: Color(0xFF16263C),
-    bgSubtle: Color(0xFF1C2F4A),
-    bgHover: Color(0xFF223A5A),
-    border: Color(0xFF2C4363),
-    borderStrong: Color(0xFF3F5B80),
-    borderControl: Color(0xFF6E88AE),
-    textPrimary: Color(0xFFE6EDF5),
-    textSecondary: Color(0xFFA9BBD0),
-    textMuted: Color(0xFF9BB0C9),
-    textLink: Color(0xFF7FB2F7),
-    primary: Color(0xFF66A3F2),
-    primaryHover: Color(0xFF7FB2F7),
-    primaryActive: Color(0xFF4E8FE6),
-    onPrimary: Color(0xFF0C1930),
-    focusRing: Color(0xFF66A3F2),
+    bgBase: Color(0xFF0A0A0A),
+    bgSurface: Color(0xFF0F1114),
+    bgSubtle: Color(0xFF15181D),
+    bgHover: Color(0xFF1C2027),
+    border: Color(0xFF22272F),
+    borderStrong: Color(0xFF2C323C),
+    borderControl: Color(0xFF6E6E6E),
+    textPrimary: Color(0xFFEDEDED),
+    textSecondary: Color(0xFFB4B4B4),
+    textMuted: Color(0xFF8F8F8F),
+    textLink: Color(0xFF7DD3FC),
+    primary: Color(0xFF38BDF8),
+    primaryHover: Color(0xFF7DD3FC),
+    primaryActive: Color(0xFF0EA5E9),
+    onPrimary: Color(0xFF0A0A0A),
+    focusRing: Color(0xFF38BDF8),
+    accent: Color(0xFF3B9EFF),
+    glow: Color(0x2438BDF8),
+    iconInfo: Color(0xFF60A5FA),
+    iconNav: Color(0xFF7DD3FC),
     success: Color(0xFF4ADE80),
     warning: Color(0xFFFBBF24),
     danger: Color(0xFFF87171),
     info: Color(0xFF38BDF8),
-    onStatus: Color(0xFF0C1930),
+    onStatus: Color(0xFF0A0A0A),
     overlay: Color(0x99000000),
   );
 }
@@ -107,6 +123,7 @@ abstract final class TsRadius {
   static const double sm = 4.0;
   static const double md = 6.0;
   static const double lg = 8.0;
+  static const double control = 6.0;
 }
 
 /// Khoảng cách bội số 4px.
