@@ -1,4 +1,4 @@
-# TÀI SẢN THƯƠNG HIỆU (v3.6.0)
+# TÀI SẢN THƯƠNG HIỆU (v4.5.0)
 
 > Logo, dấu hiệu thu gọn, wordmark, favicon và icon ứng dụng của hệ sinh thái
 > tsudev: bản gốc nằm ở đâu, sinh ra bằng gì, dùng dấu hiệu nào ở cỡ nào.
@@ -66,67 +66,41 @@ tsudev-<loại>[-<biến-thể>][-<cỡ>].<đuôi>
   không số phiên bản trong tên file.
 
 Hai repo đang chạy dùng lược đồ tên riêng có trước quy ước này: `tsudev` dùng
-`logo-full` / `logo-mark` / `logo-wordmark`, `tsudev-cwico` dùng
+`logo-full` / `logo-mark` / `logo-wordmark`, `tsucwico` (trước là `tsudev-cwico`) dùng
 `tsudev-logo.png` cho chính **dấu hiệu thu gọn**. `MUST NOT` đổi tên chúng chỉ để
 hợp quy ước - tên file trong `public/` là URL công khai, đổi là hỏng liên kết và
 hỏng cache. Quy tắc trên áp cho **file mới**.
 
 ## 4. Biến thể theo nền
 
-Hình cú có nền trong suốt và tự đủ tương phản trên cả ba chế độ nền
-(`DESIGN_SYSTEM.md` mục 1) - dùng chung một bản, không cần bản `dark`.
+Logo từ 13/11/2026 là **một bản cho mọi nền**: chữ "tsudev" có viền tối vẽ sẵn trong hình nên đọc được trên cả
+Sáng lẫn Tối (mục 2). Không có bản `-dark`; các tệp `logo-full-dark.png` / `logo-wordmark-dark.png` của v2.8.0 đã gỡ
+cùng bộ logo cũ. Nơi buộc phải có nền đặc (apple-touch, maskable, `og-image`) dùng `#0A0A0A` - hằng thương hiệu.
 
-Chữ thì khác. Chữ trong `logo-full.png` và `logo-wordmark.png` là **navy
-`#11355A`**, chỉ đạt **1.38:1** trên nền Tối - không đọc được. Vì vậy:
-
-- Trên nền tối, `MUST NOT` dùng `logo-full.png` hay `logo-wordmark.png`. Dùng
-  `logo-full-dark.png` / `logo-wordmark-dark.png` - mực navy đã đổi sang trắng,
-  đạt **17.28:1**, còn chữ cam giữ nguyên vì nó vốn đã đạt **6.66:1**.
-- Nơi dựng được chữ bằng text thì vẫn `SHOULD` dùng `logo-mark.png` kèm chữ text
-  theo mục 5 - cách đó tự đúng ở cả ba chế độ nền, không phải chọn file.
-- Giới hạn đã biết: quầng sáng của con cú được vẽ để tan vào nền trắng, nên ở cỡ
-  rất lớn trên nền tối phần đáy thân cú vẫn hơi lộ vệt sáng. Dưới 300px không nhận
-  ra. Sửa hết hẳn là việc của khâu thiết kế, không phải của ngưỡng xoá nền.
+Xoá nền đen của bản gốc `MUST` theo dây chuyền ở `packages/brand/README.md` (repo `tsudev`): đóng hình thái học mặt
+nạ để không thủng các mảng đen nằm trong lòng logo - trên nền Tối lỗ thủng vô hình, trên nền Sáng thành lỗ trắng.
 
 ## 5. Màu của dấu hiệu
 
-Đo trực tiếp từ bản gốc:
+> **Từ v5.0.0:** mục này tả logo hiện hành (13/11/2026). Bảng cam `#FE7B2E` / `#C2410C` của các bản trước thuộc logo
+> cũ (cú navy, chữ "dev" cam) - **đã gỡ**. Việc TS-8 ("dev" xanh ở website, cam ở TsuCwico) đóng theo logo mới:
+> chữ "dev" của TsuDEV là **xanh**; dải `--color-dev-*` cam ở repo con là di sản, `MUST` gỡ ở PR kế tiếp của repo đó.
+
+Đo trực tiếp từ `packages/brand/source/logo-tsudev.png` (21/11/2026, trung bình điểm ảnh vùng chữ):
 
 | Vai trò trong ảnh | Mã màu |
 | --- | --- |
-| Chữ `tsu`, thân cú | `#11355A` |
-| Chữ `dev` | `#FE7B2E` |
-| Tagline | `#0F2947` |
-| Mắt cú, điểm nhấn | Cam hổ phách quanh `#F3813F` |
+| Chữ `tsu` | trắng ngả xanh ~`#EFF2F5` |
+| Chữ `dev` | dải xanh lơ ~`#30C8F0` (đỉnh) → xanh dương ~`#1E90FF` (chân), trung bình `#21B7F6` |
+| Con cú, mạch, quầng | xanh lơ / xanh dương cùng dải với chữ `dev` |
 
-**Wordmark `SHOULD` dựng bằng chữ thật, không phải ảnh.** Chữ co giãn theo cỡ chữ
-hệ thống, sắc ở mọi DPI, chọn và tìm kiếm được, và đổi màu theo chế độ nền mà
-không cần file thứ hai.
-
-Chữ dựng bằng text `MUST` lấy màu từ token, không hard-code:
-
-| Phần | Token |
-| --- | --- |
-| `tsu` | `text-primary` |
-| `dev` | `text-link` |
-
-Cả hai token đã qua cổng canh tương phản ở cả ba chế độ nền, nên cách này luôn
-đạt chuẩn mà không phải đo lại.
-
-**Chỉ khi buộc phải dùng đúng sắc cam thương hiệu** (ví dụ khớp với ảnh in đặt
-cạnh), dùng bảng dưới - cam lấy thẳng từ ảnh **không** dùng được trên nền sáng:
-
-| Nền | `dev` | Tương phản | Dùng được cho |
-| --- | --- | --- | --- |
-| Light / Warm | `#C2410C` | 4.68 / 4.60 | mọi cỡ chữ |
-| Light / Warm | `#D2540E` | 3.78 / 3.72 | chỉ chữ lớn (từ 18px, hoặc 14px đậm) |
-| Light / Warm | `#FE7B2E` (màu trong ảnh) | **2.35** | `MUST NOT` dùng cho chữ |
-| Dark | `#FE7B2E` | 6.66 | mọi cỡ chữ |
-| Dark | `#FFA76B` | 9.05 | mọi cỡ chữ |
-
-**Màu dấu hiệu KHÔNG phải token giao diện.** Chúng `MUST NOT` ghi đè token ngữ
-nghĩa trong `tokens/design-tokens.json`. Repo cần dải màu thương hiệu thì khai
-riêng, tên khác hẳn tên token ngữ nghĩa, và chỉ dùng cho phần nhận diện.
+- Logo là ảnh hoàn chỉnh có chữ: `MUST NOT` dựng lại wordmark bằng chữ HTML bên cạnh hay đè lên logo (mục 2).
+- Nơi bắt buộc phải viết chữ "TsuDEV" bằng text có màu thương hiệu (ví dụ dòng chữ trong email thuần văn bản HTML):
+  `Tsu` dùng `text-primary`, `DEV` dùng `text-link` **của lớp nền TsuDEV** (`DESIGN_SYSTEM.md` mục 1.1) - không dùng
+  `text-link` của sản phẩm, vì đó là tên thương hiệu mẹ chứ không phải tên sản phẩm.
+- **Màu dấu hiệu KHÔNG phải token giao diện.** Màu nhấn của từng sản phẩm lấy từ lớp bản sắc
+  (`DESIGN_SYSTEM.md` mục 1.2), có cổng kiểm WCAG và chống trùng; repo `MUST NOT` tự khai dải màu thương hiệu riêng
+  để tô giao diện.
 
 ## 6. Kích thước tối thiểu và vùng an toàn
 
@@ -156,7 +130,7 @@ Hai bản cài đặt tham chiếu, dùng cho hai loại sản phẩm:
 | Dây chuyền | Repo | Sinh ra |
 | --- | --- | --- |
 | `packages/brand/build-assets.js` | `tsudev` | Tài sản web: logo, favicon, avatar, ảnh chia sẻ |
-| `tools/gen_icons.py` | `tsudev-cwico` | Icon desktop: bộ Tauri, tile Microsoft Store, bộ web |
+| `tools/gen_icons.py` | `tsucwico` | Icon desktop: bộ Tauri, tile Microsoft Store, bộ web |
 
 ## 8. Điều cấm
 
@@ -164,7 +138,7 @@ Hai bản cài đặt tham chiếu, dùng cho hai loại sản phẩm:
 
 - Kéo méo, xoay, lật, cắt cụt, hay đổi tỉ lệ giữa các phần của dấu hiệu.
 - Đổi màu dấu hiệu, thêm đổ bóng, viền, hay hiệu ứng chuyển màu.
-- Dùng logo đầy đủ ở cỡ icon, hoặc trên nền tối (mục 4).
+- Đặt logo lên nền đặc khác `#0A0A0A` ở chỗ cần nền đặc (mục 4), hoặc dựng thêm chữ HTML cạnh logo (mục 2).
 - Sửa file trong `apps/*/public/` thay vì sửa bản gốc rồi chạy lại dây chuyền.
 - Đặt dấu hiệu lên ảnh nền rối hoặc nền tương phản thấp.
 - Dùng dấu hiệu tsudev cho sản phẩm không thuộc hệ sinh thái tsudev.
@@ -222,7 +196,7 @@ việc để dành làm sau.
 | Icon PWA `192x192`, `512x512`, kèm bản `maskable` | `MUST` khi có `manifest` | - | mục 6 |
 | `og-image.png` `1200x630` | `MUST` | - | mục 1 |
 | Dấu hiệu thu gọn trong giao diện | `MUST` | `MUST` | mục 2 |
-| Bản cho nền tối | `MUST` khi có chế độ Tối | `MUST` khi có chế độ Tối | mục 4 |
+| Đọc được trên cả nền Sáng và Tối (một bản, hoặc bản `-dark` nếu logo riêng cần) | `MUST` | `MUST` | mục 4 |
 | Icon ứng dụng theo nền tảng (`.ico`, `.icns`, PNG bộ Linux) | - | `MUST` | mục 7 |
 | Icon khay hệ thống `16/32` | - | `MUST` khi có khay | mục 6 |
 | Ảnh mở đầu bản cài | - | `MUST` khi có bộ cài | mục 2 |
@@ -253,15 +227,19 @@ thiểu, thêm vào `.github/workflows/standards.yml`:
 
 Sản phẩm desktop thay danh sách trên bằng danh sách icon của nền tảng mình.
 
-### 12.3. Nhận diện là MỘT, không nhân bản
+### 12.3. Thương hiệu mẹ là MỘT, bản sắc sản phẩm là RIÊNG (từ v5.0.0)
 
-- `MUST NOT` mỗi sản phẩm tự vẽ một logo riêng, một bảng màu riêng, hay một biến
-  thể "cho hợp với sản phẩm này".
-- Sản phẩm cần dấu hiệu riêng để phân biệt trong khay hệ thống thì `MAY` thêm một
-  **huy hiệu phụ nhỏ ở góc** dấu hiệu chung, `MUST NOT` thay dấu hiệu chung.
-- Chữ "tsudev" dựng bằng text `MUST` lấy màu từ bảng ở mục 5. Hai sản phẩm ra hai
-  màu khác nhau là lỗi, không phải phong cách - xem việc `TS-8` trong
-  `logs/STATE.md`.
+- Logo TsuDEV là một, `MUST NOT` vẽ biến thể "cho hợp với sản phẩm này". Nơi nó xuất hiện (chân trang, khối "nhà
+  làm", thẻ trên tsudev.com/apps) giữ đúng logo và màu chữ ở mục 5, ở MỌI sản phẩm.
+- Sản phẩm `MAY` có logo riêng khi chủ dự án duyệt (mục 15) và `MUST` có bản sắc riêng (màu nhấn, bố cục, bo góc,
+  hoạ tiết, font tiêu đề) theo `DESIGN_SYSTEM.md` mục 1.2 - khai ở repo này, có cổng kiểm chống trùng. Bảng màu
+  riêng tự khai tại repo con, ngoài lớp bản sắc, vẫn là lỗi.
+- **Liên kết về tsudev.com (từ v4.1.0).** Mọi phần mềm/app/tool có liên kết tới `tsudev.com` (chân trang, Giới thiệu,
+  Tài khoản, Ủng hộ) `MUST` đặt **dấu hiệu TsuDEV** (logo mục 2, ≥ 16px, kèm `alt="TsuDEV"`) ngay trước chữ liên kết,
+  không chỉ chữ trơn. Trang web của sản phẩm `MUST` có đủ favicon mục 12 của **chính sản phẩm**; dấu hiệu TsuDEV nằm
+  trong khối "nhà làm" ở chân trang.
+- Sản phẩm dùng chung logo TsuDEV mà cần phân biệt trong khay hệ thống thì `MAY` thêm một **huy hiệu phụ nhỏ ở góc**
+  tô bằng `primary` của sản phẩm, `MUST NOT` thay logo.
 
 ---
 
@@ -292,7 +270,7 @@ không phải bằng chứng. Chuỗi băm mới là bằng chứng.
 2. Chạy lại dây chuyền, không cắt tay.
 3. Chọn đúng dấu hiệu theo cỡ hiển thị (mục 2 và 6).
 4. Nguồn sinh icon có cạnh ngắn lớn hơn hoặc bằng cỡ icon lớn nhất.
-5. Chữ dựng bằng text lấy màu từ token (mục 5).
+5. Không dựng lại chữ của logo bằng text; màu nhấn lấy từ lớp bản sắc (mục 5).
 6. Không hard-code màu dấu hiệu vào chỗ lẽ ra phải dùng token.
 7. Ảnh có `alt` đúng vai trò theo mục 9.
 8. File ảnh lớn không cần lúc chạy `MUST` vào `.gitignore`.
@@ -308,13 +286,18 @@ Một sản phẩm `MAY` có logo riêng thay logo tsudev khi **chủ dự án d
    SINH từ đó - `MUST NOT` cắt tay từng cỡ. Đổi logo = thay một tệp + chạy một lệnh.
 2. Có cấu hình sinh `assets/brand/brand.json` và **một script sinh mọi bản** có chế độ `--check`, chạy trong CI để bắt
    tệp đã commit lệch ảnh gốc. Mẫu đã chạy thật:
-   - `website/scripts/brand-assets.mjs` (Node + sharp; tsudev-cwico, tsudev-swico, tsudev-contact) - chế độ `tile` cho
+   - `website/scripts/brand-assets.mjs` (Node + sharp; tsucwico, tsuswico, tsucontact) - chế độ `tile` cho
      logo vẽ sẵn trên ô nền đặc (giữ nền, bo góc) và `no-white` cho logo nền trắng (flood fill từ mép, khử nhân với trắng);
    - `tools/brand/build_brand.py` + `assets/brand/brand.json` (tsudev-trafficmonitor) - logo nền đen.
 3. Đủ bộ tài sản bắt buộc ở mục 12 (favicon.ico 7 lớp, apple-touch nền đặc, PWA + maskable riêng, og-image) và icon
    ứng dụng desktop (`assets/brand/app/`), web phục vụ `<picture>` AVIF → WebP → PNG.
-4. **Xoá nền** thì chỉ xoá vùng nền NỐI LIỀN mép ảnh (giữ mảng cùng màu nằm trong logo); logo có nét trắng trên ô nền
-   tối thì GIỮ nền làm ô - xoá đi là nét biến mất trên nền Sáng.
+4. **Logo dùng trên GIAO DIỆN (website, danh bạ, header, favicon) `MUST` nền trong suốt và là SVG** (từ v4.2.0, chủ dự
+   án 24/11/2026: ô nền tối làm giao diện thiếu chuyên nghiệp, PNG nhỏ phóng to thì mờ). Logo giao dạng ảnh trên ô nền đặc
+   ⇒ vector hoá bằng dây chuyền `packages/brand/build-vector-marks.js` của repo `tsudev` (khoá màu toàn ảnh + khử nhân,
+   lượng tử hoá vài màu, `vtracer`, SVGO) thành hai bản: `mark.svg` (nền Tối) và `mark-light.svg` (nền Sáng - nét trắng
+   đổi sang màu nền gốc của logo), mỗi màu ≥ 3:1 với nền; `mark-adaptive.svg` (theo `prefers-color-scheme`) làm
+   `favicon.svg`. Logo nền trắng: xoá vùng nền NỐI LIỀN mép ảnh (`no-white`). Icon ỨNG DỤNG của hệ điều hành
+   (`.ico`, Android launcher, `.icns`, apple-touch, maskable) vẫn là ô nền đặc theo quy ước nền tảng - sinh từ SVG.
 5. Giữ liên kết về hệ sinh thái (chân trang dẫn về tsudev.com với logo tsudev - `ECOSYSTEM_IDENTITY.md`). Khối "nhà
    làm" trong giao diện app (logo tsudev + chữ tsudev) giữ logo tsudev, không thay bằng logo sản phẩm.
 6. Báo phiên repo `tsudev` URL logo trên website sản phẩm để danh bạ tsudev.com/apps lấy từ đó
@@ -322,3 +305,78 @@ Một sản phẩm `MAY` có logo riêng thay logo tsudev khi **chủ dự án d
 
 Ảnh gốc `SHOULD` có cạnh ngắn từ 1024px hoặc là SVG; ảnh nhỏ hơn thì bản 512/1024 là phóng to - ghi nợ trong repo.
 
+
+## 16. Bộ nhận diện TsuMIND (từ v10.0.0; bộ chuẩn hoá từ v10.2.0)
+
+Hệ sinh thái đổi tên TsuDEV → **TsuMIND** ([`TSUMIND_MIGRATION.md`](TSUMIND_MIGRATION.md), quyết định D-12). Bộ logo
+TsuMIND có **một nguồn duy nhất** ở repo bộ quy ước - khác mục 1 (logo tsudev nằm ở repo website) vì mọi repo con
+nhận bộ quy ước qua đồng bộ, và website `tsudev` cũng sẽ đổi thành `tsumind` ở Phase TM6. Quy chuẩn dùng (biến thể,
+vùng an toàn, cỡ tối thiểu, màu, phông, điều cấm): [`BRAND_GUIDELINES.md`](BRAND_GUIDELINES.md).
+
+**Lịch sử:** TM1 (`v10.0.0`) bộ thử vẽ tay → `v10.1.0` gói zip 27/11/2026 (biểu tượng, logo ngang, icon app bị
+**xén mất nửa dưới con cú**) → `v10.2.0` (28/11/2026) chuẩn hoá lại từ **5 hình chủ dự án chốt**, cú trong vòng tròn
+hoàn chỉnh.
+
+### 16.1. Ba tầng nguồn (`assets/brand/tsumind/`)
+
+| Tầng | Đường dẫn | Nội dung | Ai sửa |
+| --- | --- | --- | --- |
+| Gốc | `source/original/` | `0-logo-tsumind.png` (huy hiệu 1024, alpha thật + dấu ✦), `1-primary-emblem.png` (bản 255px của 0, chỉ đối chiếu), `2-horizontal-lockup.jpg` (255x143), `3-brand-mark.jpg` (255x255), `4-app-icon-squircle.jpg` (255x255) | Chỉ chủ dự án - **bất biến**, giữ làm bằng chứng gốc (`BRAND_GUIDELINES.md` mục 9) |
+| Master | `source/master/` | PNG RGBA nền trong suốt: `tsumind-emblem` (1040), `tsumind-mark` (820), `tsumind-lockup` + `-light` (910x409), `tsumind-wordmark` + `-light` (499x126), `tsumind-squircle` (1024) | Sinh bằng `tools/make_masters.py`, commit |
+| Chữ | `source/text/` | Tuyên ngôn + tên miền dạng path SVG (ảnh chia sẻ) | Tay |
+| Sinh | `dist/` (122 tệp) | Bảng mục 16.2 | `build.mjs` - `MUST NOT` sửa tay |
+
+`MANIFEST.json` băm SHA-256 cả ba tầng nguồn, `tools/` và `dist/`; CI chạy `node build.mjs --check` (bắt lệch, thừa,
+tệp rỗng do build bị cắt ngang).
+
+**`tools/make_masters.py`** (chạy tay khi đổi hình gốc; môi trường ở `~/.cache/tsumind-brand/`, phụ thuộc ghim ở
+`tools/requirements.txt`):
+
+- Hình 2-4 chỉ 255px ⇒ phóng x4 bằng **Real-ESRGAN** (mô hình `anime6b`, nét logo minh hoạ gọn hơn `x4plus` - so mắt
+  28/11/2026). Trọng số chính thức `github.com/xinntao/Real-ESRGAN`, kiểm SHA-256 trước khi nạp, nạp
+  `torch.load(weights_only=True)`; chạy CPU ~1 phút.
+- Tách nền: nền đơn sắc nối mép ảnh, **khử pha trộn** giữ quầng sáng (`F = (C - (1-a)·nền)/a`); hình 0 có alpha thật,
+  chỉ xoá ✦ (giữ điểm ảnh cách thân ≤ 3px).
+- Logo ngang: thân cú ở hình 2 trùng màu nền (tách sẽ thủng) ⇒ lấy **phần chữ** của hình 2, ghép **cú master** của
+  hình 3 đúng cỡ/khoảng cách. Bản `-light`: chữ Midnight Navy cho nền sáng.
+- Squircle: mặt nạ **khớp siêu elip** (dạng squircle iOS/macOS, n ≈ 6,75), siêu lấy mẫu 4x4 khử răng cưa; nền phóng lên
+  1024px rồi ghép đè cú master nét sắc (vị trí tìm bằng tương quan chéo).
+- Đã thử và loại: vector hoá tự động (vtracer 27/11/2026 mất viền đậm, độ sâu). SVG chỉ có khi chủ dự án có tệp vector gốc.
+
+### 16.2. Dùng ở đâu (`dist/`)
+
+| Dấu hiệu | Tệp | Dùng khi |
+| --- | --- | --- |
+| Logo chính | `logo/tsumind-logo-primary-{128,192,256,384,512,1024}.{avif,webp,png}` | Trang giới thiệu, ảnh bìa, tài liệu - rộng ≥ 120px |
+| Biểu tượng | `symbol/tsumind-symbol-{32,64,128,256,512,768}.*` | Ảnh đại diện, avatar, chỗ hẹp, watermark |
+| Logo ngang nền tối | `horizontal/tsumind-logo-horizontal-{240,360,480,720,910}w.*` | Header website (cao 36-44px ⇒ `240w`/`360w`/`480w` cho 1x/2x/3x), README, khối "Thuộc hệ sinh thái TsuMIND" |
+| Logo ngang nền sáng | `horizontal/tsumind-logo-horizontal-light-*w.*` | Như trên, trên nền trắng/sáng |
+| Dải chữ | `wordmark/tsumind-wordmark{,-light}-{240,360,499}w.*` | Ghép cạnh biểu tượng |
+| Favicon + PWA | `favicon/`: `favicon.ico` (16/32/48), `favicon-{16,32,48,96}x*.png`, `apple-touch-icon.png` (180, nền liền), `android-chrome-{192,512}` (squircle, `any`), `maskable-{192,512}` (cú 70% trên nền liền), `site.webmanifest`, `head-snippet.html` (thẻ `<head>` chép sẵn) | Đủ bảng mục 12.1 |
+| iOS / cửa hàng | `app-icon/tsumind-app-icon-{256,512,1024}.png`, `google-play-icon-512.png` - vuông, không trong suốt, không bo góc | App Store, Google Play, Android cũ |
+| macOS | `app-icon/tsumind.icns` (16-1024, gồm @2x) + `tsumind-macos-1024.png` - squircle theo lưới Apple 824/1024 | Gói `.app` |
+| Windows | `app-icon/tsumind-app.ico` (16-32 biểu tượng tròn giản lược, 48-256 squircle) | `.exe`, MSIX, lối tắt |
+| Linux | `app-icon/linux/hicolor/{16..512}x*/apps/tsumind.png` - chép thẳng vào `/usr/share/icons/hicolor/` | `.deb`, `.rpm`, AppImage |
+| Android adaptive | `app-icon/android-adaptive-{background,foreground,monochrome}-1024.png` (cú 62/108 trong vùng an toàn 66dp; đơn sắc = nét sáng của cú cho themed icon) | `mipmap-anydpi-v26` |
+| Squircle trong suốt | `app-icon/tsumind-app-icon-squircle-{128,256,512,1024}.png` | Minh hoạ, Microsoft Store, trang tải |
+| Ảnh chia sẻ / đại diện | `social/og-image-1200x630.{png,webp,avif}`, `avatar-app-icon-500.png`, `avatar-logo-primary-500.png` | Open Graph, ảnh tổ chức GitHub, mạng xã hội |
+
+Định dạng: **AVIF** (nhỏ nhất, ~1/5 PNG) → **WebP** (~1/5) → **PNG** (dự phòng mọi trình duyệt, hệ điều hành) qua
+`<picture>`; chỉ thu nhỏ từ master; ≤ 64px làm nét nhẹ. Mẫu dùng trên web:
+
+```html
+<picture>
+  <source type="image/avif" srcset="tsumind-logo-horizontal-240w.avif 1x, tsumind-logo-horizontal-480w.avif 2x, tsumind-logo-horizontal-720w.avif 3x">
+  <source type="image/webp" srcset="tsumind-logo-horizontal-240w.webp 1x, tsumind-logo-horizontal-480w.webp 2x, tsumind-logo-horizontal-720w.webp 3x">
+  <img src="tsumind-logo-horizontal-240w.png" srcset="tsumind-logo-horizontal-480w.png 2x" width="240" height="108" alt="TsuMIND">
+</picture>
+```
+
+- Dải chữ `TSUMIND` in hoa trong logo là đồ hoạ. Mọi văn bản `MUST` viết `TsuMIND`
+  ([`NAMING_CONVENTION.md`](NAMING_CONVENTION.md) mục 3.1, chủ dự án chốt lại 27/11/2026).
+- Favicon 16px là giới hạn vật lý của hình chi tiết: đọc được dạng đĩa tròn có mắt sáng; không thay bằng bản vẽ khác
+  khi chủ dự án chưa duyệt.
+- Sản phẩm có logo riêng vẫn theo mục 15; khối "nhà làm" đổi từ logo tsudev sang logo ngang TsuMIND ở Phase TM6-TM7
+  ([`ECOSYSTEM_IDENTITY.md`](ECOSYSTEM_IDENTITY.md) mục 4.4). Repo con chỉ thay logo khi nhận phiếu `TM6`/`TM7`.
+- Đổi hình: chủ dự án đặt hình mới vào `source/original/` (giữ tên số thứ tự) → `tools/make_masters.py` → soát mắt
+  master trên nền trắng và nền tối → `npm ci && node build.mjs` → commit cả ba tầng + `dist/` + `MANIFEST.json`.

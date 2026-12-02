@@ -8,15 +8,16 @@
 - [ ] **👤 Chạy thật P7a + P7b trên điện thoại** - cắm Galaxy M32 qua USB (bật gỡ lỗi USB) rồi agent tự làm theo phiếu
   `logs/handover/20261124-08_p7a-to-chuc-trang-thung-rac.md` mục 3-4; adb nay ở `~/tools/android-sdk/platform-tools/adb`
   (đường Windows cũ không còn). 02/12/2026: `adb devices` trống.
-- [ ] **Phiếu NN1** - đồng bộ bộ quy ước v11.1.0 (ngôn ngữ mạnh 5.2, nền tảng theo giai đoạn 5.3, website riêng 5.1, ngưỡng ngữ
-  cảnh): `logs/handover/20261202-NN1_ngon-ngu-manh-nen-tang-theo-giai-doan-website-rieng.md`, PR riêng trước P7c. Lưu ý: B.4
-  "iOS phát triển song song" (chủ dự án 19/11) lệch thứ tự GĐ3 của 5.3 ⇒ ghi lý do + AKB decision, không gỡ CI iOS/macOS.
+- [x] **Phiếu NN1** (02/12/2026, PR riêng `chore/nn1-v11-1-0`): bộ quy ước v11.1.0; `docs/ARCHITECTURE.md` mục 7 (GĐ1
+  Android + Windows → GĐ2 Linux + Web/PWA → GĐ3 iOS + macOS) + mục 8 (website `tsuscan.tsumind.com`, hero chạy thử
+  trước/sau); AGENTS B.1 + B.4; PLAN: Phase S1 (khoảng trống 5.2), P10 chỉ Windows, P11 = website (PWA sang GĐ2).
 - [ ] **P7c - OCR trong app** + đặt tên thông minh, nhận diện giấy tờ, danh thiếp → vCard
 - [ ] Phiếu GP1 - Google Play Console (sau P6, cần 👤 bấm gửi duyệt); PRO1/PRO2 sau P8
+- [ ] S1 - Gia cố ngôn ngữ mạnh 5.2 (fuzz định kỳ, bảng phiên bản → thuật toán, Kotlin cảnh báo = lỗi)
 - [ ] P8 - Máy chủ sync-api (cần 👤 token Cloudflare, client OIDC)
 - [ ] P9 - Đồng bộ trong app
 - [ ] P10 - Bản máy tính + máy scan thật
-- [ ] P11 - Web/PWA + website
+- [ ] P11 - Website sản phẩm `tsuscan.tsumind.com` (PWA `/app` sang GĐ2)
 - [ ] P12 - Phát hành + kênh cài (cần 👤 khóa ký Android)
 - [ ] P13 - Kiểm định bảo mật + 1.0
 - [ ] P14 - Kiểm thử thật đầu-cuối qua adb + Edge (phiên mới)
@@ -89,6 +90,10 @@
   CI (quy ước + gitleaks), Dependabot.
 
 ## Quyết định quan trọng
+
+- 02/12/2026 - NN1: iOS/macOS là GĐ3 (thay quyết định 19/11 "iOS song song" theo `PRODUCT_POLICY.md` v4.0.0); giữ
+  `ios/`, `macos/` + job dựng không ký đã có (5.3 điểm 4), không thêm việc iOS mới. Đúng thứ tự 5.3 ⇒ không cần AKB
+  decision (phiên điều phối projects-20 xác nhận). GĐ1 Android + Windows: `docs/ARCHITECTURE.md` mục 7.
 
 - 02/12/2026 - P7b: lớp chú thích là dữ liệu riêng của trang (không đốt vào ảnh) tới khi người dùng "Làm phẳng"; chữ
   ký chèn vào trang được NHÚNG trong lớp (xóa chữ ký lưu sẵn không đổi tài liệu đã ký); che luôn xóa toàn bộ chữ OCR
