@@ -5,13 +5,14 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] **👤 Chạy thật P7a + P7b trên điện thoại** - cắm Galaxy M32 qua USB (bật gỡ lỗi USB) rồi agent tự làm theo phiếu
+- [ ] **👤 Chạy thật P7a + P7b (+ P7c) trên điện thoại** - cắm Galaxy M32 qua USB (bật gỡ lỗi USB) rồi agent tự làm theo phiếu
   `logs/handover/20261124-08_p7a-to-chuc-trang-thung-rac.md` mục 3-4; adb nay ở `~/tools/android-sdk/platform-tools/adb`
-  (đường Windows cũ không còn). 02/12/2026: `adb devices` trống.
+  (đường Windows cũ không còn). 02/12/2026: `adb devices` trống (kiểm lại 2 lần trong ngày).
 - [x] **Phiếu NN1** (02/12/2026, PR riêng `chore/nn1-v11-1-0`): bộ quy ước v11.1.0; `docs/ARCHITECTURE.md` mục 7 (GĐ1
   Android + Windows → GĐ2 Linux + Web/PWA → GĐ3 iOS + macOS) + mục 8 (website `tsuscan.tsumind.com`, hero chạy thử
   trước/sau); AGENTS B.1 + B.4; PLAN: Phase S1 (khoảng trống 5.2), P10 chỉ Windows, P11 = website (PWA sang GĐ2).
-- [ ] **P7c - OCR trong app** + đặt tên thông minh, nhận diện giấy tờ, danh thiếp → vCard
+- [ ] **P7c - OCR trong app** + đặt tên thông minh, nhận diện giấy tờ, danh thiếp → vCard - ĐANG LÀM, mốc 1 xong
+  (ADR-0011), tiếp theo phiếu `logs/handover/20261202-09_p7c-ocr-trong-app.md` mục 2
 - [ ] Phiếu GP1 - Google Play Console (sau P6, cần 👤 bấm gửi duyệt); PRO1/PRO2 sau P8
 - [ ] **Phase SYN1 - Dữ liệu chỉ ở thiết bị** (thay P8/P9, làm TRƯỚC P8; điều phối projects-20 xác nhận 02/12/2026):
   `logs/handover/20261125-SYN1_*.md` + `PRODUCT_POLICY.md` mục 7 + `LOCAL_SYNC.md` mục 10 - bỏ sync-api Workers/D1/R2 giữ
@@ -34,7 +35,7 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| (trống - kế tiếp P7c, nhánh `feat/p7c-ocr`) | | |
+| P7c - mốc 1 (Rust) xong, còn mốc 2 Dart + mốc 3: phiếu `logs/handover/20261202-09_p7c-ocr-trong-app.md`, nhánh `feat/p7c-ocr` | agent-scan | 02/12/2026 |
 
 ## Đã hoàn thành (mới nhất trên cùng)
 

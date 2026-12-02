@@ -247,6 +247,54 @@ impl ModelStore {
         verify_bytes(spec, &self.manifest.signing, &bytes, sig.as_deref())?;
         Ok(bytes)
     }
+
+    /// Cài tệp mô hình vừa tải (`src`, cùng ổ với thư mục kho) sau khi kiểm kích thước + sha256 + chữ ký (`minisig`,
+    /// bắt buộc khi manifest bật khóa ký). Tệp sai bị xóa, không bao giờ nằm ở đường dẫn mô hình; tệp đúng được đổi tên
+    /// nguyên tử vào chỗ (ghi đè bản cũ), chữ ký lưu kèm để [`Self::load_verified`] kiểm lại mỗi lần nạp.
+    ///
+    /// # Errors
+    /// [`MlError::Integrity`] (đã xóa `src`), lỗi vào/ra, mã không có trong manifest.
+    pub fn install_from(&self, id: &str, src: &Path, minisig: Option<&str>) -> Result<()> {
+        let spec = self.manifest.get(id)?;
+        let checked = (|| {
+            let len = std::fs::metadata(src)?.len();
+            if len != spec.size {
+                return Err(MlError::Integrity {
+                    id: id.to_owned(),
+                    reason: format!("kích thước {len} khác manifest {}", spec.size),
+                });
+            }
+            let bytes = std::fs::read(src)?;
+            verify_bytes(spec, &self.manifest.signing, &bytes, minisig)
+        })();
+        if let Err(e) = checked {
+            let _ = std::fs::remove_file(src);
+            return Err(e);
+        }
+        std::fs::create_dir_all(&self.dir)?;
+        let sig_path = self.dir.join(format!("{}.minisig", spec.file));
+        match minisig {
+            Some(sig) => std::fs::write(&sig_path, sig)?,
+            None => {
+                let _ = std::fs::remove_file(&sig_path);
+            }
+        }
+        std::fs::rename(src, self.dir.join(&spec.file))?;
+        Ok(())
+    }
+
+    /// Xóa tệp mô hình (giải phóng dung lượng). Không có tệp ⇒ không lỗi.
+    ///
+    /// # Errors
+    /// Lỗi vào/ra, mã không có trong manifest.
+    pub fn remove(&self, id: &str) -> Result<()> {
+        let spec = self.manifest.get(id)?;
+        let _ = std::fs::remove_file(self.dir.join(format!("{}.minisig", spec.file)));
+        match std::fs::remove_file(self.dir.join(&spec.file)) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e.into()),
+            _ => Ok(()),
+        }
+    }
 }
 
 #[cfg(test)]
@@ -274,6 +322,39 @@ mod tests {
         for s in &m.models {
             assert!(m.get(&s.id).is_ok());
         }
+    }
+
+    #[test]
+    fn cai_mo_hinh_chi_nhan_tep_dung() {
+        let dir = std::env::temp_dir().join(format!("tsuscan-ml-install-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let store = ModelStore::new(
+            dir.join("models"),
+            Manifest {
+                schema: 1,
+                signing: Signing::default(),
+                models: vec![spec(b"hello")],
+            },
+        );
+        // Sai nội dung: bị từ chối và tệp tải về bị xóa, chỗ mô hình vẫn trống.
+        let bad = dir.join("t.part");
+        std::fs::write(&bad, b"hellO").unwrap();
+        assert!(matches!(
+            store.install_from("t", &bad, None),
+            Err(MlError::Integrity { .. })
+        ));
+        assert!(!bad.exists());
+        assert!(!store.is_present("t"));
+        // Đúng: vào chỗ, nạp lại được; xóa được.
+        let good = dir.join("t.part");
+        std::fs::write(&good, b"hello").unwrap();
+        store.install_from("t", &good, None).unwrap();
+        assert_eq!(store.load_verified("t").unwrap(), b"hello");
+        store.remove("t").unwrap();
+        assert!(!store.is_present("t"));
+        store.remove("t").unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
