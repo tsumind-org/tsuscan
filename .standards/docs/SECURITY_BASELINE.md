@@ -1,6 +1,10 @@
-# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm tsudev (v3.0.0)
+# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm tsudev (v3.4.0)
 
 > **Bất khả xâm phạm.** File này là chuẩn tối thiểu, không phải danh sách gợi ý.
+>
+> **Từ v7.0.0 bộ quy ước (25/11/2026)**: chống can thiệp/bắt buộc cập nhật/chứng thực app/làm rối mã theo
+> [`APP_INTEGRITY.md`](APP_INTEGRITY.md); dữ liệu người dùng không rời thiết bị, đồng bộ trực tiếp theo
+> [`LOCAL_SYNC.md`](LOCAL_SYNC.md). Hai tài liệu đó cùng mức bắt buộc với file này.
 > Repo con mang bản sao chỉ-đọc, đồng bộ xuống từ `tsudev-standards`, không sửa ngược.
 >
 > Ký hiệu mức độ (theo RFC 2119): `MUST` = bắt buộc, không đạt thì không được
@@ -66,8 +70,8 @@ Mọi project `MUST` phân loại dữ liệu mình xử lý vào 4 mức, ghi v
 - `MUST NOT` ghi dữ liệu D3 ra log, ra thông báo lỗi, ra URL query string, hay ra
   hệ thống giám sát bên thứ ba.
 - `MUST` khai báo thời hạn lưu trữ cho dữ liệu D2/D3 và có cơ chế xóa khi hết hạn.
-- Với dữ liệu cá nhân của người dùng Việt Nam, `MUST` đối chiếu Nghị định
-  13/2023/ND-CP về bảo vệ dữ liệu cá nhân trước khi thu thập trường mới.
+- Với dữ liệu cá nhân của người dùng Việt Nam, `MUST` đối chiếu Luật 91/2025/QH15 và Nghị định
+  356/2025/ND-CP (thay NĐ 13/2023) về bảo vệ dữ liệu cá nhân trước khi thu thập trường mới.
 
 ---
 
@@ -212,7 +216,7 @@ Phần lớn mã chạy trong sản phẩm là mã của người khác. Đối 
 ## 6. Xác thực, phiên và phân quyền
 
 > Mục này là **ngưỡng kỹ thuật tối thiểu**. Kiến trúc tài khoản của hệ sinh thái
-> (ba lối vào Google/GitHub/tsudev, gộp danh tính, cơ chế Xác minh tài khoản,
+> (một cổng đăng nhập duy nhất, ba lối vào, gộp danh tính, cơ chế Xác minh tài khoản,
 > trạng thái và ma trận quyền) nằm ở
 > [`AUTH_AND_ACCOUNT.md`](AUTH_AND_ACCOUNT.md). Làm chức năng đăng nhập thì
 > `MUST` đọc cả hai: tài liệu này cho ngưỡng, tài liệu kia cho kiến trúc.
@@ -251,6 +255,8 @@ Phần lớn mã chạy trong sản phẩm là mã của người khác. Đối 
 - `MUST` mặc định từ chối: endpoint mới không khai quyền thì không ai vào được.
 - `SHOULD` bật xác thực hai lớp (2FA/TOTP) cho tài khoản quản trị. Với GitHub,
   `MUST` bật 2FA cho mọi thành viên có quyền ghi.
+- `MUST` giao quyền duyệt/bỏ qua trên GitHub (`CODEOWNERS`, ruleset bypass) cho **team của org**, không cho tên người; tài khoản
+  chỉ dùng để giữ tên cũ `MUST NOT` có quyền ghi (D-19, `GIT_WORKFLOW.md` mục 7).
 
 ---
 
@@ -362,7 +368,7 @@ Theo đúng thứ tự này, **không đảo thứ tự**:
 3. **Khắc phục**: vá lỗ hổng, đổi toàn bộ khóa liên quan, buộc đăng xuất tất cả
    phiên.
 4. **Thông báo**: nếu có dữ liệu cá nhân, thông báo cho người bị ảnh hưởng và cơ
-   quan có thẩm quyền theo Nghị định 13/2023/ND-CP.
+   quan có thẩm quyền theo Luật 91/2025/QH15 Điều 23 và NĐ 356/2025/ND-CP: thông báo cơ quan chuyên trách của Bộ Công an chậm nhất 72 giờ kể từ khi phát hiện (xem `LEGAL_COMPLIANCE.md`).
 5. **Rút kinh nghiệm**: viết báo cáo sau sự cố **không quy trách nhiệm cá nhân**,
    tập trung vào lỗ hổng quy trình. Bổ sung một cổng kiểm tự động để lỗi đó không
    lặp lại - nếu không thêm được cổng kiểm nào, sự cố coi như chưa đóng.
@@ -376,11 +382,13 @@ Theo đúng thứ tự này, **không đảo thứ tự**:
 - [ ] Copy `templates/gitignore/base.gitignore` thành `.gitignore`, thêm phần
       dành riêng cho ngôn ngữ.
 - [ ] Copy `.env.example`, khai đủ biến, không có giá trị thật.
-- [ ] Copy `SECURITY.md` và điều chỉnh địa chỉ liên hệ.
+- [ ] Copy `SECURITY.md` và điều chỉnh địa chỉ liên hệ - chỉ dùng địa chỉ trong danh mục `EMAIL.md` mục 3.
 - [ ] Bật Secret Scanning, Push Protection, Dependabot, branch protection cho `main`.
 - [ ] Cài hook `gitleaks` theo mục 4.1.
 - [ ] Chạy `scripts/sync-standards.sh` để kéo bộ quy ước và ghi `.standards-version`.
 - [ ] Phân loại dữ liệu theo mục 2, ghi vào `docs/ARCHITECTURE.md`.
+- [ ] Token nền tảng theo mục 12.6: dùng token tầng 1 sẵn có, KHÔNG tạo `<repo>-<nền tảng>.env` trừ tiêu chí tầng 2;
+      ghim `account_id`/`project_ref`; deploy production qua CI (tầng 0) ngay từ đầu.
 
 ### 10.2. Trước mỗi commit
 
@@ -454,6 +462,119 @@ kỳ repo tsudev nào `MUST`:
    phạm vi tính năng, không rút gọn cổng kiểm.
 7. **Khi phát hiện lỗ hổng trong mã có sẵn**, báo cáo ngay cho chủ project kèm
    đánh giá mức độ theo `SECURITY.md` mục 5, kể cả khi nó nằm ngoài task đang làm.
+
+### 12.1. Zero Secret Exposure - HARD STOP (MUST - chủ dự án 26/11/2026)
+
+Áp dụng cho mọi agent: phiên chính, subagent, phiên `claude -p`, workflow tự động; với mọi tệp, **kể cả tệp nằm ngoài
+thư mục dự án** (`~/.config/**`, `~/.ssh/**`, tệp token ở thư mục nhà...).
+
+1. `MUST NOT` xuất giá trị token, secret, API key, private key, mật khẩu ra stdout, terminal, log, tệp được git theo
+   dõi, commit, PR, issue, release, báo cáo, AKB, phiếu bàn giao, tin nhắn giữa các phiên - kể cả một phần (vài ký tự
+   đầu/cuối) hay đã mã hoá base64/hex.
+2. `MUST NOT` dùng lệnh đọc/xử lý chuỗi trên tệp hoặc biến bí mật: `cat`, `head`, `tail`, `less`, `grep` (trừ `-q`,
+   `-c`, `-l`), `sed`, `awk`, `cut`, `sort`, `xxd`, `base64`, `jq`, công cụ đọc tệp của agent, tìm kiếm chế độ in nội
+   dung; `printenv`, `env`, `set`, `export -p`, `echo`/`printf` biến bí mật; `gh auth token` đứng riêng,
+   `gh auth status -t`, `git credential fill`, `curl -v` kèm header xác thực. Ví dụ điển hình gây lộ: `cut -d= -f1`
+   trên tệp chỉ chứa chuỗi token thô (không có `=`) in nguyên token.
+3. Được phép: xem **tên khoá + siêu dữ liệu** bằng `scripts/agent-hooks/noleak-inspect.py <tệp>` (tên khoá, độ dài giá
+   trị, quyền tệp, định dạng); kiểm tra biến bằng `[ -n "$X" ] && echo "co, dai ${#X}"`; dùng giá trị bằng cách nạp vào
+   môi trường (`set -a; . <tệp>; set +a`) hoặc thay thế lệnh (`GH_TOKEN=$(gh auth token) <lệnh>`), không in.
+4. **HARD STOP - dừng ngay và báo chủ dự án** (đường dẫn + tình trạng, không kèm giá trị), không thử cách đọc khác:
+
+   | # | Tình huống | Báo gì |
+   | --- | --- | --- |
+   | a | Tệp bí mật **không theo `KEY=VALUE`** - chỉ chứa chuỗi token thô, không có `=` (`noleak-inspect` báo `RAW_TOKEN`/`MIXED_RAW`, mã thoát 3), trong hay ngoài dự án | Đường dẫn + "thiếu định dạng `KEY=VALUE`" + số dòng; chờ chủ dự án tự sửa thành `TEN_BIEN=gia_tri`, hoặc - khi chủ dự án ủy quyền rõ - đổi bằng `noleak-inspect.py --to-env TEN_BIEN <tệp>` (tự kiểm chứng không mất dữ liệu, không in giá trị) sau khi đã tìm và sửa mọi nơi đọc tệp đó. Tệp do công cụ tự quản (vd. `~/.supabase/access-token`): không đọc, để công cụ tự dùng |
+   | b | Output công cụ có chuỗi giống bí mật (hook báo `[Zero Secret Exposure]`) | Loại bí mật + lệnh/tệp nguồn; đề nghị thu hồi/xoay khoá nếu là khoá thật |
+   | c | Bí mật đã nằm trong git, log, tệp công khai | Coi là đã lộ, xử lý theo mục 9.2 (thu hồi trước), không tự viết lại lịch sử |
+   | d | Task chỉ làm được nếu xem giá trị bí mật | Hỏi chủ dự án cách làm khác |
+
+5. Ghi bí mật mới chỉ vào tệp đã gitignore (`.env`, `.dev.vars`) đúng định dạng `KEY=VALUE`, quyền `600`; hoặc kho bí
+   mật của nền tảng (`wrangler secret put`, GitHub Secrets) nhập qua stdin. Dữ liệu test dùng giá trị rõ là giả.
+6. **Thi hành bằng máy, không chỉ bằng chữ**: máy phát triển chạy Claude Code `MUST` cài bộ hook
+   `scripts/agent-hooks/` (cách cài: [`scripts/agent-hooks/README.md`](../scripts/agent-hooks/README.md)) - `PreToolUse`
+   chặn các lệnh mục 2 và tệp mục 4a trước khi chạy, `PostToolUse` phát hiện chuỗi dạng khoá thật trong output.
+   Hook chặn thì agent `MUST NOT` lách (đổi lệnh, đổi công cụ, dùng python/node, giao subagent); làm theo chỉ dẫn
+   trong lý do chặn. Kiểm thử: `python3 scripts/agent-hooks/test-noleak-guard.py`.
+
+### 12.2. Bảo vệ bí mật lúc lưu trữ (MUST - chủ dự án 26/11/2026)
+
+| Hạng mục | Yêu cầu |
+| --- | --- |
+| Quyền | Tệp bí mật `600`, thư mục chứa bí mật `700`, chủ sở hữu là tài khoản người dùng. `MUST NOT` nới quyền (`644`, `755`, `777`) |
+| Vị trí | Ngoài repo: `~/.config/tsumind/<tên>.env` (thư mục cũ `~/.config/tsudev/` chỉ còn tới khi chuyển xong - TM-L), đặt tên theo tầng ở mục 12.6. Trong repo chỉ `.env*`, `.dev.vars*` đã gitignore. `MUST NOT` nằm trong mã nguồn, test, tài liệu, log, ảnh chụp màn hình, `artifacts` CI |
+| Hệ tệp | Bí mật dạng rõ chỉ trên hệ tệp Linux. `MUST NOT` lưu bản rõ trên `/mnt/<ổ Windows>` (NTFS bỏ qua `chmod`, mọi tiến trình Windows đọc được), thư mục đồng bộ đám mây, ổ USB |
+| Định dạng | `KEY=VALUE`, một tệp một mục đích, tên biến nói rõ phạm vi (`CLOUDFLARE_DNS_TOKEN`, không `TOKEN`) |
+| Sao lưu | Ra ngoài máy `MUST` mã hoá trước (`age -p` -> `.age`; hoặc kho mật khẩu). Khoá ký phát hành (updater, keystore, code signing) `MUST` có ít nhất 1 bản sao lưu mã hoá ngoài máy |
+| Phạm vi | Token tối thiểu quyền, phân tầng theo (tài khoản × nhóm quyền) - mục 12.6, ADR-0003. Token riêng dự án CHỈ khi nền tảng cô lập được theo tài nguyên (bucket, zone, repo, domain, khoá dự án), dự án ở tài khoản khác/khách, hoặc dữ liệu cá nhân production. Hạn bắt buộc: ghi production <= 30 ngày, còn lại <= 90 ngày, không token vô hạn; token tạm (sửa DNS một lần...) thu hồi ngay khi xong |
+| Production/CI | Kho bí mật nền tảng (`wrangler secret`, GitHub Actions secrets, Render/Vercel env); CI ưu tiên OIDC/thông tin xác thực ngắn hạn thay token dài hạn |
+
+**Thi hành bằng máy** (bộ hook `scripts/agent-hooks/`): `PostToolUse` tự `chmod 600` tệp bí mật vừa được ghi (công cụ
+Write/Edit, `>`/`>>`/`tee`); `SessionStart` rà repo - tự `chmod 600` tệp bí mật đã gitignore đang mở quyền, cảnh báo tệp
+không theo `KEY=VALUE`, cảnh báo tệp mang tên bí mật đang bị git theo dõi (trừ chứng chỉ/khoá công khai).
+
+### 12.3. Phát hiện - báo - xoay bí mật (MUST)
+
+1. Agent phát hiện bí mật **có nguy cơ lộ hoặc bị lạm dụng** - lộ trong output/chat/log/git/tin nhắn, quyền tệp mở, bản rõ
+   trên ổ Windows/đám mây, token phạm vi quá rộng hoặc không hạn, khoá dùng chung nhiều dịch vụ - `MUST` báo **ngay** chủ
+   dự án: tên bí mật (không giá trị), nơi lưu, nơi lộ, thời điểm, mức độ, đề xuất xoay.
+2. Cùng lúc `MUST` tạo phiếu `logs/handover/YYYYMMDD-XK<n>_xoay-<tên>.md` theo mẫu
+   [`templates/XOAY_KHOA.md`](templates/XOAY_KHOA.md) ở repo sở hữu bí mật. Phiếu `XK` còn `MỞ` thì hook `SessionStart`
+   nhắc **mọi** phiên của repo đó; agent `MUST` nhắc chủ dự án trước khi làm task, cho tới khi chủ dự án xác nhận đã xoay
+   (`ĐÓNG`).
+3. Agent **chỉ tự xoay** khi chủ dự án ủy quyền rõ cho đúng bí mật đó **và** việc xoay không gián đoạn dịch vụ, không hạ
+   tư thế bảo mật. Trình tự: tạo bí mật mới (phạm vi không rộng hơn bí mật cũ) -> cập nhật mọi nơi dùng (kho bí mật nền
+   tảng, tệp cục bộ) không in giá trị -> kiểm chứng dịch vụ chạy -> thu hồi bí mật cũ -> ghi phiếu `ĐÓNG`.
+4. `MUST NOT` tự xoay khoá ký phát hành (updater, keystore APK, chứng chỉ ký mã): đổi khoá làm mọi bản đã cài không nhận
+   cập nhật - chỉ chủ dự án quyết theo kế hoạch riêng.
+
+### 12.4. Kiến trúc bảo mật là ràng buộc của mọi task/phase (MUST)
+
+Mọi task/phase `MUST` giữ nguyên hoặc nâng tư thế bảo mật của hệ thống, theo các nguyên tắc: phòng thủ nhiều lớp; tối
+thiểu quyền (người dùng, token, dịch vụ, CI); máy chủ là nơi quyết định cuối (`APP_INTEGRITY.md`); không bí mật dài hạn
+trong client (app, web, bản build); thông tin xác thực ngắn hạn/OIDC thay token dài hạn; ghim phiên bản phụ thuộc và
+action (mục 5); ký và kiểm chữ ký bản phát hành (`DISTRIBUTION_TRUST.md`); log kiểm toán không chứa bí mật; giới hạn tần
+suất và chống lạm dụng mọi API công khai; mã hoá khi truyền và khi lưu. Thay đổi làm **yếu** một lớp bảo vệ - kể cả tạm
+thời - `MUST` dừng, viết ADR nêu rủi ro và chờ chủ dự án duyệt. Phát hiện điểm yếu kiến trúc ngoài task: báo theo mục 12
+ý 7, không tự sửa ngoài phạm vi.
+
+### 12.5. Tài khoản phê duyệt tách khỏi máy agent (MUST - DUY1, 01/12/2026)
+
+- Tài khoản trong `nguoi_duyet` của cổng "Bảo vệ bản quyền" (`nguyentrangtinhsu`) `MUST NOT` đăng nhập ở `gh`, git credential,
+  trình duyệt hay công cụ nào mà agent điều khiển trên máy agent. Chủ dự án duyệt trên web/GitHub Mobile, tài khoản có 2FA.
+- Agent `MUST NOT` Approve, Request changes hay bấm duyệt thay chủ dự án bằng bất kỳ tài khoản nào trong `nguoi_duyet`, kể cả
+  khi PR "do agent/máy này tạo" - tác giả và người duyệt phải tách nhau (ADR-0001).
+- Agent thấy tài khoản duyệt trong `gh auth status` (chỉ xem tên tài khoản, không `-t`) hay token của nó trên máy ⇒ báo chủ dự án
+  theo mục 12.3 (đề nghị `gh auth logout --user <tk>` + Revoke "GitHub CLI" ở Authorized OAuth Apps); không tự dùng.
+- Giảm lượt duyệt chỉ bằng cơ chế TẤT ĐỊNH chạy trong CI với cấu hình ở nhánh gốc (`doi_ten_duoc_phep`, `templates/ban-quyen/`),
+  không bằng bypass ruleset hay tài khoản agent trong danh sách duyệt.
+- Ruleset không đòi review (0 lượt): agent được tự merge PR do chính tài khoản agent của máy tạo khi mọi check xanh, theo rào chắn
+  ADR-0002 (`AGENT_PROTOCOL.md` mục 6.3). Đó không phải "Approve thay": không tài khoản nào đóng vai người duyệt.
+
+
+### 12.6. Phân tầng thông tin xác thực nền tảng (MUST - ADR-0003 ĐÃ CHẤP NHẬN 02/12/2026)
+
+> Hiệu lực từ 02/12/2026: [ADR-0003](adr/0003-pham-vi-token-theo-tai-khoan-nhom-quyen.md) ĐÃ CHẤP NHẬN (chủ dự án merge PR #134, v10.11.0).
+> Áp cho MỌI dự án. Khoá ký phát hành (updater, keystore, code signing, GPG kho gói) ngoài phạm vi - theo mục 12.3 ý 4.
+
+| Tầng | Dùng cho | Nơi giữ, đặt tên | Bắt buộc |
+| --- | --- | --- | --- |
+| 0 - CI (đích chuẩn) | Deploy production khi merge `main` | Environment secret `production` của TỪNG repo; `MUST NOT` org secret dùng chung cho token ghi | `environment: production` chỉ nhánh `main`; repo có dữ liệu cá nhân production thêm required reviewer là chủ dự án; action ghim SHA; OIDC/ngắn hạn khi nền tảng hỗ trợ; token CI tách khỏi token máy agent |
+| 1 - Máy agent | Việc thường ngày trên máy, deploy xem trước/khẩn cấp | `~/.config/tsumind/<nen-tang>-<tai-khoan>-<nhom-quyen>.env` (vd. `cloudflare-tsumind-pages.env`) | Token sở hữu bởi account khi nền tảng có (Cloudflare Account API token); ghi production <= 30 ngày, còn lại <= 90 ngày; lọc IP khi được; nhóm ghi/xoá hạ tầng nhạy (DNS, WAF, Access, ruleset) chỉ phiên điều phối dùng |
+| 2 - Theo dự án | Chỉ khi: nền tảng cô lập được theo tài nguyên (R2 bucket, zone, repo GitHub, domain Resend, khoá dự án Supabase/Neon); HOẶC dự án ở tài khoản khác/khách (`ubnd*`, `wedding-sumy`...); HOẶC dữ liệu cá nhân production chưa lên tầng 0 | `~/.config/tsumind/<repo>-<nền tảng>.env`, ghi lý do trong `AGENTS.md` của repo | Không gộp token khách vào token TsuMIND; ghim tài khoản, `--kiem`, hạn ngắn như tầng 1 |
+| 3 - Chỉ đọc | `--kiem`, giám sát, kiểm kê | `~/.config/tsumind/<nen-tang>-<tai-khoan>-doc.env` | Chỉ quyền đọc; hạn <= 90 ngày |
+
+1. Nền tảng chỉ cấp quyền theo cả tài khoản (Cloudflare Pages/Workers/D1, Vercel, Render...) `MUST NOT` tạo token riêng dự án chỉ để
+   "cô lập" - dùng tầng 1. Chưa đo được phạm vi cô lập của nền tảng ⇒ coi như không cô lập được (tầng 1), vẫn tách nhóm quyền.
+2. Script deploy `MUST` đọc theo thứ tự tầng 2 (nếu có lý do) → tầng 1, ghim `account_id`/`project_ref` trong repo, chạy `--kiem`
+   chỉ đọc trước khi ghi và báo lỗi khi tài khoản của token khác giá trị ghim; `MUST NOT` dựa vào phiên đăng nhập chung
+   (`wrangler login`, `vercel login`...); GitHub chọn tài khoản theo lệnh `GH_TOKEN=$(gh auth token --user <tk>) <lệnh>`.
+3. Agent `MUST NOT` tự tạo/xoay token nền tảng (chủ dự án tạo theo ADR-0003). Gộp token cũ: chuyển chỗ dùng sang token tầng mới +
+   kiểm chứng TRƯỚC, rồi mới thu hồi token cũ - không gián đoạn dịch vụ.
+4. Sổ hạn (HT1): mỗi token có hạn `MUST` có một dòng trong sổ hạn của máy `~/.local/share/tsumind/so-han.tsv` (CHỈ siêu dữ liệu:
+   tệp, biến, nền tảng, dự án, quyền, ngày tạo, ngày hết hạn; `MUST NOT` giá trị, vài ký tự đầu/cuối hay id token), ghi bằng
+   `python3 ~/.claude/hooks/so-han.py them ...`. Ngày nhắc = hết hạn - 14 ngày; hook đầu phiên nhắc khi tới ngày nhắc, khi đã hết
+   hạn, hoặc khi token không có hạn. Tạo lại/Roll token ⇒ sửa sổ cùng lúc và sinh lại lịch (`so-han.py ics`). Hạn đo bằng API chỉ
+   đọc (vd. Cloudflare `tokens/verify` → `expires_on`); nền tảng không trả hạn ⇒ ghi `khong-ro`, chủ dự án điền theo bảng điều khiển.
 
 ---
 

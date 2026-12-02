@@ -55,7 +55,8 @@ Mọi bước 1-4 chạy **ngoại tuyến**, ảnh không bao giờ rời thi�
 - Dữ liệu D3. Kho trên máy: SQLite3MultipleCiphers (ChaCha20-Poly1305), khóa CSDL trong Keystore/Keychain/DPAPI/libsecret.
 - Tệp trang: XChaCha20-Poly1305 dạng luồng chia khối 64 KiB, mỗi tệp một khóa ngẫu nhiên bọc bằng khóa tài liệu.
 - E2EE đồng bộ: phân cấp khóa MK/KEK như Quly Thu Chi (ADR-0003), mật khẩu Argon2id, 24 từ khôi phục.
-- Bộ đọc dữ liệu không tin cậy (ảnh, PDF, phản hồi eSCL) viết bằng Rust an toàn bộ nhớ + `cargo fuzz` trong CI định kỳ.
+- Bộ đọc dữ liệu không tin cậy (ảnh, PDF, phản hồi eSCL) viết bằng Rust an toàn bộ nhớ +
+  `cargo fuzz` (`fuzz/`; chạy định kỳ trong CI: Phase S1 của `docs/PLAN.md`).
 - `#![forbid(unsafe_code)]` mọi crate trừ `tsuscan-ffi` và backend phần cứng (WIA/TWAIN/SANE), mỗi khối `unsafe` có
   chú thích `// SAFETY:`.
 - Chuỗi cung ứng: `cargo deny` (giấy phép, lỗ hổng, nguồn), `cargo audit`, ghim action theo SHA, SBOM + chứng thực
@@ -66,3 +67,47 @@ Mọi bước 1-4 chạy **ngoại tuyến**, ảnh không bao giờ rời thi�
 - Xem trước: xử lý ở độ phân giải giảm (≈ 640 px cạnh dài) trên luồng riêng, bỏ khung khi bận.
 - Ảnh lớn: xử lý theo ô (tile) để giới hạn bộ nhớ < 300 MB trên điện thoại.
 - OCR: hàng đợi nền, có thể hủy, ưu tiên trang đang xem.
+
+## 7. Nền tảng theo giai đoạn (`LANGUAGE_SELECTION.md` 5.3, `PRODUCT_POLICY.md` mục 2 - phiếu NN1, 02/12/2026)
+
+Loại sản phẩm: **đa nền tảng (máy tính + điện thoại)**. Thay quyết định 19/11/2026 "iOS/macOS phát triển song song" (chủ
+dự án chốt lại 02/12/2026 qua `PRODUCT_POLICY.md` v4.0.0 mục 2.1).
+
+| Giai đoạn | Nền tảng | Vì sao |
+| --- | --- | --- |
+| **GĐ1 (hiện tại)** | **Android** (camera, luồng cốt lõi) + **Windows** (máy scan thật WIA/TWAIN, P10) | Hai nền tảng đông người dùng nhất của đúng loại sản phẩm |
+| GĐ2 | Linux (SANE) + Web/PWA tại `/app` (lõi Rust → WASM) | Linux đã dựng được trên CI; PWA cần kho IndexedDB chỉ giữ bản mã (P11) |
+| GĐ3 | iOS + macOS (ICA) | Cần máy Mac + Apple Developer Program, dự kiến đầu 2027 (5.3 điểm 5) |
+
+- **Đã phát hành**: chưa nền tảng nào (chưa có bản công khai). Không có gì phải giữ theo điểm 4 ngoài mã/CI đã có.
+- **Giữ nguyên (5.3 điểm 3-4)**: thư mục `apps/app/{ios,macos,linux,web}` và job dựng không ký đã có (`app-platforms.yml`
+  iOS + macOS, job Linux/Web trong `ci.yml`) - job "dựng được" rẻ, đang chạy, không gỡ. **Không thêm** job, kiểm trên thiết
+  bị hay công việc mới cho iOS/macOS/Linux/PWA tới khi qua cổng giai đoạn; tính năng mới, chạy thật qua adb và phát hành
+  ưu tiên Android, rồi Windows.
+- **Khả năng chuyển (điểm 1)**: toàn bộ logic ở `crates/*` không gọi API riêng của hệ điều hành (trừ `tsuscan-scanner`
+  backend phần cứng, tách theo `cfg`); định danh chốt sẵn cho mọi nền tảng (`com.tsudev.tsuscan` - đổi sang
+  `com.tsumind.*` chỉ theo `TSUMIND_MIGRATION.md` 0.5.1, không tự đổi).
+- **Cổng sang GĐ kế (điểm 2)**: GĐ1 có bản chính thức trên Google Play + winget/Microsoft Store; 0 lỗi mức cao đang mở;
+  đạt ngân sách tốc độ `LANGUAGE_SELECTION.md` 5.1 và chỉ tiêu `docs/PLAN.md`; đạt cổng `APP_INTEGRITY.md`;
+  `docs/THREAT_MODEL.md` đã rà cho nền tảng mới (GĐ2: SANE/libsecret, WASM + IndexedDB; GĐ3: Keychain, ICA).
+- Thứ tự giữ đúng bảng 5.3 ⇒ không phải đảo thứ tự, không cần AKB `decision` theo điểm 6. Nếu có lý do người dùng cụ thể
+  để đưa iOS/PWA lên sớm (vd. phiếu `20261125-AP3` iPhone qua PWA) ⇒ chủ dự án quyết, ghi lại ở đây.
+
+## 8. Website sản phẩm (`PRODUCT_POLICY.md` 5.1)
+
+- **Host**: `tsuscan.tsumind.com` (`tsuscan.tsudev.com` cũ chỉ chuyển hướng 301), mã ở `apps/site` (Astro tĩnh,
+  Cloudflare Pages, token theo ADR-0003 bộ quy ước). **Chưa dựng** - Phase P11 trong `docs/PLAN.md`.
+- **Kiểu hero: bản chạy thử tương tác "trước / sau"** - một ảnh mẫu chụp nghiêng (giấy tờ giả, tự tạo) có thanh trượt kéo
+  ngang: bên trái ảnh gốc kèm khung dò mép, bên phải trang đã nắn phẳng + lọc, rê chuột lên chữ thấy lớp chữ OCR tiếng
+  Việt chọn được. Chạy hoàn toàn trong trình duyệt bằng ảnh tĩnh dựng sẵn (không tải ảnh của người xem đi đâu).
+- **Thứ tự khối**: (1) hero chạy thử; (2) "Ba bước" Chụp → Làm sạch → Tìm lại (dải ngang, mỗi bước một đoạn ảnh động
+  ngắn); (3) tính năng theo **tình huống giấy tờ** dạng thẻ chọn (CCCD 2 mặt, hợp đồng nhiều trang, sách, bảng trắng,
+  danh thiếp → vCard), mỗi thẻ đổi ảnh minh hoạ bên cạnh - không dùng lưới biểu tượng; (4) "Ảnh không rời máy": sơ đồ
+  xử lý trên thiết bị + mã hoá (bảo mật và quyền riêng tư); (5) máy scan thật trên Windows; (6) nền tảng + tải về ghi rõ
+  giai đoạn ("Có trên Android, Windows" / "Sắp có trên Linux, web" / "iPhone, Mac: 2027"), không thu email chờ;
+  (7) câu hỏi thường gặp; (8) nhật ký phiên bản; (9) khối "Thuộc hệ sinh thái TsuMIND"; chân trang `/privacy`, `/terms`.
+- **Điểm nhấn riêng**: thanh trượt trước/sau ở hero; ô tìm thử "tim khong dau" trên văn bản mẫu tô sáng kết quả có dấu;
+  chuyển động đặc trưng là đường quét sáng chạy dọc trang (tắt khi `prefers-reduced-motion`).
+- **Kỹ thuật bắt buộc (5.1 điểm 5)**: LCP ≤ 2,5 giây, JS ≤ 170 KB; CSP không `unsafe-inline` cho script, HSTS, `nosniff`,
+  `frame-ancestors 'none'`, `Permissions-Policy` tối thiểu; `canonical`, Open Graph `/og.png`, `sitemap.xml`, `hreflang`
+  vi/en, JSON-LD `SoftwareApplication`; `ACCESSIBILITY.md`; không SDK theo dõi bên thứ ba.

@@ -41,6 +41,10 @@ xuất tại repo `tsudev-standards` theo `.standards/docs/SYNC.md` mục 1.
 - **Stack**: Rust (`crates/*`, lõi dùng chung), Flutter (`apps/app`, 6 đích) qua `flutter_rust_bridge`, TypeScript +
   Cloudflare Workers + Hono + D1 + R2 (`services/sync-api`), Astro (`apps/site`). Lý do: `docs/adr/0001-*`.
 - **Hạng xác thực**: B - app có kết nối; dùng ngoại tuyến không cần tài khoản; IdP tsudev.com qua máy chủ (ADR-0003).
+- **Nền tảng theo giai đoạn** (`LANGUAGE_SELECTION.md` 5.3): GĐ1 Android + Windows → GĐ2 Linux + Web/PWA → GĐ3 iOS +
+  macOS; đang ở GĐ1 (chưa phát hành). Chi tiết + cổng chuyển: `docs/ARCHITECTURE.md` mục 7
+- **Website sản phẩm** (`PRODUCT_POLICY.md` 5.1): `tsuscan.tsumind.com` (chưa dựng - P11); bố cục khai ở
+  `docs/ARCHITECTURE.md` mục 8
 - **Mức phân loại dữ liệu cao nhất**: **D3** (giấy tờ tùy thân, hợp đồng, hồ sơ) - mọi thay đổi đụng mã hóa/đồng
   bộ/xác thực/bộ đọc dữ liệu không tin cậy `MUST` có phiếu rà soát theo `.standards/docs/templates/SECURITY_REVIEW.md`.
 - **Người liên hệ khi có sự cố**: chủ dự án tsudev (GitHub `tsudev-tsudev`).
@@ -74,7 +78,7 @@ cd apps/app && flutter test && flutter run -d linux
 | --- | --- | --- |
 | Tên repo `tsuscan` thay vì `tsudev-scan` (`ECOSYSTEM_IDENTITY.md` mục 3) | Theo cách đặt tên mới của hệ (tsufiles, tsucontact, tsuswico), chủ dự án chốt 18/11/2026 | Đề xuất cập nhật quy ước ở tsudev-standards |
 | Logo: dùng logo tsudev chung | Chưa có logo riêng được duyệt (`BRAND_ASSETS.md` mục 15) | Có logo duyệt ⇒ thay `assets/brand/source/` |
-| iOS phát triển song song, chưa phát hành | Chủ dự án xác nhận 19/11/2026 (khớp `PRODUCT_POLICY.md` v3.8.1): mọi phase làm đích iOS/macOS cùng Android/Windows để Mac/iPhone tải và cài được; chưa có máy Mac + tài khoản Apple Developer | Mã iOS/macOS build + test trên CI (runner macOS); đầu 2027 có máy Mac thì ký và phát hành; trước đó iPhone dùng thêm PWA |
+| iOS/macOS: giữ mã `ios/`, `macos/` + job CI dựng không ký đã có, chưa phát hành | Quyết định 19/11/2026 "iOS song song" được thay bằng quyết định 02/12/2026 (`PRODUCT_POLICY.md` v4.0.0 mục 2.1, `LANGUAGE_SELECTION.md` 5.3): iOS/macOS là GĐ3; điểm 4 cho giữ job dựng đã có | Không thêm job/công việc iOS mới; việc mới (tính năng, kiểm trên thiết bị, phát hành) ưu tiên Android rồi Windows; GĐ3 khi qua cổng ở `docs/ARCHITECTURE.md` mục 7 + có máy Mac (đầu 2027) |
 | Giấy phép AGPL-3.0 | Dữ liệu D3 + máy chủ, bản phái sinh phải công khai mã | ADR-0004 |
 
 ### B.5. Việc riêng của repo cần biết trước khi sửa

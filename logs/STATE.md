@@ -8,12 +8,24 @@
 - [ ] **👤 Chạy thật P7a + P7b trên điện thoại** - cắm Galaxy M32 qua USB (bật gỡ lỗi USB) rồi agent tự làm theo phiếu
   `logs/handover/20261124-08_p7a-to-chuc-trang-thung-rac.md` mục 3-4; adb nay ở `~/tools/android-sdk/platform-tools/adb`
   (đường Windows cũ không còn). 02/12/2026: `adb devices` trống.
+- [x] **Phiếu NN1** (02/12/2026, PR riêng `chore/nn1-v11-1-0`): bộ quy ước v11.1.0; `docs/ARCHITECTURE.md` mục 7 (GĐ1
+  Android + Windows → GĐ2 Linux + Web/PWA → GĐ3 iOS + macOS) + mục 8 (website `tsuscan.tsumind.com`, hero chạy thử
+  trước/sau); AGENTS B.1 + B.4; PLAN: Phase S1 (khoảng trống 5.2), P10 chỉ Windows, P11 = website (PWA sang GĐ2).
 - [ ] **P7c - OCR trong app** + đặt tên thông minh, nhận diện giấy tờ, danh thiếp → vCard
 - [ ] Phiếu GP1 - Google Play Console (sau P6, cần 👤 bấm gửi duyệt); PRO1/PRO2 sau P8
+- [ ] **Phase SYN1 - Dữ liệu chỉ ở thiết bị** (thay P8/P9, làm TRƯỚC P8; điều phối projects-20 xác nhận 02/12/2026):
+  `logs/handover/20261125-SYN1_*.md` + `PRODUCT_POLICY.md` mục 7 + `LOCAL_SYNC.md` mục 10 - bỏ sync-api Workers/D1/R2 giữ
+  dữ liệu (kể cả E2EE), đồng bộ trực tiếp TsuLink (tsulink v0.8.0, Dart binding) + xuất/nhập `.tsubak`; Workers chỉ còn
+  tài khoản/bản kê phiên bản. Sửa PLAN (P8/P9), THREAT_MODEL, ADR-0003 (ADR mới thay thế).
+- [ ] **Phiếu tồn đọng** (nhận 02/12/2026, thứ tự đề xuất): (1) SEC3 + GH1 rà soát/dọn repo; (2) TM7 + TM7XR + DL1 + TMD1
+  đổi tên TsuMIND (định danh `com.tsudev.tsuscan` chưa phát hành ⇒ đổi trước bản công khai đầu tiên, theo `TSUMIND_MIGRATION.md`
+  0.5.1); (3) LG4 + PRO3 + QR1 + MH1 khi làm tài khoản/Pro (sau SYN1); (4) SEC2 + UI2 + TK1 cùng P11 website; (5) INT1 cùng P12;
+  (6) AP3 (PWA, GĐ2) + AP2 (Apple, GĐ3). AM1 (agent tự merge PR của máy) hiệu lực ngay.
+- [ ] S1 - Gia cố ngôn ngữ mạnh 5.2 (fuzz định kỳ, bảng phiên bản → thuật toán, Kotlin cảnh báo = lỗi)
 - [ ] P8 - Máy chủ sync-api (cần 👤 token Cloudflare, client OIDC)
 - [ ] P9 - Đồng bộ trong app
 - [ ] P10 - Bản máy tính + máy scan thật
-- [ ] P11 - Web/PWA + website
+- [ ] P11 - Website sản phẩm `tsuscan.tsumind.com` (PWA `/app` sang GĐ2)
 - [ ] P12 - Phát hành + kênh cài (cần 👤 khóa ký Android)
 - [ ] P13 - Kiểm định bảo mật + 1.0
 - [ ] P14 - Kiểm thử thật đầu-cuối qua adb + Edge (phiên mới)
@@ -22,19 +34,21 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| (trống - P7b xong, chờ merge PR; kế tiếp P7c) | | |
+| (trống - kế tiếp P7c, nhánh `feat/p7c-ocr`) | | |
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
-- 02/12/2026 - P7b Chú thích + chữ ký + che thông tin (agent-scan, nhánh `feat/p7b-annotate`): kho lược đồ v3 (cột
+- 02/12/2026 - P7b Chú thích + chữ ký + che thông tin (agent-scan, PR #16 squash `1ecdd2f`): kho lược đồ v3 (cột
   `pages.annotations` niêm phong DK ngữ cảnh `an|<trang>`, bảng `signatures` - tệp `.tsf` FK bọc MK ngữ cảnh `sk|<id>`,
   tối đa 50, xóa = bia mộ + xóa tệp); lớp chú thích JSON v1 tọa độ chuẩn hóa (bút, bút dạ quang, chữ, chữ ký nhúng PNG)
   kiểm chặt ở biên Rust (`tsuscan-ffi` `api/annotate.rs`), xoay trang xoay cả lớp, chuyển trang niêm phong lại bằng DK
   đích; làm phẳng (Dart vẽ lớp PNG → Rust ghép), che xóa hẳn điểm ảnh trong Rust + xóa FK cũ + bỏ chữ OCR; trình sửa
   hoàn tác/làm lại, tẩy, chọn/kéo, "Chữ ký của tôi" (vẽ tay hoặc tách từ ảnh). Thuật toán ảnh chuyển từ `tsuscan-doc`
   sang `tsuscan-imaging::annotate` (giữ `.so` nhỏ). Phiếu rà soát `docs/security-reviews/20261202-p7b-annotate.md`.
-  Test: vault +5 (gồm nâng v1/v2→v3), imaging +, ffi +4 tích hợp, Dart `annotate_test.dart`. Chưa chạy thật (không có
-  máy qua adb).
+  Test: vault +5 (gồm nâng v1/v2→v3), imaging +, ffi +4 tích hợp, Dart `annotate_test.dart`. CI 11/11 đạt; job iOS +
+  macOS không ký không lấy được runner macOS (GitHub hết sức chứa, không phải lỗi mã) - xem lại lần chạy trên `main`.
+  Chưa chạy thật (không có máy qua adb). Nhánh cũ `feat/p7b-annotate` trên GitHub chỉ còn 2 commit tài liệu đã có
+  trong `main` - 👤 xóa được.
 
 - 24/11/2026 - P7a Tổ chức trang + thùng rác (agent-scan, PR #12 squash `35598d4`): kho lược đồ v2 (`trashed_ms`), thùng
   rác 30 ngày (Hoàn tác, khôi phục, xóa vĩnh viễn, tự dọn khi mở kho, không lập chỉ mục tìm kiếm), xoay/sắp xếp trang,
@@ -84,6 +98,10 @@
   CI (quy ước + gitleaks), Dependabot.
 
 ## Quyết định quan trọng
+
+- 02/12/2026 - NN1: iOS/macOS là GĐ3 (thay quyết định 19/11 "iOS song song" theo `PRODUCT_POLICY.md` v4.0.0); giữ
+  `ios/`, `macos/` + job dựng không ký đã có (5.3 điểm 4), không thêm việc iOS mới. Đúng thứ tự 5.3 ⇒ không cần AKB
+  decision (phiên điều phối projects-20 xác nhận). GĐ1 Android + Windows: `docs/ARCHITECTURE.md` mục 7.
 
 - 02/12/2026 - P7b: lớp chú thích là dữ liệu riêng của trang (không đốt vào ảnh) tới khi người dùng "Làm phẳng"; chữ
   ký chèn vào trang được NHÚNG trong lớp (xóa chữ ký lưu sẵn không đổi tài liệu đã ký); che luôn xóa toàn bộ chữ OCR

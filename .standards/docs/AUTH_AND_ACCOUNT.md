@@ -1,4 +1,4 @@
-# XÁC THỰC VÀ KIẾN TRÚC TÀI KHOẢN - mọi project/tool/phần mềm tsudev (v3.1.0)
+# XÁC THỰC VÀ KIẾN TRÚC TÀI KHOẢN - mọi project/tool/phần mềm TsuMIND (v5.1.0)
 
 > Đăng nhập, đăng ký, liên kết nhà cung cấp, trạng thái tài khoản, và cơ chế
 > **Xác minh tài khoản**. Đây là chuẩn bắt buộc, không phải gợi ý.
@@ -8,12 +8,21 @@
 > lại** mà chỉ tham chiếu. Giao diện lấy token từ
 > [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md). Nhận diện và trang hồ sơ ở
 > [`ECOSYSTEM_IDENTITY.md`](ECOSYSTEM_IDENTITY.md).
+>
+> **v5.1.0** (01/12/2026, bộ quy ước v10.10.0, phiếu `20261201-TM7X`): đổi chữ thương hiệu TsuDEV → TsuMIND trong chuỗi hợp đồng hiển thị, gói `tsudev_ui`/`@tsudev/ui` → `tsumind_ui`/`@tsumind/ui` (D-16); tên miền giữ `tsudev.com` tới khi đích mới trả `200` (D-15).
+>
+> **v5.0.0 (27/11/2026)**: mục 2.1 - **một cổng đăng nhập duy nhất**. Website sản phẩm không có trang đăng nhập; app
+> cài đặt không có ô nhập tài khoản, không nút/SDK nhà cung cấp. Bỏ quyền tạm dùng xác thực cục bộ.
+> **v4.0.0 (26/11/2026, phiếu `20261126-LG4`)**: mục 14.4 viết lại - **bỏ hẳn nhắc đăng nhập tự động** (modal, thông
+> báo, biểu ngữ, chấm đỏ, dòng gợi ý CLI); đăng nhập chỉ mở khi người dùng chủ động bấm. Thay thế v3.5.0.
+> **v3.5.0 (26/11/2026, phiếu `20261126-LG3`, ĐÃ THAY bởi v4.0.0)**: mục 14.4 - nhắc đăng nhập bằng modal nổi khi thiết bị có internet mà
+> chưa đăng nhập (không chặn chức năng lõi, không gọi mạng ngầm, nhịp chống làm phiền, thư viện chung).
 
 ## Mục lục
 
 1. [Phạm vi và ba hạng sản phẩm](#1-phạm-vi-và-ba-hạng-sản-phẩm)
 2. [Kiến trúc danh tính của hệ sinh thái](#2-kiến-trúc-danh-tính-của-hệ-sinh-thái)
-3. [Ba lối vào bắt buộc](#3-ba-lối-vào-bắt-buộc)
+3. [Ba lối vào bắt buộc](#3-ba-lối-vào-bắt-buộc) (+ Apple có điều kiện, mục 3.2)
 4. [Luồng OIDC và OAuth](#4-luồng-oidc-và-oauth)
 5. [Gộp và liên kết tài khoản](#5-gộp-và-liên-kết-tài-khoản)
 6. [Đăng ký](#6-đăng-ký)
@@ -24,7 +33,7 @@
 11. [Xác thực hai lớp và khôi phục](#11-xác-thực-hai-lớp-và-khôi-phục)
 12. [Đổi mật khẩu, đổi email, xóa tài khoản](#12-đổi-mật-khẩu-đổi-email-xóa-tài-khoản)
 13. [Giao diện bắt buộc](#13-giao-diện-bắt-buộc)
-14. [Sản phẩm chạy ngoại tuyến](#14-sản-phẩm-chạy-ngoại-tuyến)
+14. [Sản phẩm chạy ngoại tuyến](#14-sản-phẩm-chạy-ngoại-tuyến) (+ lối đăng nhập chủ động, mục 14.4)
 15. [Chuẩn API](#15-chuẩn-api)
 16. [Kiểm thử bắt buộc](#16-kiểm-thử-bắt-buộc)
 17. [Checklist nghiệm thu](#17-checklist-nghiệm-thu)
@@ -38,14 +47,14 @@ khi** viết dòng mã xác thực đầu tiên, rồi ghi hạng đó vào `REA
 
 | Hạng | Mô tả | Xác thực |
 | --- | --- | --- |
-| **A - Web có tài khoản** | Website, ứng dụng web, bảng quản trị. Ví dụ: `tsudev` | `MUST` đủ mục 3 tới 13 |
-| **B - Desktop/app có kết nối** | App cài đặt nhưng có tính năng cần máy chủ (đồng bộ, giấy phép, báo cáo) | `MUST` đủ mục 3 tới 13, thêm mục 14.1 |
-| **C - Ngoại tuyến** | Chạy trọn vẹn không cần internet. Ví dụ: `tsudev-swico` rà quét máy tính, `tsudev-contact` chuyển CSV sang vCard | Đăng nhập là **tùy chọn**, theo mục 14 |
+| **A - Web có tài khoản** | Website, ứng dụng web, bảng quản trị. Ví dụ: `tsumind` | `MUST` đủ mục 3 tới 13 |
+| **B - Desktop/app có kết nối** | App cài đặt nhưng có tính năng cần máy chủ (tài khoản, quyền lợi, giấy phép) - KHÔNG gửi dữ liệu người dùng (`PRODUCT_POLICY` 7.1 N2) | `MUST` đủ mục 3 tới 13, thêm mục 14.1 |
+| **C - Ngoại tuyến** | Chạy trọn vẹn không cần internet. Ví dụ: `tsuswico` rà quét máy tính, `tsucontact` chuyển CSV sang vCard | Đăng nhập là **tùy chọn**, theo mục 14 |
 
 **Quy tắc cứng:** hạng C `MUST NOT` chặn bất kỳ chức năng lõi nào sau một màn
 hình đăng nhập. Người dùng mở phần mềm ra là dùng được ngay. Đăng nhập ở hạng C
-chỉ mở thêm phần cộng thêm (đồng bộ báo cáo, lưu hồ sơ máy, cấu hình theo tài
-khoản), và `MUST` nêu rõ mở thêm cái gì ngay tại nút đăng nhập.
+chỉ mở thêm phần cộng thêm (huy hiệu, quyền lợi Pro, ghi nhận ủng hộ - KHÔNG
+đưa dữ liệu người dùng lên máy chủ, `PRODUCT_POLICY` mục 7), và `MUST` nêu rõ mở thêm cái gì ngay tại nút đăng nhập.
 
 Sản phẩm hạng A và B `MUST NOT` tự dựng kho người dùng riêng. Danh tính của hệ
 sinh thái là **một**, ở `tsudev.com` (mục 2).
@@ -67,17 +76,17 @@ sinh thái là **một**, ở `tsudev.com` (mục 2).
                                 |   (OIDC Authorization Code + PKCE)
         +------------+----------+----------+-------------+
         v            v                     v             v
-     tsudev     tsudev-contact        tsudev-cwico    tsudev-swico
+     tsumind     tsucontact             tsucwico      tsuswico
     (hạng A)      (hạng A)             (hạng B)        (hạng C)
 ```
 
 - `tsudev.com` là **Nhà cung cấp danh tính** (IdP) duy nhất của hệ sinh thái.
   Mọi project khác là **bên tin cậy** (Relying Party, RP).
-- Google và GitHub là **nhà cung cấp liên kết**: chúng nối vào IdP, **không** nối
+- Google, GitHub (và Apple, mục 3.2) là **nhà cung cấp liên kết**: chúng nối vào IdP, **không** nối
   thẳng vào từng project. Nhờ vậy một người dùng đăng nhập bằng Google ở
-  `tsudev.com` và ở `tsudev-cwico` là **cùng một tài khoản**, cùng một trạng thái
+  `tsudev.com` và ở `tsucwico` là **cùng một tài khoản**, cùng một trạng thái
   xác minh, cùng một hồ sơ.
-- `MUST NOT` khai báo OAuth app của Google/GitHub riêng cho từng project. Mỗi
+- `MUST NOT` khai báo OAuth app của Google/Apple/GitHub riêng cho từng project. Mỗi
   `client_id` thừa là một bề mặt tấn công thừa và một danh tính bị tách đôi.
 - Điểm cuối chuẩn `MUST` công bố tại
   `https://tsudev.com/.well-known/openid-configuration`. RP `MUST` đọc cấu hình
@@ -85,37 +94,86 @@ sinh thái là **một**, ở `tsudev.com` (mục 2).
 - Khóa ký `MUST` xoay vòng được qua JWKS (`/.well-known/jwks.json`); RP `MUST`
   cache theo `kid` và tự tải lại khi gặp `kid` lạ, `MUST NOT` cache vĩnh viễn.
 
-### 2.1. Trường hợp chưa dựng xong IdP
+### 2.1. Một cổng đăng nhập duy nhất (MUST, từ v5.0.0)
 
-Trong lúc IdP trung tâm chưa sẵn sàng, project mới `MAY` tạm dùng thư viện xác
-thực cục bộ (`Auth.js`, `Supabase Auth`, ...) với **ba điều kiện bắt buộc**:
+> Chủ dự án 27/11/2026. Phạm vi: **mọi sản phẩm TsuMIND** - mọi website `*.tsudev.com` và mọi phần mềm, tool, app, game,
+> tiện ích mang thương hiệu TsuMIND/Tsu (kể cả tên cũ TsuDEV), kể cả repo tạo sau này. Hệ thống của cơ quan/tổ chức khác trên tên miền riêng
+> (vd. `ubnd`, `quansu-xanuicam`) giữ danh tính riêng và `MUST NOT` gửi tài khoản sang `tsudev.com`.
+> Mục này thắng mọi câu chữ cũ hơn trong bộ quy ước.
 
-1. Lược đồ người dùng `MUST` đúng mục 9.1, để di trú sau này không mất dữ liệu.
-2. `MUST` ghi một mục nợ kỹ thuật vào `logs/STATE.md` của repo đó.
-3. `MUST NOT` phát hành ra người dùng ngoài trước khi có đường di trú, vì gộp hai
-   kho người dùng sau khi đã có người thật là việc rất dễ làm hỏng.
+**Cổng** là nơi DUY NHẤT có: đăng nhập, đăng ký, mật khẩu, 2FA, passkey, QR (nhập mã khớp), khôi phục, đổi mật khẩu/
+email, nút Google/Apple/GitHub/SSO, ô đồng ý Điều khoản. Cổng thuộc `tsudev.com`: đích là `id.tsudev.com`
+([`CONTROL_PLANE.md`](CONTROL_PLANE.md) mục 2); tới khi cổng đó chạy thật, trang của `tsudev.com` (`/login`...) là cổng.
+Issuer OIDC giữ `https://tsudev.com/oidc`. RP `MUST` đi qua discovery và `/authorize`, `MUST NOT` ghi cứng URL trang
+đăng nhập - nhờ vậy cổng đổi chỗ, nâng cấp, sửa lỗi một lần cho cả hệ.
+
+| Bề mặt | `MUST` | `MUST NOT` |
+| --- | --- | --- |
+| **Website sản phẩm** | Một nút **Đăng nhập** (đăng ký đi cùng đường) chuyển cả trang sang cổng bằng Authorization Code + PKCE (mục 4), quay về `redirect_uri` đã đăng ký; phiên của website là cookie riêng của nó sau khi đổi mã ở máy chủ (hoặc BFF/Worker) | Trang hay hộp thoại đăng nhập/đăng ký/quên mật khẩu; ô email/mật khẩu/OTP của tài khoản; nút, SDK hay OAuth client Google/Apple/GitHub riêng; nhúng cổng trong iframe; lưu mật khẩu hay bảng người dùng có băm mật khẩu |
+| **App cài đặt** (desktop, di động, tiện ích trình duyệt, game) | Mục Tài khoản có đúng hai loại nút: **Đăng nhập trên trình duyệt** (mở `/authorize` bằng trình duyệt hệ thống; mã quay về qua `127.0.0.1`, deep link đã xác minh, hoặc Custom Tabs/`ASWebAuthenticationSession`) và **Mở trang tài khoản** (trang sản phẩm hoặc `tsudev.com`) | Ô nhập tài khoản/mật khẩu/OTP/mã khớp; nút "Tiếp tục với Google/Apple/GitHub"; SDK đăng nhập của nhà cung cấp (Google Sign-In, Credential Manager cho tài khoản TsuMIND, `ASAuthorizationAppleIDProvider`...); WebView nhúng; password grant; nhận token do người dùng dán tay |
+| **CLI** | `login` mở trình duyệt (loopback); máy không có trình duyệt dùng Device Authorization Grant (RFC 8628): in URL của cổng + mã thiết bị để gõ **trên cổng** | Hỏi email/mật khẩu trong terminal; cờ `--password`, biến môi trường chứa mật khẩu tài khoản |
+| **API máy chủ của sản phẩm** | Chỉ nhận token do IdP cấp (hoặc phiên của chính website sau OIDC) | Điểm cuối nhận mật khẩu tài khoản TsuMIND |
+
+- Token về app chỉ để lấy định danh và quyền lợi; cất trong kho bí mật hệ điều hành (mục 14.2), ràng buộc DPoP khi sản
+  phẩm đã bật. Mật khẩu không bao giờ đi qua tiến trình của app.
+- **Dữ liệu người dùng không gửi lên internet** ([`PRODUCT_POLICY.md`](PRODUCT_POLICY.md) mục 7). Luồng tài khoản vẫn
+  gửi token và mã cài đặt (mục 14.3) sau khi người dùng tự đăng nhập - `/privacy` và hồ sơ cửa hàng phải khai đúng vậy.
+- **Xoá tài khoản**: app có tạo/đăng nhập tài khoản `MUST` có nút "Xoá tài khoản" trong app dẫn thẳng tới yêu cầu xoá
+  (gọi API mục 15 bằng phiên đang có sau một bước xác nhận, hoặc mở đúng trang xoá của cổng); xác thực lại nằm ở cổng.
+  Bản App Store `MUST` khởi tạo yêu cầu ngay trong app (chỉ liên kết trần có thể không đạt Guideline 5.1.1(v)); iOS
+  `MUST` dùng `ASWebAuthenticationSession`, không đẩy sang Safari ngoài. Kiểm lại Guideline 4.8/5.1.1(v) trước khi nộp.
+- **Không thuộc phạm vi**: khoá cục bộ (PIN, vân tay, mật khẩu mở kho mã hoá trên máy); thông tin đăng nhập của người
+  dùng tới thiết bị/máy chủ của chính họ (LAN, SFTP, ổ mạng) không rời máy; công cụ quản trị nội bộ của nhà cung cấp hạ
+  tầng. Mỗi trường hợp quét ra phải khai kèm lý do trong `.central-login-allow`.
+- Chưa tích hợp được OIDC ⇒ sản phẩm chạy ở chế độ không tài khoản. `MUST NOT` tự dựng xác thực cục bộ thay thế.
+
+**Agent và lập trình viên tự kiểm, tự sửa (`MUST`).** Phiên đầu tiên làm việc trong một repo sản phẩm sau khi repo đó
+đồng bộ bộ quy ước ≥ `v9.0.0`:
+
+1. Chạy `.standards/scripts/check-central-login.sh` và rà tay giao diện đăng nhập/tài khoản (script không thấy hết).
+2. Lập phiếu từ [`templates/RA_SOAT_DANG_NHAP.md`](templates/RA_SOAT_DANG_NHAP.md) vào `logs/handover/`, kể cả khi
+   kết quả là "không vi phạm"; đã có phiếu ĐÓNG cho bản MAJOR hiện hành thì bỏ qua.
+3. Có vi phạm ⇒ sửa trong một phase/PR riêng (được làm ngay sau task đang giao, không trộn vào PR khác); bản phát hành
+   kế tiếp của sản phẩm `MUST NOT` còn ô nhập tài khoản. Sản phẩm đã có kho người dùng riêng ⇒ lập kế hoạch di trú
+   (mục 5, 9) trước khi gỡ, không làm mất tài khoản người thật; vướng thì dừng và hỏi chủ dự án.
+4. Repo đang có phiên khác: gửi phiếu vào `logs/handover/` của repo đó, không sửa hộ.
 
 ---
 
 ## 3. Ba lối vào bắt buộc
 
-Mọi màn hình đăng nhập của hạng A và B `MUST` có đủ và **đúng thứ tự** này:
+Màn đăng nhập của **cổng** (nơi duy nhất có, mục 2.1) `MUST` có đủ và **đúng thứ tự** này:
 
 | Thứ tự | Lối vào | Ghi chú |
 | --- | --- | --- |
 | 1 | **Tiếp tục với Google** | Nút có logo Google chính chủ, nền trắng, viền `border-strong` |
+| (2) | **Tiếp tục với Apple** | Lối vào có điều kiện, mục 3.2. Nút theo Apple Human Interface Guidelines: logo Apple chính chủ, nền đen ở chế độ Sáng, nền trắng ở chế độ Tối, cùng cỡ với nút Google |
 | 2 | **Tiếp tục với GitHub** | Nút có logo GitHub chính chủ, nền đen ở chế độ Sáng, nền `bg-surface` viền sáng ở chế độ Tối |
-| 3 | **Tài khoản tsudev** | Email + mật khẩu; tài khoản đã đăng ký tại `tsudev.com` |
+| 3 | **Tài khoản TsuMIND** | Email + mật khẩu; tài khoản đã đăng ký tại `tsudev.com` |
 
 - Ba lối vào `MUST` cùng dẫn tới **một** không gian tài khoản. Cùng một email đã
   xác minh thì là cùng một người (mục 5).
 - `MUST` ghi nhớ lối vào lần trước và đánh dấu "Lần trước bạn dùng cách này" -
   đây là biện pháp chống việc người dùng vô tình tạo tài khoản thứ hai, hiệu quả
   hơn mọi lời cảnh báo.
-- `MUST NOT` bắt buộc liên kết Google/GitHub. Tài khoản tsudev thuần email luôn
+- `MUST NOT` bắt buộc liên kết Google/Apple/GitHub. Tài khoản TsuMIND thuần email luôn
   `MUST` là lối vào đủ dùng.
-- `MUST NOT` thêm nhà cung cấp thứ tư (Facebook, X, Zalo, ...) mà không có đề xuất
-  được duyệt theo [`SYNC.md`](SYNC.md) và cập nhật chính tài liệu này.
+- `MUST NOT` thêm nhà cung cấp khác (Facebook, X, Zalo, ...) ngoài Google, Apple
+  (mục 3.2), GitHub mà không có đề xuất được duyệt theo [`SYNC.md`](SYNC.md) và cập
+  nhật chính tài liệu này.
+
+### 3.0. Lối vào bổ sung (từ v3.3.0)
+
+Ngoài ba lối vào bắt buộc, màn đăng nhập của cổng có thêm, dưới dải "Thêm tuỳ chọn đăng nhập":
+
+| Lối vào | Mức | Điều kiện hiện nút |
+| --- | --- | --- |
+| **Tiếp tục với khoá truy cập** (passkey, WebAuthn) | `MUST` khi IdP bật passkey | IdP công bố `passkey` trong danh sách phương thức. Passkey là cách đăng nhập của **tài khoản TsuMIND**, không phải nhà cung cấp mới; chống lừa đảo tốt nhất, 0 đồng |
+| **Tiếp tục bằng SSO** (tổ chức) | `MAY` | IdP có **ít nhất một** tổ chức đã cấu hình OIDC + xác minh tên miền bằng DNS TXT. Bấm ⇒ hỏi email công việc ⇒ IdP chuyển sang IdP của tổ chức. Chỉ OIDC (không SAML). Chưa có tổ chức ⇒ `MUST NOT` hiện nút |
+| **Quét để đăng nhập** (QR) | `MUST` khi IdP bật API chéo thiết bị | Chuẩn riêng [`CROSS_DEVICE_LOGIN.md`](CROSS_DEVICE_LOGIN.md) |
+
+Danh sách lối vào `MUST` lấy từ IdP (như nút Apple, mục 3.2); RP `MUST NOT` gõ cứng. Mục này chính là đề xuất được
+duyệt (chủ dự án, 24/11/2026) cho câu "`MUST NOT` thêm nhà cung cấp khác" ở trên; Facebook, X, Zalo vẫn bị cấm.
 
 ### 3.1. Phạm vi quyền xin của nhà cung cấp liên kết
 
@@ -125,10 +183,50 @@ vụ bảo mật thừa.
 | Nhà cung cấp | Phạm vi được phép | Cấm |
 | --- | --- | --- |
 | Google | `openid`, `email`, `profile` | `MUST NOT` xin Drive, Calendar, Contacts |
+| Apple | `name`, `email` | Không có phạm vi rộng hơn; `MUST NOT` yêu cầu người dùng bỏ ẩn email |
 | GitHub | `read:user`, `user:email` | `MUST NOT` xin `repo`, `admin:*`, `write:*` |
 
 Cần quyền rộng hơn cho một tính năng cụ thể thì `MUST` xin **tăng dần** ngay tại
 lúc dùng tính năng đó, không gộp vào lúc đăng nhập.
+
+### 3.2. Đăng nhập với Apple - lối vào có điều kiện (từ v3.2.0)
+
+Lý do: App Store Review Guideline 4.8 - app iOS có đăng nhập bên thứ ba (Google)
+phải kèm "Sign in with Apple" hoặc một lối đăng nhập tương đương về quyền riêng
+tư; người dùng iPhone/Mac quen Apple ID và được ẩn email thật.
+
+| Sản phẩm | Mức |
+| --- | --- |
+| Có bản phát hành qua **App Store** (iOS, iPadOS, macOS) | `MUST` - trên mọi nền tảng của sản phẩm đó, kể cả web, để tài khoản tạo trên iPhone đăng nhập được ở nơi khác |
+| Còn lại (web, Android, Windows, Linux) | `MAY` - bật khi IdP `tsudev.com` đã có Apple |
+
+- Apple cần **Apple Developer Program (99 USD/năm)** cho Services ID và khóa `.p8`.
+  Theo [`FREE_TIER_STACK.md`](FREE_TIER_STACK.md), chỉ trả khi chủ dự án quyết phát
+  hành App Store (lúc đó phí này đã bắt buộc); `MUST NOT` mua riêng chỉ để có nút
+  Apple trên web.
+- IdP chưa cấu hình Apple thì `MUST NOT` hiện nút Apple (nút chết tệ hơn không có nút).
+  Danh sách nhà cung cấp `MUST` lấy từ IdP, không gõ cứng ở RP.
+- Một IdP duy nhất: Apple cấu hình **chỉ ở `tsudev.com`** (mục 2), RP gọi qua
+  `idp_hint=apple`. `MUST NOT` mỗi sản phẩm tự đăng ký Services ID riêng.
+- Bẫy kỹ thuật `MUST` xử lý:
+  - Xin `name email` thì Apple trả về bằng `response_mode=form_post` - callback là
+    **POST liên trang**. Cookie `SameSite=Lax` không đi kèm, nên `state`/`nonce`/PKCE
+    `MUST` lưu phía máy chủ theo khóa `state`, hoặc cookie riêng `SameSite=None; Secure;
+    HttpOnly` sống tối đa 10 phút.
+  - Apple chỉ gửi **tên** ở lần ủy quyền đầu tiên (trong thân POST, không trong
+    `id_token`) ⇒ `MUST` lưu ngay lần đó; thiếu tên thì hỏi người dùng, không chặn.
+  - `client_secret` là JWT ký ES256 bằng khóa `.p8`, hạn tối đa 6 tháng ⇒ `MUST` tự
+    sinh lại theo lịch (vd. mỗi 30 ngày); khóa `.p8` là secret theo
+    [`SECURITY_BASELINE.md`](SECURITY_BASELINE.md).
+  - `email_verified` / `is_private_email` có thể là chuỗi `"true"` hoặc boolean ⇒
+    chuẩn hoá trước khi so.
+  - Xoá tài khoản (mục 12) `MUST` gọi `https://appleid.apple.com/auth/revoke` thu
+    hồi token Apple (Guideline 5.1.1(v)); `MUST` nhận thông báo máy chủ tới máy chủ
+    của Apple (`consent-revoked`, `account-delete`, `email-disabled`/`email-enabled`)
+    và gỡ liên kết / cập nhật email tương ứng.
+  - Email ẩn `@privaterelay.appleid.com` chỉ nhận thư từ tên miền gửi **đã đăng ký**
+    ở mục "Sign in with Apple for Email Communication" của Apple Developer, kèm SPF
+    và DKIM. Chưa đăng ký thì thư xác minh, thư thông báo (mục 5, 8) bị trả lại im lặng.
 
 ---
 
@@ -148,6 +246,7 @@ lúc dùng tính năng đó, không gộp vào lúc đăng nhập.
   tương đối cùng gốc. Đây là lỗ hổng **open redirect** kinh điển, và nó biến trang
   đăng nhập thật thành bàn đạp cho trang lừa đảo.
 - Mã ủy quyền `MUST` dùng một lần, sống tối đa **60 giây**.
+- App cài đặt chỉ khởi tạo luồng, không hiện màn đăng nhập (mục 2.1).
 - App desktop (hạng B, C) `MUST` mở trình duyệt hệ thống với vòng lặp quay về
   `http://127.0.0.1:<cổng ngẫu nhiên>/callback`. `MUST NOT` nhúng WebView để hứng
   mật khẩu - đó là chống chỉ định của chính OAuth, và người dùng không thể kiểm
@@ -168,7 +267,11 @@ lúc dùng tính năng đó, không gộp vào lúc đăng nhập.
   Bỏ bước này là lỗ hổng **chiếm tài khoản trước khi nạn nhân đăng ký**: kẻ tấn
   công tạo tài khoản ở nhà cung cấp bên thứ ba bằng email của nạn nhân, đăng nhập
   vào hệ thống trước, rồi ngồi đợi.
-- Tài khoản tsudev thuần email muốn nối thêm Google/GitHub: `MUST` yêu cầu người
+- Apple: email thật trả về với `email_verified` đúng thì gộp như Google. Email ẩn
+  `@privaterelay.appleid.com` coi là **đã xác minh** (Apple chuyển tiếp được thư)
+  nhưng không bao giờ trùng email thật, nên `MUST NOT` đoán gộp theo tên hay thiết
+  bị; người dùng muốn nối thì tự liên kết ở `/tai-khoan/bao-mat` khi đang đăng nhập.
+- Tài khoản TsuMIND thuần email muốn nối thêm Google/Apple/GitHub: `MUST` yêu cầu người
   dùng **đang đăng nhập** rồi mới nối, ở trang Bảo mật của hồ sơ.
 - `MUST` cho phép **gỡ liên kết**, nhưng `MUST NOT` cho gỡ lối vào cuối cùng. Còn
   đúng một cách vào tài khoản thì nút gỡ `MUST` bị vô hiệu kèm giải thích: "Đặt
@@ -235,9 +338,9 @@ Mục tiêu: người dùng luôn biết **tài khoản mình đang ở trạng 
 | Trạng thái | Điều kiện đạt |
 | --- | --- |
 | **Chưa xác minh** | Mới đăng ký, hoặc vừa đổi email chính và chưa xác nhận địa chỉ mới |
-| **Đã xác minh** | Đã bấm liên kết xác minh còn hạn, hoặc đăng nhập bằng Google/GitHub trả về `email_verified: true` |
+| **Đã xác minh** | Đã bấm liên kết xác minh còn hạn, hoặc đăng nhập bằng Google/Apple/GitHub trả về `email_verified: true` |
 
-Đăng nhập bằng Google hoặc GitHub với email đã xác minh phía nhà cung cấp thì
+Đăng nhập bằng Google, Apple hoặc GitHub với email đã xác minh phía nhà cung cấp thì
 `MUST` đánh dấu **Đã xác minh** ngay, `MUST NOT` bắt xác minh lại. Bắt người dùng
 làm lại việc đã làm là cách nhanh nhất khiến họ bỏ đi.
 
@@ -432,7 +535,8 @@ tới **địa chỉ cũ** kèm câu "Không phải bạn? Bấm vào đây" d�
 
 ### 13.1. Đường dẫn chuẩn
 
-Mọi sản phẩm web `MUST` dùng đúng bộ đường dẫn này. Đồng nhất đường dẫn là điều
+Bộ đường dẫn này là của **cổng** (mục 2.1); website sản phẩm `MUST NOT` có các trang đó, chỉ có đường chuyển hướng
+sang cổng và đường nhận `redirect_uri`. Cổng `MUST` dùng đúng bộ đường dẫn này. Đồng nhất đường dẫn là điều
 kiện để chia sẻ liên kết giữa các sản phẩm mà không hỏng.
 
 ```
@@ -444,7 +548,7 @@ kiện để chia sẻ liên kết giữa các sản phẩm mà không hỏng.
 /xac-minh/xac-nhan             đích của liên kết trong email
 /tai-khoan                     tổng quan tài khoản
 /tai-khoan/ho-so               hồ sơ cá nhân, ảnh đại diện
-/tai-khoan/bao-mat             mật khẩu, 2FA, liên kết Google/GitHub
+/tai-khoan/bao-mat             mật khẩu, 2FA, liên kết Google/Apple/GitHub
 /tai-khoan/phien               thiết bị và phiên đang đăng nhập
 /tai-khoan/du-lieu             xuất dữ liệu, xóa tài khoản
 ```
@@ -453,31 +557,39 @@ kiện để chia sẻ liên kết giữa các sản phẩm mà không hỏng.
 - Sản phẩm tiếng Anh `MAY` dùng bản dịch tương ứng nhưng `MUST` giữ nguyên cấu
   trúc cây và `MUST` chuyển hướng `301` từ bản tiếng Việt.
 
-### 13.2. Bố cục màn hình đăng nhập và đăng ký
+### 13.2. Bố cục màn hình đăng nhập và đăng ký (v3.3.0, mẫu Quly Thu Chi + Lark)
 
 ```
 +---------------------------------------------------+
-|                  [ dấu hiệu tsudev ]              |  logo tsudev 48px (BRAND_ASSETS mục 2)
-|                Đăng nhập vào tsudev               |  24px / 600
-|          Chưa có tài khoản? Đăng ký ngay          |  14px, liên kết
+|                                  (🌐 Tiếng Việt ▾)|  chọn ngôn ngữ, mặc định theo hệ thống
+|  [ logo sản phẩm ]                                |  logo 48px (BRAND_ASSETS mục 2)
+|  Chào mừng tới <Tên sản phẩm>                     |  24-28px / 700
+|  Một câu giá trị (vd. "Dữ liệu được mã hoá ngay   |  14px, text-muted
+|  trên thiết bị của bạn.")                         |
 |                                                   |
-|  [ (G)  Tiếp tục với Google              ]        |  cao 40px, full width
-|  [ (GH) Tiếp tục với GitHub              ]        |  cao 40px, full width
+|  [ (G)  Tiếp tục với Google              ]        |  cao 44px (app) / 40px (web)
+|  [ (A)  Tiếp tục với Apple               ]        |  chỉ khi mục 3.2 áp dụng
+|  [ (GH) Tiếp tục với GitHub              ]        |
+|  [ (@)  Tài khoản TsuMIND (email)         ]        |  web IdP: ô email + "Tiếp" (định danh trước)
+|           "Lần trước bạn dùng cách này"           |  nhãn trên đúng nút đã dùng
 |                                                   |
-|  ------------------ hoặc ------------------       |  12px, text-muted
+|  ( ) Tôi đã đọc và chấp nhận Điều khoản dịch vụ   |  ô đồng ý, KHÔNG tích sẵn (mục 13.4)
+|      và Chính sách quyền riêng tư.                |
 |                                                   |
-|  Email                                            |  13px nhãn
-|  [                                       ]        |  input 36px
-|  Mật khẩu                        Quên mật khẩu?   |
-|  [                                  (mắt) ]       |
-|  [ ] Ghi nhớ đăng nhập                            |
+|  ---------- Thêm tuỳ chọn đăng nhập ----------    |  12px, text-muted
+|  [ (🔑) Tiếp tục với khoá truy cập       ]        |  mục 3.0
+|  [ (🏢) Tiếp tục bằng SSO                ]        |  mục 3.0, có điều kiện
 |                                                   |
-|  [           Đăng nhập            ]               |  Primary, full width
-|                                                   |
-|  Bằng việc tiếp tục, bạn đồng ý với Điều khoản    |  12px, text-muted
-|  và Chính sách riêng tư của tsudev.               |
+|              Quét để đăng nhập                    |  liên kết (app) / khung QR cột phải (web ≥ 960px)
+|  ------------------ hoặc ------------------       |  chỉ hạng C / app có chế độ khách
+|  [      Dùng ngay, không cần tài khoản     ]      |  mục 14; nói rõ dữ liệu chỉ lưu trên máy
 +---------------------------------------------------+
 ```
+
+- Khung này **chỉ cổng vẽ** (mục 2.1). App cài đặt và website sản phẩm không dựng lại nó: chỉ có mục Tài khoản với nút
+  "Đăng nhập trên trình duyệt" / "Đăng nhập" và "Mở trang tài khoản". Hạng C thêm "Dùng ngay, không cần tài khoản"
+  ở nơi sản phẩm có màn chào. `MUST NOT` dùng `TsuSignInScreen` hay thành phần `SignIn` ngoài cổng.
+- Trang **Ủng hộ**/Pro không chứa biểu mẫu đăng nhập; cần tài khoản thì chuyển sang cổng.
 
 - Khung `MUST` rộng tối đa **400px**, căn giữa, nền `bg-surface`, `radius-lg`,
   `shadow-md`, đệm trong 32px (24px ở màn hình dưới 480px).
@@ -492,8 +604,18 @@ kiện để chia sẻ liên kết giữa các sản phẩm mà không hỏng.
   minh, không phải kẻ địch.
 - Toàn bộ luồng `MUST` dùng được **chỉ bằng bàn phím**, thứ tự `Tab` đúng theo thứ
   tự nhìn thấy, vòng focus theo `DESIGN_SYSTEM.md` mục 5.
-- `MUST` giữ hoạt động ở cả ba chế độ nền, dùng bản logo cho nền tối theo
+- `MUST` giữ hoạt động ở cả hai chế độ nền Sáng/Tối, logo theo
   [`BRAND_ASSETS.md`](BRAND_ASSETS.md) mục 4.
+
+### 13.4. Ô đồng ý Điều khoản (từ v3.3.0)
+
+- Màn đăng nhập/đăng ký của cổng `MUST` có ô *"Tôi đã đọc và chấp nhận Điều khoản dịch vụ và Chính sách quyền riêng tư."*,
+  hai cụm là liên kết tới `/dieu-khoan` và `/quyen-rieng-tu` (mục 13.1). `MUST NOT` tích sẵn - Luật 91/2025/QH15 Điều 9, NĐ 356/2025/NĐ-CP Điều 6
+  đòi sự đồng ý rõ ràng, chủ động.
+- Bấm một lối vào khi chưa tích ⇒ mở bảng dưới (bottom sheet) tóm tắt hai văn bản + nút **"Đồng ý và tiếp tục"** +
+  "Huỷ". `MUST NOT` chỉ rung/đổi màu mà không nói lý do.
+- IdP lưu `terms_version` + `privacy_version` + thời điểm đồng ý; văn bản đổi bản ⇒ hỏi lại ở lần đăng nhập kế tiếp.
+- Chế độ khách (hạng C, mục 14) không bắt tích ô; dòng 12px dưới nút ghi "Dùng ngay nghĩa là bạn đồng ý Điều khoản".
 
 ### 13.3. Thông điệp
 
@@ -519,15 +641,16 @@ kiện để chia sẻ liên kết giữa các sản phẩm mà không hỏng.
 ### 14.1. Nguyên tắc
 
 - Chức năng lõi `MUST` chạy đủ ở **chế độ khách**, không tài khoản, không mạng.
-  Với `tsudev-swico`, rà quét và xuất báo cáo là chức năng lõi.
+  Với `tsuswico`, rà quét và xuất báo cáo là chức năng lõi.
 - Nút đăng nhập `MUST` nói rõ nó mở thêm gì. Ví dụ đúng: `Đăng nhập tài khoản
-  tsudev để đồng bộ báo cáo và lưu hồ sơ máy`. Ví dụ sai: một nút `Đăng nhập`
+  TsuMIND để nhận huy hiệu và quyền lợi Pro`. Ví dụ sai: một nút `Đăng nhập`
   trống nghĩa.
 - `MUST NOT` gọi mạng ngầm khi người dùng chưa đăng nhập. Phần mềm rà quét máy
   tính mà tự gọi ra ngoài là điều đầu tiên bị công cụ bảo mật gắn cờ, và đúng ra
   phải như vậy.
 - `MUST` có công tắc **Chế độ ngoại tuyến hoàn toàn** trong Cài đặt, khi bật thì
-  chặn mọi kết nối ra, kể cả kiểm tra bản cập nhật.
+  chặn mọi kết nối ra, kể cả kiểm tra bản cập nhật; khi đó mọi tính năng cần máy
+  chủ tắt và bật lại chỉ sau khi qua cổng phiên bản ([`APP_INTEGRITY.md`](APP_INTEGRITY.md) mục 2.2).
 
 ### 14.2. Token khi ngoại tuyến
 
@@ -542,8 +665,8 @@ kiện để chia sẻ liên kết giữa các sản phẩm mà không hỏng.
 
 ### 14.3. Mã cài đặt (từ v3.9.0)
 
-Dùng để đếm số thiết bị của một tài khoản cho quyền lợi Pro
-([`PRODUCT_POLICY.md`](PRODUCT_POLICY.md) mục 7.3), không để định danh máy.
+Dùng để ghi nhận sản phẩm/thiết bị đã dùng và chống lạm dụng
+([`PRODUCT_POLICY.md`](PRODUCT_POLICY.md) mục 7.7), không để định danh máy.
 
 - `MUST` là chuỗi **ngẫu nhiên 128 bit** từ bộ sinh số ngẫu nhiên mật mã của nền
   tảng, mã hoá base64url không đệm, sinh ở **lần chạy đầu** và lưu cục bộ cùng
@@ -553,13 +676,91 @@ Dùng để đếm số thiết bị của một tài khoản cho quyền lợi 
   tay trình duyệt/phần cứng, hay bất kỳ giá trị nào sống lâu hơn bản cài.
 - Chỉ gửi khi người dùng **đã đăng nhập**, trong header `X-Tsu-Installation` của
   các lượt gọi lấy quyền lợi (`/api/me/entitlements`, `/api/rp/entitlements/*`)
-  và máy chủ đồng bộ. Chưa đăng nhập ⇒ không gửi đi đâu (mục 14.1).
+  và API của sản phẩm. Chưa đăng nhập ⇒ không gửi đi đâu (mục 14.1).
 - Máy chủ chỉ lưu **HMAC-SHA-256** của mã với khoá bí mật phía máy chủ, trong
   bảng `AppInstallation {userId, clientId, installationIdHash, platform,
   lastSeenAt}`; JWS quyền lợi chỉ trả số đếm `devices_30d`, KHÔNG trả danh sách.
   Bản ghi không hoạt động quá 90 ngày `MUST` bị xóa.
 - Header sai định dạng (không phải 22 ký tự base64url) ⇒ bỏ qua, không đếm,
   không làm hỏng lượt gọi.
+
+### 14.4. Lối đăng nhập chủ động - không nhắc tự động (v4.0.0)
+
+> Chủ dự án 26/11/2026, phiếu `20261126-LG4` (thay `20261126-LG3`): định hướng của **mọi** sản phẩm TsuMIND là không
+> quảng cáo, không thông báo làm phiền ([`PRODUCT_POLICY.md`](PRODUCT_POLICY.md) mục 3.8). Đăng nhập - bằng tài khoản
+> TsuMIND hay Google, GitHub, Apple, nhà cung cấp khác ở mục 3.0 - là việc **người dùng tự chọn**, không bao giờ được
+> sản phẩm tự đẩy ra. Áp cho mọi sản phẩm có giao diện người dùng: web, app di động, desktop, trò chơi, CLI.
+
+**Vì sao vẫn nên có tài khoản** (khớp `PRODUCT_POLICY` 7.7): khôi phục tài khoản và quyền lợi khi đổi máy, gửi báo cáo
+sự cố gắn tài khoản, để máy chủ đánh giá trạng thái tài khoản (mục 9). Các lý do này được **giải thích tại chỗ người dùng
+tự tìm tới** (Cài đặt › Tài khoản, `https://tsudev.com/privacy#dang-nhap`), không bằng lời nhắc tự hiện.
+
+#### 14.4.1. Cấm (`MUST NOT`)
+
+Sản phẩm `MUST NOT` tự hiển thị, vào bất kỳ thời điểm nào (lần mở đầu, khi có mạng trở lại, sau tác vụ lõi, theo hẹn
+giờ, khi hết phiên ngoại tuyến 7 ngày), bất kỳ bề mặt nào mời/nhắc đăng nhập hay liên kết tài khoản nhà cung cấp:
+
+| # | Bề mặt bị cấm khi người dùng chưa bấm gì |
+| :-: | --- |
+| N1 | Modal, hộp thoại, bottom sheet, trang chen ngang (interstitial), màn chào "Đăng nhập để tiếp tục" có nút bỏ qua |
+| N2 | Toast, snackbar, biểu ngữ (banner) trong app, thẻ nổi trên màn chính |
+| N3 | Thông báo hệ điều hành (push/local notification), email, huy hiệu số trên biểu tượng app |
+| N4 | Chấm đỏ, nhấp nháy, viền nhấn, mũi tên chỉ vào mục Tài khoản để thu hút đăng nhập |
+| N5 | Dòng gợi ý tự in ở CLI (stderr/stdout) - CLI chỉ liệt kê lệnh `login` trong `--help` |
+| N6 | Google One Tap, "Sign in with Apple" tự bật, gợi ý tài khoản Credential Manager tự hiện, `prompt=none` dò ngầm |
+
+Không có hằng số nhịp, bộ đếm lần hiện, trạng thái "Để sau"/"Không nhắc 30 ngày": cơ chế đó bị **bỏ hẳn**.
+
+#### 14.4.2. Phải có (`MUST`)
+
+1. **Lối vào cố định, thụ động**: Cài đặt › Tài khoản (hoặc ảnh đại diện/biểu tượng người dùng ở góc trên). Khi chưa đăng
+   nhập, mục này chỉ ghi trạng thái trung tính ("Chưa đăng nhập") + nút **Đăng nhập**, cùng kiểu chữ/màu với các mục cài
+   đặt khác, kèm một đoạn ngắn "Vì sao nên đăng nhập?" mở `https://tsudev.com/privacy#dang-nhap`.
+2. **Theo ngữ cảnh, chỉ khi người dùng bấm**: chức năng tự bản chất cần tài khoản (mua/gia hạn Pro, Ủng hộ cấp huy hiệu,
+   xem hồ sơ/huy hiệu, gửi báo cáo gắn tài khoản, "Quét để đăng nhập" ở [`CROSS_DEVICE_LOGIN.md`](CROSS_DEVICE_LOGIN.md))
+   được mở trang/hộp chọn đăng nhập **như phản hồi trực tiếp của cú bấm đó**; đóng lại thì quay về chỗ cũ, không hỏi lại
+   trong cùng thao tác. Hạng A/B: chức năng cần tài khoản vẫn đi qua trang đăng nhập như mục 13.
+3. **Báo cáo sự cố** gửi được ẩn danh; ô "Gắn tài khoản" (không tích sẵn) chỉ mở đăng nhập khi người dùng tích.
+4. **Hạng C** không bao giờ chặn chức năng lõi (mục 1); chế độ khách là trải nghiệm đầy đủ, không phải bản "chờ đăng nhập".
+5. Phiên ngoại tuyến quá 7 ngày (mục 14.2): app lặng lẽ về trạng thái chưa đăng nhập ở mục Tài khoản (kèm dòng trạng
+   thái "Phiên đã hết hạn - Đăng nhập lại"), `MUST NOT` bật hộp thoại.
+6. Dữ liệu cục bộ của cơ chế cũ (`tsu.signin_reminder.next_at`, `tsu.signin_reminder.dismiss_count`, khoá tương đương ở
+   web/desktop) `MUST` bị xoá ở lần chạy đầu sau khi nâng cấp (Flutter: `removeLegacyLocalKeys` của `tsumind_ui`).
+
+#### 14.4.3. Bảo mật của luồng đăng nhập
+
+- Sản phẩm `MUST NOT` có màn chọn lối vào hay ô nhập email/mật khẩu/mã (mục 2.1). Bấm **Đăng nhập trên trình duyệt** ⇒
+  luồng mục 4: Authorization Code + PKCE `S256`, `state` + `nonce`, qua **trình duyệt hệ thống** (Android Custom Tabs,
+  iOS/macOS `ASWebAuthenticationSession`, desktop trình duyệt mặc định + vòng lặp `127.0.0.1`, RFC 8252).
+  `MUST NOT` WebView nhúng. Người dùng chọn lối vào và gõ mật khẩu chỉ trên trang của cổng (hoặc của nhà cung cấp mà
+  cổng chuyển tới) - chống trang giả mạo và đánh cắp mật khẩu.
+- Phạm vi xin đúng mục 3.1 / `PRODUCT_POLICY` 7.7 (`openid email profile`; GitHub `read:user user:email`).
+- Token cất trong kho bí mật hệ điều hành (mục 14.2), gắn khoá DPoP khi sản phẩm đã bật
+  ([`SECURITY_BASELINE.md`](SECURITY_BASELINE.md) mục 6); mã cài đặt chỉ gửi sau khi đăng nhập (mục 14.3).
+- **Trạng thái tài khoản do máy chủ quyết.** Sau đăng nhập và ở mỗi lần làm mới token, app đọc `status` (mục 9.2) từ
+  IdP. `suspended`/`restricted` ⇒ hiện huy hiệu + lý do + đường khiếu nại (mục 8.4) **trong mục Tài khoản**, áp hạn chế
+  theo `403` + mã lý do của máy chủ (mục 10); app `MUST NOT` tự suy luận vi phạm ở máy khách. Hạng C bị `suspended` mất
+  phần cộng thêm nhưng vẫn dùng chức năng lõi và **Xuất dữ liệu**.
+- Trước khi người dùng bấm một lối vào, app `MUST NOT` gửi bất kỳ gói nào (mục 14.1) - kể cả để biết có mạng hay không.
+
+#### 14.4.4. Thư viện chung
+
+| Nền tảng | Thành phần |
+| --- | --- |
+| Flutter | `tsumind_ui` `TsuAccountTile` (mục Tài khoản thụ động) với hai nút mục 2.1; `TsuSignInSheet`/`TsuSignInScreen` **ngừng dùng**; `TsuSignInReminder`/`SignInReminderPolicy` **ngừng dùng** - gỡ ở MAJOR kế tiếp của `tsumind_ui` |
+| Web | `@tsumind/ui` `<tsu-account-entry>`; `<tsu-signin-reminder>` ngừng dùng, không gắn vào trang nào |
+| .NET (WinUI/WPF), Tauri, C++ (MFC) | Mục Tài khoản trong Cài đặt theo token [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md); không hộp thoại nhắc |
+
+#### 14.4.5. Kiểm thử bắt buộc
+
+Ca 17 ở mục 16: chưa đăng nhập, có mạng, mở app ≥ 5 phiên và dùng hết tác vụ lõi (đồng hồ giả lập qua 30 ngày) ⇒ **0**
+bề mặt N1-N6 xuất hiện; phiên ngoại tuyến hết hạn ⇒ không hộp thoại, mục Tài khoản ghi "Phiên đã hết hạn"; bấm chức năng
+cần tài khoản ⇒ mở đúng một màn đăng nhập, đóng ⇒ quay về chỗ cũ; khoá cũ `tsu.signin_reminder.*` bị xoá sau nâng cấp;
+không lưu lượng mạng trước khi bấm lối vào (proxy hoặc mock HTTP); luồng trình duyệt hệ thống có PKCE + `state`; CLI
+không in dòng gợi ý đăng nhập.
+
+**Tuân thủ cửa hàng:** đăng nhập hoàn toàn tuỳ chọn và chỉ do người dùng mở, khớp App Store Review Guidelines 5.1.1(v)
+và chính sách Dữ liệu người dùng của Google Play; `STORE_SUBMISSION.md` không cần khai thêm.
 
 ---
 
@@ -572,8 +773,11 @@ POST   /api/v1/auth/register            đăng ký bằng email
 POST   /api/v1/auth/login               đăng nhập bằng email
 POST   /api/v1/auth/logout              thu hồi phiên hiện tại
 POST   /api/v1/auth/refresh             xoay vòng token
-GET    /api/v1/auth/providers/{p}       bắt đầu luồng OIDC (p = google|github)
+GET    /api/v1/auth/providers           nhà cung cấp IdP đang bật (RP dựng nút từ đây)
+GET    /api/v1/auth/providers/{p}       bắt đầu luồng OIDC (p = google|apple|github)
 GET    /api/v1/auth/providers/{p}/callback
+POST   /api/v1/auth/providers/apple/callback   Apple form_post (mục 3.2)
+POST   /api/v1/auth/providers/apple/notifications   thông báo máy chủ tới máy chủ của Apple
 POST   /api/v1/auth/verify/resend       gửi lại thư xác minh
 POST   /api/v1/auth/verify/confirm      xác nhận token xác minh
 POST   /api/v1/auth/password/forgot     yêu cầu đặt lại
@@ -641,13 +845,25 @@ danh sách đầy đủ.
 14. Toàn bộ luồng đăng nhập đi hết được chỉ bằng bàn phím.
 15. Mã cài đặt (mục 14.3): sinh một lần, đủ 128 bit, không gửi khi chưa đăng
     nhập; máy chủ chỉ lưu HMAC; người dùng A không đọc được số thiết bị của B.
+16. Apple (khi mục 3.2 áp dụng): callback `form_post` khớp `state` dù không có
+    cookie `SameSite=Lax`; email `@privaterelay.appleid.com` không gộp tự động vào
+    tài khoản có sẵn; thông báo `account-delete` gỡ liên kết; xoá tài khoản gọi
+    `auth/revoke`.
+17. Không nhắc đăng nhập tự động (mục 14.4.5): đủ các ca liệt kê ở đó, kể cả
+    "0 bề mặt mời đăng nhập khi người dùng chưa bấm" và "không lưu lượng mạng
+    trước khi người dùng bấm lối vào".
+18. Một cổng (mục 2.1): `check-central-login.sh --strict` đạt; E2E sản phẩm: bấm Đăng nhập ⇒ trình duyệt hệ thống/cả
+    trang tới đúng `authorization_endpoint` từ discovery, có PKCE `S256` + `state`; không màn nào của sản phẩm có ô mật
+    khẩu tài khoản; các ca 1-14, 16 chạy ở repo cổng.
 
 ---
 
 ## 17. Checklist nghiệm thu
 
 - [ ] Đã ghi hạng sản phẩm (A/B/C) vào `README.md`.
-- [ ] Ba lối vào đủ và đúng thứ tự (hạng A, B).
+- [ ] Mục 2.1: sản phẩm không có trang/ô đăng nhập, không nút/SDK nhà cung cấp, không WebView; chỉ chuyển sang cổng;
+  phiếu rà soát `RA_SOAT_DANG_NHAP` đã đóng. Các mục dưới về màn đăng nhập, đăng ký, hồ sơ áp cho repo cổng.
+- [ ] Ba lối vào đủ và đúng thứ tự (hạng A, B); có Apple nếu phát hành App Store (mục 3.2).
 - [ ] Authorization Code + PKCE, có `state` và `nonce`, `redirect_uri` khớp tuyệt đối.
 - [ ] Gộp tài khoản chỉ khi `email_verified` đúng.
 - [ ] Không lộ tài khoản có tồn tại hay không, ở cả ba luồng.
@@ -660,8 +876,12 @@ danh sách đầy đủ.
 - [ ] Hạng C chạy đủ chức năng lõi ở chế độ khách, không gọi mạng ngầm.
 - [ ] Token ngoại tuyến nằm trong kho bí mật của hệ điều hành.
 - [ ] Mã cài đặt ngẫu nhiên 128 bit, không dùng định danh phần cứng (mục 14.3).
-- [ ] Đủ 15 ca kiểm thử ở mục 16.
+- [ ] Mục 14.4: không bề mặt nào tự mời đăng nhập (N1-N6); có lối vào cố định thụ động trong Cài đặt › Tài khoản;
+  đăng nhập theo ngữ cảnh chỉ mở từ cú bấm; khoá `tsu.signin_reminder.*` cũ đã xoá; không gọi mạng trước khi bấm.
+- [ ] Đủ các ca kiểm thử ở mục 16 (ca 16 khi bật Apple).
 - [ ] Đường dẫn đúng mục 13.1.
+- [ ] Bố cục mục 13.2 (v3.3.0), ô đồng ý mục 13.4 không tích sẵn, lối vào bổ sung mục 3.0 lấy từ IdP.
+- [ ] Hạng A, B: "Quét để đăng nhập" đạt checklist [`CROSS_DEVICE_LOGIN.md`](CROSS_DEVICE_LOGIN.md) mục 9.
 - [ ] `./scripts/check-standards.sh` đạt.
 
 ---
