@@ -1,4 +1,5 @@
 import '../data/memory_library.dart';
+import '../data/ocr.dart';
 import '../data/scan_engine.dart';
 import '../services/app_lock.dart';
 import '../services/key_storage.dart';
@@ -18,6 +19,8 @@ final class _WebBindings implements PlatformBindings {
   String get coreVersion => 'web-preview';
   @override
   final ScanEngine scan = const MemoryScanEngine();
+  @override
+  final OcrBackend ocr = const UnsupportedOcrBackend();
 
   @override
   Future<LibraryOpenResult> openLibrary() async => LibraryReady(MemoryLibraryRepository());

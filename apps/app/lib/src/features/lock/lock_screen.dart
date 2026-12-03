@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../services/app_lock.dart';
 import '../../ui/theme/app_theme.dart';
+import '../../ui/widgets/brand_mark.dart';
 
 /// Màn khóa: nhập PIN, hoặc sinh trắc học nếu đã bật. Chờ tăng dần sau 5 lần sai.
 class LockScreen extends StatefulWidget {
@@ -85,7 +86,6 @@ class _LockScreenState extends State<LockScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final p = context.palette;
     final t = Theme.of(context).textTheme;
     final blocked = _wait > 0;
     return Scaffold(
@@ -99,7 +99,7 @@ class _LockScreenState extends State<LockScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Icon(Icons.lock_outline, size: 48, color: p.primary),
+                  const Center(child: BrandMark(size: 72)),
                   const SizedBox(height: TsSpace.s4),
                   Text(l.lockTitle, style: t.titleLarge, textAlign: TextAlign.center),
                   const SizedBox(height: TsSpace.s6),

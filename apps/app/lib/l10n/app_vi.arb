@@ -110,7 +110,7 @@
       }
     }
   },
-  "documentOcrPending": "Chưa có chữ nhận dạng (OCR có ở bản sau).",
+  "documentOcrPending": "Chưa có chữ nhận dạng.",
   "pagerPerPage": "/ trang",
   "pagerSummary": "{from}-{to} / {total}",
   "@pagerSummary": {
@@ -562,5 +562,116 @@
   },
   "signatureDeleteBody": "Chữ ký đã chèn vào tài liệu không bị ảnh hưởng.",
   "signatureSaved": "Đã lưu chữ ký",
-  "signaturePick": "Chọn chữ ký để chèn"
+  "signaturePick": "Chọn chữ ký để chèn",
+  "errorModelMissing": "Chưa tải mô hình nhận dạng chữ.",
+  "errorModelIntegrity": "Tệp mô hình bị hỏng hoặc không khớp, hãy tải lại.",
+  "errorDownloadNetwork": "Không tải được do lỗi mạng. Hãy thử lại.",
+  "errorDownloadInsecure": "Đã chặn tải: máy chủ chuyển hướng không an toàn.",
+  "settingsOcr": "Nhận dạng chữ (OCR)",
+  "settingsOcrReady": "Đã sẵn sàng, nhận dạng ngay trên máy",
+  "settingsOcrNotReady": "Chưa tải mô hình ({size})",
+  "@settingsOcrNotReady": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAutoOcr": "Tự nhận dạng sau khi quét",
+  "settingsAutoOcrBody": "Nhận dạng chữ ngay sau khi lưu bản quét (cần mô hình).",
+  "ocrModelsIntro": "Tsu Scan nhận dạng chữ ngay trên máy: ảnh và chữ không gửi đi đâu. Cần tải một lần các mô hình dưới đây; tệp được kiểm tra toàn vẹn (SHA-256) trước khi dùng.",
+  "ocrModelsTotal": "Dung lượng cần tải: {size}",
+  "@ocrModelsTotal": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "ocrDownload": "Tải mô hình",
+  "ocrDownloading": "Đang tải {percent}%",
+  "@ocrDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "ocrDownloaded": "Đã tải xong mô hình nhận dạng chữ",
+  "ocrRemove": "Xóa mô hình",
+  "ocrRemoveTitle": "Xóa mô hình nhận dạng chữ?",
+  "ocrRemoveBody": "Chữ đã nhận dạng vẫn được giữ. Muốn nhận dạng tiếp phải tải lại ({size}).",
+  "@ocrRemoveBody": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "ocrModelInstalled": "Đã tải",
+  "ocrModelNotInstalled": "Chưa tải",
+  "ocrModelLicense": "Giấy phép {license} · {source}",
+  "@ocrModelLicense": {
+    "placeholders": {
+      "license": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "ocrRecognizePage": "Nhận dạng chữ trang này",
+  "ocrRecognizeDocument": "Nhận dạng chữ cả tài liệu",
+  "ocrQueued": "{count, plural, other{Đã thêm {count} trang vào hàng nhận dạng}}",
+  "@ocrQueued": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ocrProgress": "{count, plural, other{Đang nhận dạng chữ, còn {count} trang}}",
+  "@ocrProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ocrAllDone": "Mọi trang đã có chữ.",
+  "ocrRecognizeAgain": "Nhận dạng lại",
+  "ocrRecognizeAgainTitle": "Nhận dạng lại trang?",
+  "ocrRecognizeAgainBody": "Chữ hiện có của trang (kể cả phần đã sửa) sẽ bị thay bằng kết quả mới.",
+  "pageText": "Chữ",
+  "pageTextTitle": "Chữ · Trang {number}",
+  "@pageTextTitle": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "pageTextEmpty": "Trang này chưa có chữ.",
+  "pageTextHint": "Sửa chỗ nhận dạng sai rồi bấm Lưu",
+  "pageTextSaved": "Đã lưu chữ",
+  "pageTextCopied": "Đã chép chữ",
+  "actionCopy": "Chép",
+  "actionShare": "Chia sẻ",
+  "smartRenameSuggestion": "Gợi ý tên: {title}",
+  "@smartRenameSuggestion": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "docKindCitizenId": "CCCD",
+  "docKindPassport": "Hộ chiếu",
+  "docKindDriverLicense": "Giấy phép lái xe",
+  "docKindInvoice": "Hóa đơn",
+  "docKindContract": "Hợp đồng",
+  "docKindBusinessCard": "Danh thiếp",
+  "saveToContacts": "Lưu vào danh bạ",
+  "vcardEmpty": "Không tách được tên, số điện thoại hay email từ danh thiếp."
 }

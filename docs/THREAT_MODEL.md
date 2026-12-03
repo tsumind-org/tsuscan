@@ -12,6 +12,7 @@
 | MK, DK, FK, AK | D3 | MK trong CSDL đã mã hóa; DK/FK bọc; bản rõ chỉ trong RAM (tự xóa khi hủy) |
 | Khóa CSDL | D3 | Keystore/Keychain/DPAPI/libsecret (app, P5) |
 | Mật khẩu mã hóa, 24 từ khôi phục | D3 | Chỉ trong đầu người dùng/giấy; RAM khi nhập |
+| Mô hình OCR (ONNX, công khai) - toàn vẹn quyết định chữ đúng/sai và an toàn bộ dịch (P7c) | D0 (toàn vẹn cao) | `<application support>/models`, tải theo manifest nhúng |
 | Siêu dữ liệu (số tài liệu, cỡ tệp, thời điểm sửa) | D2 | Lộ một phần qua cỡ/tên tệp trên đĩa (xem mục 4) |
 
 ## 2. Kẻ tấn công và khả năng
@@ -22,6 +23,7 @@
 | T2 | App/phần mềm độc khác trên máy (không root) | Đọc thư mục dùng chung, ảnh chụp màn hình, bộ nhớ tạm | Đọc giấy tờ |
 | T3 | Máy chủ đồng bộ bị chiếm / nhà vận hành tò mò (P8+) | Đọc/sửa/xóa/phát lại mọi thứ đã gửi lên, ép tham số | Đọc, sửa, tráo dữ liệu |
 | T4 | Người biết mật khẩu yếu của người dùng | Dò mật khẩu ngoại tuyến từ gói khóa trên máy chủ | Lấy MK |
+| T6 | Kẻ đứng giữa / máy chủ tệp mô hình bị chiếm (P7c) | Tráo, cắt, phóng to tệp mô hình; hạ cấp HTTP qua chuyển hướng | Mô hình độc, cạn đĩa |
 | T5 | Tệp độc (PDF/ảnh/phản hồi máy scan) | Dữ liệu không tin cậy vào bộ đọc | Chạy mã, treo app |
 
 ## 3. Biện pháp (P4)
@@ -38,6 +40,9 @@
 | T4 dò mật khẩu | Argon2id 3 lượt/64 MiB; mật khẩu ≥ 10 ký tự; 24 từ = 256 bit | P13 đo trên máy thật |
 | T2 | Kho nằm trong thư mục riêng của app (P5); không ghi tệp rõ ra ngoài; xóa tài liệu xóa hẳn tệp ảnh + chữ OCR + chỉ mục | `tests/store.rs::delete_removes_files_text_and_index` |
 | T5 | Bộ đọc Rust an toàn bộ nhớ, giới hạn kích thước, fuzz | P1-P3; `fuzz/fuzz_targets/vault_open.rs` |
+| T6 tráo/hỏng mô hình | Manifest nhúng lúc build (URL ghim commit, kích thước, SHA-256) là mỏ neo; Rust kiểm trước khi đổi tên nguyên tử và kiểm lại mỗi lần nạp engine; sai ⇒ xóa + `ModelIntegrity` | `tsuscan-ml` `ModelStore::install_from` tests |
+| T6 hạ cấp HTTP, tệp khổng lồ | Chỉ HTTPS mọi bước chuyển hướng (≤ 5), dừng khi vượt kích thước manifest, hủy ⇒ xóa `.part`; không định danh trong yêu cầu | `test/ocr_test.dart` (từ chối http); phiếu `docs/security-reviews/20261202-p7c-ocr.md` |
+| T2 qua chia sẻ | Chữ/vCard chỉ rời app khi người dùng bấm Chia sẻ (bảng chia sẻ HĐH); không xin quyền danh bạ | P7c |
 
 ## 4. Rủi ro còn lại / chấp nhận
 

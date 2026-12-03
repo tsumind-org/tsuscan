@@ -7,6 +7,7 @@ import 'api.dart';
 import 'api/annotate.dart';
 import 'api/error.dart';
 import 'api/library.dart';
+import 'api/ocr.dart';
 import 'api/pin.dart';
 import 'api/scan.dart';
 import 'api/text.dart';
@@ -33,6 +34,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_LibraryHandlePtr => wire
       ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLibraryHandlePtr;
 
+  CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_OcrEngineHandlePtr => wire
+      ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandlePtr;
+
   @protected
   CapturedImage dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCapturedImage(
     dynamic raw,
@@ -40,6 +44,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   LibraryHandle dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLibraryHandle(
+    dynamic raw,
+  );
+
+  @protected
+  OcrEngineHandle dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandle(
     dynamic raw,
   );
 
@@ -54,10 +63,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  OcrEngineHandle dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandle(
+    dynamic raw,
+  );
+
+  @protected
   CapturedImage dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCapturedImage(dynamic raw);
 
   @protected
   LibraryHandle dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLibraryHandle(dynamic raw);
+
+  @protected
+  OcrEngineHandle dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandle(dynamic raw);
 
   @protected
   String dco_decode_String(dynamic raw);
@@ -72,10 +89,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool dco_decode_bool(dynamic raw);
 
   @protected
+  DocKindDto dco_decode_box_autoadd_doc_kind_dto(dynamic raw);
+
+  @protected
   ScanQuad dco_decode_box_autoadd_scan_quad(dynamic raw);
 
   @protected
   int dco_decode_box_autoadd_u_32(dynamic raw);
+
+  @protected
+  DocKindDto dco_decode_doc_kind_dto(dynamic raw);
 
   @protected
   DocumentDto dco_decode_document_dto(dynamic raw);
@@ -114,6 +137,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<HighlightRange> dco_decode_list_highlight_range(dynamic raw);
 
   @protected
+  List<ModelInfoDto> dco_decode_list_model_info_dto(dynamic raw);
+
+  @protected
+  List<OcrLineDto> dco_decode_list_ocr_line_dto(dynamic raw);
+
+  @protected
   List<PageDto> dco_decode_list_page_dto(dynamic raw);
 
   @protected
@@ -147,7 +176,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<TrashedDocumentDto> dco_decode_list_trashed_document_dto(dynamic raw);
 
   @protected
+  ModelInfoDto dco_decode_model_info_dto(dynamic raw);
+
+  @protected
+  OcrLineDto dco_decode_ocr_line_dto(dynamic raw);
+
+  @protected
   String? dco_decode_opt_String(dynamic raw);
+
+  @protected
+  DocKindDto? dco_decode_opt_box_autoadd_doc_kind_dto(dynamic raw);
 
   @protected
   ScanQuad? dco_decode_opt_box_autoadd_scan_quad(dynamic raw);
@@ -162,6 +200,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PageDto dco_decode_page_dto(dynamic raw);
 
   @protected
+  PageOcrDto dco_decode_page_ocr_dto(dynamic raw);
+
+  @protected
   ScanBarcode dco_decode_scan_barcode(dynamic raw);
 
   @protected
@@ -172,6 +213,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SignatureDto dco_decode_signature_dto(dynamic raw);
+
+  @protected
+  SmartInfoDto dco_decode_smart_info_dto(dynamic raw);
 
   @protected
   TagDto dco_decode_tag_dto(dynamic raw);
@@ -205,6 +249,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  OcrEngineHandle sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandle(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   CapturedImage sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCapturedImage(
     SseDeserializer deserializer,
   );
@@ -215,12 +264,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  OcrEngineHandle sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandle(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   CapturedImage sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCapturedImage(
     SseDeserializer deserializer,
   );
 
   @protected
   LibraryHandle sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLibraryHandle(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  OcrEngineHandle sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandle(
     SseDeserializer deserializer,
   );
 
@@ -237,10 +296,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
+  DocKindDto sse_decode_box_autoadd_doc_kind_dto(SseDeserializer deserializer);
+
+  @protected
   ScanQuad sse_decode_box_autoadd_scan_quad(SseDeserializer deserializer);
 
   @protected
   int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
+
+  @protected
+  DocKindDto sse_decode_doc_kind_dto(SseDeserializer deserializer);
 
   @protected
   DocumentDto sse_decode_document_dto(SseDeserializer deserializer);
@@ -279,6 +344,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<HighlightRange> sse_decode_list_highlight_range(SseDeserializer deserializer);
 
   @protected
+  List<ModelInfoDto> sse_decode_list_model_info_dto(SseDeserializer deserializer);
+
+  @protected
+  List<OcrLineDto> sse_decode_list_ocr_line_dto(SseDeserializer deserializer);
+
+  @protected
   List<PageDto> sse_decode_list_page_dto(SseDeserializer deserializer);
 
   @protected
@@ -312,7 +383,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<TrashedDocumentDto> sse_decode_list_trashed_document_dto(SseDeserializer deserializer);
 
   @protected
+  ModelInfoDto sse_decode_model_info_dto(SseDeserializer deserializer);
+
+  @protected
+  OcrLineDto sse_decode_ocr_line_dto(SseDeserializer deserializer);
+
+  @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
+
+  @protected
+  DocKindDto? sse_decode_opt_box_autoadd_doc_kind_dto(SseDeserializer deserializer);
 
   @protected
   ScanQuad? sse_decode_opt_box_autoadd_scan_quad(SseDeserializer deserializer);
@@ -327,6 +407,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PageDto sse_decode_page_dto(SseDeserializer deserializer);
 
   @protected
+  PageOcrDto sse_decode_page_ocr_dto(SseDeserializer deserializer);
+
+  @protected
   ScanBarcode sse_decode_scan_barcode(SseDeserializer deserializer);
 
   @protected
@@ -337,6 +420,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SignatureDto sse_decode_signature_dto(SseDeserializer deserializer);
+
+  @protected
+  SmartInfoDto sse_decode_smart_info_dto(SseDeserializer deserializer);
 
   @protected
   TagDto sse_decode_tag_dto(SseDeserializer deserializer);
@@ -372,6 +458,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandle(
+    OcrEngineHandle self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCapturedImage(
     CapturedImage self,
     SseSerializer serializer,
@@ -380,6 +472,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLibraryHandle(
     LibraryHandle self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandle(
+    OcrEngineHandle self,
     SseSerializer serializer,
   );
 
@@ -396,6 +494,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandle(
+    OcrEngineHandle self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_String(String self, SseSerializer serializer);
 
   @protected
@@ -408,10 +512,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_bool(bool self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_doc_kind_dto(DocKindDto self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_scan_quad(ScanQuad self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_doc_kind_dto(DocKindDto self, SseSerializer serializer);
 
   @protected
   void sse_encode_document_dto(DocumentDto self, SseSerializer serializer);
@@ -450,6 +560,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_highlight_range(List<HighlightRange> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_model_info_dto(List<ModelInfoDto> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ocr_line_dto(List<OcrLineDto> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_page_dto(List<PageDto> self, SseSerializer serializer);
 
   @protected
@@ -483,7 +599,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_trashed_document_dto(List<TrashedDocumentDto> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_model_info_dto(ModelInfoDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ocr_line_dto(OcrLineDto self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_doc_kind_dto(DocKindDto? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_scan_quad(ScanQuad? self, SseSerializer serializer);
@@ -498,6 +623,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_page_dto(PageDto self, SseSerializer serializer);
 
   @protected
+  void sse_encode_page_ocr_dto(PageOcrDto self, SseSerializer serializer);
+
+  @protected
   void sse_encode_scan_barcode(ScanBarcode self, SseSerializer serializer);
 
   @protected
@@ -508,6 +636,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_signature_dto(SignatureDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_smart_info_dto(SmartInfoDto self, SseSerializer serializer);
 
   @protected
   void sse_encode_tag_dto(TagDto self, SseSerializer serializer);
@@ -604,5 +735,37 @@ class RustLibWire implements BaseWire {
       );
   late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLibraryHandle =
       _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLibraryHandlePtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandle(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandle(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandlePtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_tsuscan_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandle',
+      );
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandle =
+      _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandlePtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandle(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandle(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandlePtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_tsuscan_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandle',
+      );
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandle =
+      _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandlePtr
           .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
 }

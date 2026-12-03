@@ -1,9 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <!-- Mở khóa app bằng sinh trắc học. Không xin quyền mạng/vị trí: ảnh và chữ không rời máy (ADR-0002). -->
+    <!-- Mở khóa app bằng sinh trắc học. Không xin quyền vị trí; mạng CHỈ để tải mô hình OCR: ảnh và chữ không rời máy (ADR-0002). -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <!-- Quét bằng camera (P6). Hỏi lúc mở màn Quét lần đầu, không hỏi khi khởi động. -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- P7c (ADR-0011 mục 3): CHỈ để tải mô hình OCR khi người dùng bấm Tải - ảnh/chữ không bao giờ gửi đi
+         (ADR-0002, ADR-0008 E2: tải gói đã kiểm toàn vẹn). Rà soát: docs/security-reviews/20261202-p7c-ocr.md -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- Quyền tối thiểu: plugin camera tự khai báo ghi âm (quay video) và ghi bộ nhớ ngoài - app không quay video, ảnh
          chụp được đọc vào bộ nhớ rồi xóa ngay khỏi thư mục cache riêng của app ⇒ gỡ cả hai khỏi manifest đã gộp. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove" />

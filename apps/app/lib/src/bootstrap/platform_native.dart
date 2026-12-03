@@ -11,6 +11,8 @@ import '../bridge/generated/api/library.dart' show LibraryHandle, generateDbKey,
 import '../bridge/generated/api/pin.dart' as pin_api;
 import '../bridge/generated/frb_generated.dart';
 import '../data/library_repository.dart';
+import '../data/ocr.dart';
+import '../data/rust_ocr_backend.dart';
 import '../data/scan_engine.dart';
 import '../services/app_lock.dart';
 import '../services/key_storage.dart';
@@ -19,11 +21,16 @@ import 'platform.dart';
 Future<PlatformBindings> loadPlatform() async {
   await RustLib.init();
   final support = await getApplicationSupportDirectory();
-  return _NativeBindings(SecureKeyStorage(), '${support.path}${Platform.pathSeparator}library');
+  final sep = Platform.pathSeparator;
+  return _NativeBindings(
+    SecureKeyStorage(),
+    '${support.path}${sep}library',
+    RustOcrBackend('${support.path}${sep}models'),
+  );
 }
 
 final class _NativeBindings implements PlatformBindings {
-  _NativeBindings(this.storage, this._root);
+  _NativeBindings(this.storage, this._root, this.ocr);
 
   @override
   final KeyStorage storage;
@@ -36,6 +43,8 @@ final class _NativeBindings implements PlatformBindings {
   String get coreVersion => api.coreVersion();
   @override
   final ScanEngine scan = const RustScanEngine();
+  @override
+  final OcrBackend ocr;
 
   @override
   Future<LibraryOpenResult> openLibrary() async {

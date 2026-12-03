@@ -8,6 +8,7 @@ import 'data/library_repository.dart';
 import 'features/lock/lock_screen.dart';
 import 'features/shell/home_shell.dart';
 import 'services/app_lock.dart';
+import 'services/ocr_queue.dart';
 import 'services/settings_store.dart';
 import 'ui/theme/app_theme.dart';
 import 'ui/widgets/feedback.dart';
@@ -36,6 +37,20 @@ class _TsuScanAppState extends State<TsuScanApp> {
             )
         ..attach();
   final _changes = LibraryChanges();
+  OcrQueue? _ocrQueue;
+
+  /// Hàng đợi OCR gắn với kho đang mở (kho mở lại ⇒ hàng mới).
+  OcrQueue _ocrQueueFor(LibraryRepository repository) {
+    final current = _ocrQueue;
+    if (current != null && identical(current.repository, repository)) return current;
+    current?.dispose();
+    return _ocrQueue = OcrQueue(
+      backend: widget.platform.ocr,
+      repository: repository,
+      onLibraryChanged: _changes.touchPage,
+    );
+  }
+
   late Future<LibraryOpenResult> _open = widget.platform.openLibrary();
 
   void _reopen(Future<LibraryOpenResult> Function() action) {
@@ -48,6 +63,7 @@ class _TsuScanAppState extends State<TsuScanApp> {
   @override
   void dispose() {
     _lock.dispose();
+    _ocrQueue?.dispose();
     _changes.dispose();
     super.dispose();
   }
@@ -84,6 +100,7 @@ class _TsuScanAppState extends State<TsuScanApp> {
               lock: _lock,
               repository: repository,
               changes: _changes,
+              ocrQueue: _ocrQueueFor(repository),
               child: _LockGate(lock: _lock, child: navigator!),
             ),
             _ => navigator!,

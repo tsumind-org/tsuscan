@@ -1,12 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../app_scope.dart';
 import '../../data/library_repository.dart';
+import '../../data/ocr.dart';
+import '../../services/ocr_queue.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/feedback.dart';
 import '../../utils/format.dart';
 import '../annotate/annotate_page.dart';
+import '../ocr/ocr_actions.dart';
+import '../ocr/page_text_page.dart';
 import 'import_images.dart';
 import 'page_thumbnail.dart';
 
@@ -25,6 +31,11 @@ class _DocumentPageState extends State<DocumentScreen> {
   List<TagDto> _tags = const [];
   Object? _error;
   LibraryChanges? _changes;
+  StreamSubscription<OcrPageDone>? _ocrDone;
+  StreamSubscription<Object>? _ocrFailures;
+
+  /// Loại giấy tờ đoán từ chữ trang 1 (chip cạnh tiêu đề; danh thiếp ⇒ nút "Lưu vào danh bạ").
+  SmartInfo _smart = SmartInfo.unknown;
 
   AppScope get _app => AppScope.of(context);
 
@@ -37,12 +48,68 @@ class _DocumentPageState extends State<DocumentScreen> {
       _changes = changes..addListener(_reload);
       _reload();
     }
+    if (_ocrDone == null) {
+      final queue = _app.ocrQueue;
+      _ocrDone = queue.completed.where((e) => e.documentId == widget.documentId).listen(_onPageRecognized);
+      _ocrFailures = queue.failures.listen((e) {
+        if (mounted && ModalRoute.of(context)?.isCurrent == true) showError(context, e);
+      });
+    }
   }
 
   @override
   void dispose() {
     _changes?.removeListener(_reload);
+    unawaited(_ocrDone?.cancel());
+    unawaited(_ocrFailures?.cancel());
     super.dispose();
+  }
+
+  /// Trang 1 của tài liệu còn tên mặc định vừa có chữ ⇒ GỢI Ý tên (không tự đổi im lặng).
+  void _onPageRecognized(OcrPageDone done) {
+    final doc = _doc;
+    if (!mounted || doc == null || _pages.isEmpty || _pages.first.id != done.pageId) return;
+    final info = _app.platform.ocr.smartInfo(done.text, hint: done.hint);
+    setState(() => _smart = info);
+    if (!isDefaultDocumentTitle(doc.title)) return;
+    final l = AppLocalizations.of(context);
+    final title = suggestedTitle(l, info);
+    if (title == null || title == doc.title) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 10),
+          content: Text(l.smartRenameSuggestion(title)),
+          action: SnackBarAction(
+            label: l.actionRename,
+            onPressed: () => _run(() => _app.repository.renameDocument(widget.documentId, title)),
+          ),
+        ),
+      );
+  }
+
+  /// Nhận dạng các trang chưa có chữ.
+  Future<void> _recognizeDocument() async {
+    final l = AppLocalizations.of(context);
+    final ids = [
+      for (final p in _pages)
+        if (p.ocrText.isEmpty) p.id,
+    ];
+    if (ids.isEmpty) {
+      showInfo(context, l.ocrAllDone);
+      return;
+    }
+    await recognizePages(context, widget.documentId, ids);
+  }
+
+  void _openText(PageInfo page) {
+    _app.ocrQueue.prioritize(page.id);
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PageTextScreen(documentId: widget.documentId, pageId: page.id, pageNumber: page.position + 1),
+      ),
+    );
   }
 
   Future<void> _reload() async {
@@ -52,10 +119,14 @@ class _DocumentPageState extends State<DocumentScreen> {
       final pages = await repo.listPages(widget.documentId);
       final tags = await repo.documentTags(widget.documentId);
       if (!mounted) return;
+      final firstText = pages.isEmpty ? '' : pages.first.ocrText;
+      final hint = _app.ocrQueue.hintFor(widget.documentId);
+      final smart = firstText.isEmpty ? SmartInfo.unknown : _app.platform.ocr.smartInfo(firstText, hint: hint);
       setState(() {
         _doc = doc;
         _pages = pages;
         _tags = tags;
+        _smart = smart;
         _error = null;
       });
     } on ApiError catch (e) {
@@ -312,6 +383,7 @@ class _DocumentPageState extends State<DocumentScreen> {
           appBar: AppBar(
             title: Text(l.documentPageLabel(page.position + 1)),
             actions: [
+              IconButton(tooltip: l.pageText, icon: const Icon(Icons.notes_outlined), onPressed: () => _openText(page)),
               IconButton(
                 tooltip: l.pageAnnotate,
                 icon: const Icon(Icons.draw_outlined),
@@ -349,7 +421,15 @@ class _DocumentPageState extends State<DocumentScreen> {
               if (page.ocrText.isEmpty)
                 Padding(
                   padding: const EdgeInsets.all(TsSpace.s4),
-                  child: Text(l.documentOcrPending, style: TextStyle(color: context.palette.textMuted)),
+                  child: _app.platform.ocr.supported
+                      ? OutlinedButton.icon(
+                          onPressed: () => recognizePages(context, widget.documentId, [page.id]).then((_) {
+                            _app.ocrQueue.prioritize(page.id);
+                          }),
+                          icon: const Icon(Icons.document_scanner_outlined),
+                          label: Text(l.ocrRecognizePage),
+                        )
+                      : Text(l.documentOcrPending, style: TextStyle(color: context.palette.textMuted)),
                 ),
             ],
           ),
@@ -366,6 +446,8 @@ class _DocumentPageState extends State<DocumentScreen> {
       tooltip: l.pageActions,
       icon: Icon(Icons.more_vert, size: 18, color: p.textSecondary),
       onSelected: (v) => switch (v) {
+        'text' => _openText(page),
+        'ocr' => recognizePages(context, widget.documentId, [page.id]),
         'annotate' => _annotate(page, AnnotateTool.pen),
         'redact' => _annotate(page, AnnotateTool.redact),
         'right' => _rotate(page, 1),
@@ -377,6 +459,10 @@ class _DocumentPageState extends State<DocumentScreen> {
         _ => _deletePage(page),
       },
       itemBuilder: (_) => [
+        PopupMenuItem(value: 'text', child: _menuRow(Icons.notes_outlined, l.pageText)),
+        if (_app.platform.ocr.supported)
+          PopupMenuItem(value: 'ocr', child: _menuRow(Icons.document_scanner_outlined, l.ocrRecognizePage)),
+        const PopupMenuDivider(),
         PopupMenuItem(value: 'annotate', child: _menuRow(Icons.draw_outlined, l.pageAnnotate)),
         PopupMenuItem(value: 'redact', child: _menuRow(Icons.hide_source, l.pageRedact)),
         const PopupMenuDivider(),
@@ -431,9 +517,12 @@ class _DocumentPageState extends State<DocumentScreen> {
               'rename' => _rename(),
               'move' => _move(),
               'merge' => _mergeOther(),
+              'ocr' => _recognizeDocument(),
               _ => _delete(),
             },
             itemBuilder: (_) => [
+              if (_app.platform.ocr.supported && _pages.isNotEmpty)
+                PopupMenuItem(value: 'ocr', child: Text(l.ocrRecognizeDocument)),
               PopupMenuItem(value: 'rename', child: Text(l.actionRename)),
               PopupMenuItem(value: 'move', child: Text(l.actionMove)),
               PopupMenuItem(value: 'merge', child: Text(l.documentMergeInto)),
@@ -452,6 +541,7 @@ class _DocumentPageState extends State<DocumentScreen> {
       ),
       body: CustomScrollView(
         slivers: [
+          SliverToBoxAdapter(child: _OcrProgress(documentId: widget.documentId)),
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(TsSpace.s4, TsSpace.s2, TsSpace.s4, TsSpace.s2),
@@ -464,6 +554,20 @@ class _DocumentPageState extends State<DocumentScreen> {
                     '${l.libraryPages(doc.pageCount)} · ${l.libraryUpdated(formatDateTimeVN(fromMillis(doc.updatedMs)))}',
                     style: TextStyle(color: p.textSecondary, fontSize: TsFontSize.sm),
                   ),
+                  if (_smart.kind != DocKind.unknown)
+                    Chip(
+                      avatar: const Icon(Icons.badge_outlined, size: 14),
+                      label: Text(docKindLabel(l, _smart.kind)),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  if (_smart.kind == DocKind.businessCard && _pages.isNotEmpty)
+                    ActionChip(
+                      avatar: const Icon(Icons.contact_page_outlined, size: 16),
+                      label: Text(l.saveToContacts),
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () =>
+                          shareBusinessCard(context, _pages.first.ocrText, name: _smart.subject ?? doc.title),
+                    ),
                   for (final t in _tags)
                     Chip(
                       avatar: const Icon(Icons.sell_outlined, size: 14),
@@ -508,6 +612,36 @@ class _DocumentPageState extends State<DocumentScreen> {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Dải tiến độ nhận dạng chữ của tài liệu (ẩn khi không có trang nào trong hàng), có nút Hủy.
+class _OcrProgress extends StatelessWidget {
+  const _OcrProgress({required this.documentId});
+  final String documentId;
+
+  @override
+  Widget build(BuildContext context) {
+    final queue = AppScope.of(context).ocrQueue;
+    final l = AppLocalizations.of(context);
+    return ListenableBuilder(
+      listenable: queue,
+      builder: (context, _) {
+        final remaining = queue.remainingFor(documentId);
+        if (remaining == 0) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(TsSpace.s4, TsSpace.s2, TsSpace.s2, 0),
+          child: Row(
+            children: [
+              const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+              const SizedBox(width: TsSpace.s3),
+              Expanded(child: Text(l.ocrProgress(remaining))),
+              TextButton(onPressed: () => queue.cancelDocument(documentId), child: Text(l.actionCancel)),
+            ],
+          ),
+        );
+      },
     );
   }
 }

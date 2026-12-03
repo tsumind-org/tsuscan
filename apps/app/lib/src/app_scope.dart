@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'bootstrap/platform.dart';
 import 'data/library_repository.dart';
 import 'services/app_lock.dart';
+import 'services/ocr_queue.dart';
 import 'services/settings_store.dart';
 
 /// Phụ thuộc dùng chung của app, truyền xuống cây widget.
@@ -14,6 +15,7 @@ class AppScope extends InheritedWidget {
     required this.lock,
     required this.repository,
     required this.changes,
+    required this.ocrQueue,
     required super.child,
   });
 
@@ -24,6 +26,9 @@ class AppScope extends InheritedWidget {
 
   /// Tăng mỗi khi dữ liệu thư viện đổi ⇒ các màn đang mở tải lại.
   final LibraryChanges changes;
+
+  /// Hàng đợi nhận dạng chữ chạy nền.
+  final OcrQueue ocrQueue;
 
   static AppScope of(BuildContext context) {
     final s = context.dependOnInheritedWidgetOfExactType<AppScope>();

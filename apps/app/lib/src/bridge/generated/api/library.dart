@@ -5,6 +5,7 @@
 
 import '../frb_generated.dart';
 import 'error.dart';
+import 'ocr.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
@@ -180,6 +181,14 @@ abstract class LibraryHandle implements RustOpaqueInterface {
   /// `InvalidInput` (rỗng/lặp/cùng tài liệu), `NotFound`, `Storage`.
   Future<void> movePages({required List<String> pageIds, required String targetDocumentId, int? at});
 
+  /// Nhận dạng chữ một trang bằng `engine`, lưu chữ + vị trí từng dòng vào kho (cập nhật chỉ mục tìm kiếm). Không giữ
+  /// khóa kho trong lúc suy luận (vài giây); ảnh trang bị đổi giữa chừng (xoay, che) ⇒ bỏ kết quả, trả `NotFound`
+  /// để app chạy lại.
+  ///
+  /// # Errors
+  /// `NotFound`, `UnsupportedImage`, `Storage`, `Internal`.
+  Future<PageOcrDto> ocrPage({required OcrEngineHandle engine, required String pageId});
+
   /// Mở kho có sẵn.
   ///
   /// # Errors
@@ -198,6 +207,12 @@ abstract class LibraryHandle implements RustOpaqueInterface {
   /// # Errors
   /// `NotFound`, `Storage`.
   Future<Uint8List> pageImage({required String pageId});
+
+  /// Chữ OCR của trang + vị trí từng dòng (nếu còn khớp ảnh).
+  ///
+  /// # Errors
+  /// `NotFound`, `Storage`.
+  Future<PageOcrDto> pageOcr({required String pageId});
 
   /// Ảnh thu nhỏ JPEG của trang, cạnh dài ≤ `max_side` (kẹp 64..=1024). Giải mã trong Rust, Dart chỉ nhận ảnh nhỏ.
   ///
@@ -274,6 +289,12 @@ abstract class LibraryHandle implements RustOpaqueInterface {
   /// # Errors
   /// `InvalidInput` (sai định dạng/vượt giới hạn), `NotFound`, `Storage`.
   Future<void> setPageAnnotations({required String pageId, String? json});
+
+  /// Người dùng sửa chữ OCR: lưu chữ mới (tìm kiếm theo chữ mới), bỏ vị trí dòng cũ vì không còn khớp chữ.
+  ///
+  /// # Errors
+  /// `InvalidInput` (quá dài), `NotFound`, `Storage`.
+  Future<void> setPageText({required String pageId, required String text});
 
   /// Gắn/gỡ nhãn khỏi tài liệu.
   ///

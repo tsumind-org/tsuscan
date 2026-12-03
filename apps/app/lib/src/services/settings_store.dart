@@ -16,6 +16,7 @@ class SettingsStore extends ChangeNotifier {
   static const _kLock = 'app_lock';
   static const _kBiometric = 'app_lock_biometric';
   static const _kScanMode = 'scan_mode';
+  static const _kAutoOcr = 'ocr_auto';
   static const supportedLocales = [Locale('vi'), Locale('en')];
 
   final SharedPreferences _prefs;
@@ -35,6 +36,14 @@ class SettingsStore extends ChangeNotifier {
   String? get scanMode => _prefs.getString(_kScanMode);
 
   Future<void> setScanMode(String v) => _prefs.setString(_kScanMode, v);
+
+  /// Tự nhận dạng chữ sau khi lưu bản quét (chỉ khi đã có mô hình).
+  bool get autoOcr => _prefs.getBool(_kAutoOcr) ?? false;
+
+  Future<void> setAutoOcr(bool v) async {
+    await _prefs.setBool(_kAutoOcr, v);
+    notifyListeners();
+  }
 
   /// Mốc bộ chọn số bản ghi (`DATA_TABLE.md` mục 2).
   static const pageSizes = [10, 20, 50, 100, 200];

@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../app_scope.dart';
 import '../../ui/theme/app_theme.dart';
+import '../../ui/widgets/brand_mark.dart';
 import '../../ui/widgets/feedback.dart';
 import '../annotate/signatures_page.dart';
 import '../lock/pin_setup.dart';
+import '../ocr/ocr_models_page.dart';
 
 /// Phiên bản app hiển thị (khớp pubspec `version`).
 const appVersion = '26.11.1901';
@@ -158,9 +160,30 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                   ),
                 ],
+                if (app.platform.ocr.supported) ...[
+                  section(l.settingsOcr),
+                  ListTile(
+                    leading: const Icon(Icons.document_scanner_outlined),
+                    title: Text(l.settingsOcr),
+                    subtitle: _OcrStatus(app: app),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () async {
+                      await Navigator.of(context)
+                          .push(MaterialPageRoute<void>(builder: (_) => const OcrModelsScreen()));
+                      if (mounted) setState(() {});
+                    },
+                  ),
+                  SwitchListTile(
+                    secondary: const Icon(Icons.auto_awesome_outlined),
+                    title: Text(l.settingsAutoOcr),
+                    subtitle: Text(l.settingsAutoOcrBody),
+                    value: s.autoOcr,
+                    onChanged: s.setAutoOcr,
+                  ),
+                ],
                 section(l.settingsAbout),
                 ListTile(
-                  leading: const Icon(Icons.info_outline),
+                  leading: const BrandMark(size: 40),
                   title: Text(l.appTitle),
                   subtitle: Text('${l.settingsVersion(appVersion, app.platform.coreVersion)}\n${l.settingsLicense}'),
                   isThreeLine: true,
@@ -172,6 +195,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     context: context,
                     applicationName: l.appTitle,
                     applicationVersion: appVersion,
+                    applicationIcon: const BrandMark(size: 64),
                     applicationLegalese: '© TsuDEV · AGPL-3.0-only',
                   ),
                 ),
@@ -181,5 +205,27 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
       ),
     );
+  }
+}
+
+/// Dòng trạng thái mô hình OCR (đã sẵn sàng / dung lượng cần tải).
+class _OcrStatus extends StatelessWidget {
+  const _OcrStatus({required this.app});
+  final AppScope app;
+
+  Future<String> _describe(AppLocalizations l) async {
+    final models = await app.platform.ocr.models();
+    final required = [
+      for (final m in models)
+        if (m.required) m,
+    ];
+    if (required.isNotEmpty && required.every((m) => m.installed)) return l.settingsOcrReady;
+    return l.settingsOcrNotReady(formatMegabytes(required.fold(0, (sum, m) => sum + m.sizeBytes)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return FutureBuilder<String>(future: _describe(l), builder: (context, snap) => Text(snap.data ?? ''));
   }
 }

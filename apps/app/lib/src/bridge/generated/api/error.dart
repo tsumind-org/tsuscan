@@ -52,6 +52,12 @@ enum ApiErrorKind {
   /// Lỗi lưu trữ (đầy đĩa, quyền...).
   storage,
 
+  /// Chưa tải mô hình nhận dạng chữ (OCR).
+  modelMissing,
+
+  /// Tệp mô hình sai kích thước/sha256/chữ ký (tải hỏng hoặc bị thay) - tải lại.
+  modelIntegrity,
+
   /// Lỗi khác (lỗi lập trình) - ghi nhận để sửa.
   internal,
 }

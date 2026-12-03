@@ -1,0 +1,23 @@
+{
+  "product": "Tsu Scan",
+  "slug": "tsuscan",
+  "source": {
+    "file": "logo-tsuscan.png",
+    "sha256": "74f05f9b7eb1f10f33df623c37b0d37efa4404e11b6bfcad7031b22f73bb8f27",
+    "mark_crop": [470, 150, 938, 620],
+    "tile_background_rgb": [15, 36, 63],
+    "unblend_low": 0.035,
+    "unblend_high": 0.45
+  },
+  "colors": {
+    "tile_background": "#0F243F",
+    "tile_background_center": "#16345A",
+    "ink_on_light_rgb": [15, 36, 63]
+  },
+  "icon": {
+    "mark_scale_in_tile": 0.74,
+    "mark_scale_maskable": 0.62,
+    "mark_scale_adaptive_foreground": 0.6,
+    "squircle_exponent": 5.0
+  }
+}

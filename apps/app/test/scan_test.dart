@@ -13,6 +13,7 @@ import 'package:tsuscan/src/data/scan_engine.dart';
 import 'package:tsuscan/src/features/scan/scan_review_page.dart';
 import 'package:tsuscan/src/features/scan/scan_session.dart';
 import 'package:tsuscan/src/services/app_lock.dart';
+import 'package:tsuscan/src/services/ocr_queue.dart';
 import 'package:tsuscan/src/ui/theme/app_theme.dart';
 
 import 'support.dart';
@@ -199,6 +200,7 @@ void main() {
         lock: lock,
         repository: repo,
         changes: changes,
+        ocrQueue: OcrQueue(backend: platform.ocr, repository: repo, onLibraryChanged: changes.touchPage),
         child: MaterialApp(
           locale: const Locale('vi'),
           theme: buildTheme(Brightness.light),
