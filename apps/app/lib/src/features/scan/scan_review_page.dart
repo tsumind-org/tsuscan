@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../app_scope.dart';
+import '../../data/ocr.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/feedback.dart';
 import '../../utils/format.dart';
@@ -74,6 +75,7 @@ class _ScanReviewPageState extends State<ScanReviewPage> {
       id = await app.repository.createDocument(title);
       await _s.saveTo(app.repository, id, onProgress: (n) => _done.value = n);
       app.changes.bump();
+      await _autoRecognize(app, id);
       if (!mounted) return;
       showInfo(context, l.documentImported(total));
       Navigator.of(context).pop(ReviewSaved(id));
@@ -84,6 +86,25 @@ class _ScanReviewPageState extends State<ScanReviewPage> {
         setState(() => _saving = false);
         showError(context, e);
       }
+    }
+  }
+
+  /// "Tự nhận dạng sau khi quét": chỉ khi đã có mô hình (không tự tải - mọi lần tải do người dùng bấm).
+  Future<void> _autoRecognize(AppScope app, String documentId) async {
+    final ocr = app.platform.ocr;
+    if (!app.settings.autoOcr || !ocr.supported) return;
+    try {
+      if (!await ocr.ready()) return;
+      final pages = await app.repository.listPages(documentId);
+      // Chế độ quét là gợi ý mạnh hơn chữ cho loại giấy tờ (đặt tên, nút Lưu vào danh bạ).
+      final hint = switch (_s.mode) {
+        ScanMode.idCard => DocKind.citizenId,
+        ScanMode.businessCard => DocKind.businessCard,
+        _ => null,
+      };
+      app.ocrQueue.enqueue(documentId, [for (final p in pages) p.id], hint: hint);
+    } on Object {
+      // Lỗi nhận dạng không được làm hỏng việc lưu bản quét; người dùng chạy lại từ màn tài liệu.
     }
   }
 

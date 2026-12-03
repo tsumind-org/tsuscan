@@ -184,7 +184,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get documentOcrPending => 'No recognized text yet (OCR arrives in a later version).';
+  String get documentOcrPending => 'No recognized text yet.';
 
   @override
   String get pagerPerPage => '/ page';
@@ -898,4 +898,171 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signaturePick => 'Choose a signature to insert';
+
+  @override
+  String get errorModelMissing => 'The text recognition model is not downloaded.';
+
+  @override
+  String get errorModelIntegrity => 'The model file is damaged or does not match. Download it again.';
+
+  @override
+  String get errorDownloadNetwork => 'Download failed because of a network error. Try again.';
+
+  @override
+  String get errorDownloadInsecure => 'Download blocked: the server redirected insecurely.';
+
+  @override
+  String get settingsOcr => 'Text recognition (OCR)';
+
+  @override
+  String get settingsOcrReady => 'Ready, recognizes text on this device';
+
+  @override
+  String settingsOcrNotReady(String size) {
+    return 'Model not downloaded ($size)';
+  }
+
+  @override
+  String get settingsAutoOcr => 'Recognize text after scanning';
+
+  @override
+  String get settingsAutoOcrBody => 'Recognize text right after saving a scan (needs the model).';
+
+  @override
+  String get ocrModelsIntro =>
+      'Tsu Scan recognizes text on this device: images and text are never sent anywhere. Download the models below once; each file is integrity-checked (SHA-256) before use.';
+
+  @override
+  String ocrModelsTotal(String size) {
+    return 'Download size: $size';
+  }
+
+  @override
+  String get ocrDownload => 'Download model';
+
+  @override
+  String ocrDownloading(int percent) {
+    return 'Downloading $percent%';
+  }
+
+  @override
+  String get ocrDownloaded => 'Text recognition model downloaded';
+
+  @override
+  String get ocrRemove => 'Remove model';
+
+  @override
+  String get ocrRemoveTitle => 'Remove the text recognition model?';
+
+  @override
+  String ocrRemoveBody(String size) {
+    return 'Recognized text is kept. To recognize more you will need to download it again ($size).';
+  }
+
+  @override
+  String get ocrModelInstalled => 'Downloaded';
+
+  @override
+  String get ocrModelNotInstalled => 'Not downloaded';
+
+  @override
+  String ocrModelLicense(String license, String source) {
+    return 'License $license · $source';
+  }
+
+  @override
+  String get ocrRecognizePage => 'Recognize text on this page';
+
+  @override
+  String get ocrRecognizeDocument => 'Recognize text in the whole document';
+
+  @override
+  String ocrQueued(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Added $count pages to the recognition queue',
+      one: 'Added 1 page to the recognition queue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ocrProgress(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Recognizing text, $count pages left',
+      one: 'Recognizing text, 1 page left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ocrAllDone => 'Every page already has text.';
+
+  @override
+  String get ocrRecognizeAgain => 'Recognize again';
+
+  @override
+  String get ocrRecognizeAgainTitle => 'Recognize this page again?';
+
+  @override
+  String get ocrRecognizeAgainBody =>
+      'The page\'s current text, including your edits, will be replaced by the new result.';
+
+  @override
+  String get pageText => 'Text';
+
+  @override
+  String pageTextTitle(int number) {
+    return 'Text · Page $number';
+  }
+
+  @override
+  String get pageTextEmpty => 'This page has no text yet.';
+
+  @override
+  String get pageTextHint => 'Fix misrecognized text, then tap Save';
+
+  @override
+  String get pageTextSaved => 'Text saved';
+
+  @override
+  String get pageTextCopied => 'Text copied';
+
+  @override
+  String get actionCopy => 'Copy';
+
+  @override
+  String get actionShare => 'Share';
+
+  @override
+  String smartRenameSuggestion(String title) {
+    return 'Suggested name: $title';
+  }
+
+  @override
+  String get docKindCitizenId => 'Citizen ID';
+
+  @override
+  String get docKindPassport => 'Passport';
+
+  @override
+  String get docKindDriverLicense => 'Driver\'s license';
+
+  @override
+  String get docKindInvoice => 'Invoice';
+
+  @override
+  String get docKindContract => 'Contract';
+
+  @override
+  String get docKindBusinessCard => 'Business card';
+
+  @override
+  String get saveToContacts => 'Save to contacts';
+
+  @override
+  String get vcardEmpty => 'Could not find a name, phone number or email on this card.';
 }

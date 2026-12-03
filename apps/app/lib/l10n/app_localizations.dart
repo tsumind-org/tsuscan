@@ -377,7 +377,7 @@ abstract class AppLocalizations {
   /// No description provided for @documentOcrPending.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa có chữ nhận dạng (OCR có ở bản sau).'**
+  /// **'Chưa có chữ nhận dạng.'**
   String get documentOcrPending;
 
   /// No description provided for @pagerPerPage.
@@ -1621,6 +1621,276 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chọn chữ ký để chèn'**
   String get signaturePick;
+
+  /// No description provided for @errorModelMissing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tải mô hình nhận dạng chữ.'**
+  String get errorModelMissing;
+
+  /// No description provided for @errorModelIntegrity.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp mô hình bị hỏng hoặc không khớp, hãy tải lại.'**
+  String get errorModelIntegrity;
+
+  /// No description provided for @errorDownloadNetwork.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được do lỗi mạng. Hãy thử lại.'**
+  String get errorDownloadNetwork;
+
+  /// No description provided for @errorDownloadInsecure.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chặn tải: máy chủ chuyển hướng không an toàn.'**
+  String get errorDownloadInsecure;
+
+  /// No description provided for @settingsOcr.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận dạng chữ (OCR)'**
+  String get settingsOcr;
+
+  /// No description provided for @settingsOcrReady.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã sẵn sàng, nhận dạng ngay trên máy'**
+  String get settingsOcrReady;
+
+  /// No description provided for @settingsOcrNotReady.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tải mô hình ({size})'**
+  String settingsOcrNotReady(String size);
+
+  /// No description provided for @settingsAutoOcr.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự nhận dạng sau khi quét'**
+  String get settingsAutoOcr;
+
+  /// No description provided for @settingsAutoOcrBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận dạng chữ ngay sau khi lưu bản quét (cần mô hình).'**
+  String get settingsAutoOcrBody;
+
+  /// No description provided for @ocrModelsIntro.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tsu Scan nhận dạng chữ ngay trên máy: ảnh và chữ không gửi đi đâu. Cần tải một lần các mô hình dưới đây; tệp được kiểm tra toàn vẹn (SHA-256) trước khi dùng.'**
+  String get ocrModelsIntro;
+
+  /// No description provided for @ocrModelsTotal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dung lượng cần tải: {size}'**
+  String ocrModelsTotal(String size);
+
+  /// No description provided for @ocrDownload.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải mô hình'**
+  String get ocrDownload;
+
+  /// No description provided for @ocrDownloading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tải {percent}%'**
+  String ocrDownloading(int percent);
+
+  /// No description provided for @ocrDownloaded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tải xong mô hình nhận dạng chữ'**
+  String get ocrDownloaded;
+
+  /// No description provided for @ocrRemove.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa mô hình'**
+  String get ocrRemove;
+
+  /// No description provided for @ocrRemoveTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa mô hình nhận dạng chữ?'**
+  String get ocrRemoveTitle;
+
+  /// No description provided for @ocrRemoveBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chữ đã nhận dạng vẫn được giữ. Muốn nhận dạng tiếp phải tải lại ({size}).'**
+  String ocrRemoveBody(String size);
+
+  /// No description provided for @ocrModelInstalled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tải'**
+  String get ocrModelInstalled;
+
+  /// No description provided for @ocrModelNotInstalled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tải'**
+  String get ocrModelNotInstalled;
+
+  /// No description provided for @ocrModelLicense.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giấy phép {license} · {source}'**
+  String ocrModelLicense(String license, String source);
+
+  /// No description provided for @ocrRecognizePage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận dạng chữ trang này'**
+  String get ocrRecognizePage;
+
+  /// No description provided for @ocrRecognizeDocument.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận dạng chữ cả tài liệu'**
+  String get ocrRecognizeDocument;
+
+  /// No description provided for @ocrQueued.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count, plural, other{Đã thêm {count} trang vào hàng nhận dạng}}'**
+  String ocrQueued(int count);
+
+  /// No description provided for @ocrProgress.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count, plural, other{Đang nhận dạng chữ, còn {count} trang}}'**
+  String ocrProgress(int count);
+
+  /// No description provided for @ocrAllDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mọi trang đã có chữ.'**
+  String get ocrAllDone;
+
+  /// No description provided for @ocrRecognizeAgain.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận dạng lại'**
+  String get ocrRecognizeAgain;
+
+  /// No description provided for @ocrRecognizeAgainTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận dạng lại trang?'**
+  String get ocrRecognizeAgainTitle;
+
+  /// No description provided for @ocrRecognizeAgainBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chữ hiện có của trang (kể cả phần đã sửa) sẽ bị thay bằng kết quả mới.'**
+  String get ocrRecognizeAgainBody;
+
+  /// No description provided for @pageText.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chữ'**
+  String get pageText;
+
+  /// No description provided for @pageTextTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chữ · Trang {number}'**
+  String pageTextTitle(int number);
+
+  /// No description provided for @pageTextEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trang này chưa có chữ.'**
+  String get pageTextEmpty;
+
+  /// No description provided for @pageTextHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa chỗ nhận dạng sai rồi bấm Lưu'**
+  String get pageTextHint;
+
+  /// No description provided for @pageTextSaved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu chữ'**
+  String get pageTextSaved;
+
+  /// No description provided for @pageTextCopied.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chép chữ'**
+  String get pageTextCopied;
+
+  /// No description provided for @actionCopy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chép'**
+  String get actionCopy;
+
+  /// No description provided for @actionShare.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chia sẻ'**
+  String get actionShare;
+
+  /// No description provided for @smartRenameSuggestion.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gợi ý tên: {title}'**
+  String smartRenameSuggestion(String title);
+
+  /// No description provided for @docKindCitizenId.
+  ///
+  /// In vi, this message translates to:
+  /// **'CCCD'**
+  String get docKindCitizenId;
+
+  /// No description provided for @docKindPassport.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hộ chiếu'**
+  String get docKindPassport;
+
+  /// No description provided for @docKindDriverLicense.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giấy phép lái xe'**
+  String get docKindDriverLicense;
+
+  /// No description provided for @docKindInvoice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hóa đơn'**
+  String get docKindInvoice;
+
+  /// No description provided for @docKindContract.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hợp đồng'**
+  String get docKindContract;
+
+  /// No description provided for @docKindBusinessCard.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh thiếp'**
+  String get docKindBusinessCard;
+
+  /// No description provided for @saveToContacts.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu vào danh bạ'**
+  String get saveToContacts;
+
+  /// No description provided for @vcardEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tách được tên, số điện thoại hay email từ danh thiếp.'**
+  String get vcardEmpty;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

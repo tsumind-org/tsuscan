@@ -3097,6 +3097,7 @@ dependencies = [
  "serde_json",
  "subtle",
  "tsuscan-imaging",
+ "tsuscan-ml",
  "tsuscan-vault",
  "zeroize",
 ]

@@ -20,6 +20,10 @@ pub enum ApiErrorKind {
     AlreadyExists,
     /// Lỗi lưu trữ (đầy đĩa, quyền...).
     Storage,
+    /// Chưa tải mô hình nhận dạng chữ (OCR).
+    ModelMissing,
+    /// Tệp mô hình sai kích thước/sha256/chữ ký (tải hỏng hoặc bị thay) - tải lại.
+    ModelIntegrity,
     /// Lỗi khác (lỗi lập trình) - ghi nhận để sửa.
     Internal,
 }

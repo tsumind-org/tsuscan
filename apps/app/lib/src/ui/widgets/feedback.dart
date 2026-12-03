@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../data/library_repository.dart';
+import '../../data/ocr.dart';
 import '../theme/app_theme.dart';
 
 /// Thông báo lỗi đã dịch, không lộ chi tiết nội bộ.
@@ -14,7 +15,16 @@ String describeError(AppLocalizations l, Object error) {
       ApiErrorKind.unsupportedImage => l.errorUnsupportedImage,
       ApiErrorKind.imageTooLarge => l.errorImageTooLarge,
       ApiErrorKind.alreadyExists || ApiErrorKind.storage => l.errorStorage,
+      ApiErrorKind.modelMissing => l.errorModelMissing,
+      ApiErrorKind.modelIntegrity => l.errorModelIntegrity,
       ApiErrorKind.internal => l.errorUnknown,
+    };
+  }
+  if (error is OcrDownloadException) {
+    return switch (error.reason) {
+      OcrDownloadFailure.network || OcrDownloadFailure.httpStatus => l.errorDownloadNetwork,
+      OcrDownloadFailure.insecureRedirect || OcrDownloadFailure.tooManyRedirects => l.errorDownloadInsecure,
+      OcrDownloadFailure.sizeMismatch => l.errorModelIntegrity,
     };
   }
   return l.errorUnknown;

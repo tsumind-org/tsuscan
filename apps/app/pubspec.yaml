@@ -24,6 +24,7 @@ dependencies:
   path_provider: ^2.1.6
   file_selector: ^1.1.0
   camera: ^0.12.2
+  share_plus: ^13.3.1
 
 dev_dependencies:
   flutter_test:
@@ -33,6 +34,9 @@ dev_dependencies:
 flutter:
   generate: true
   uses-material-design: true
+  assets:
+    # Dấu hiệu Tsu Scan - SINH bởi tools/brand/build_brand.py (KHÔNG sửa tay)
+    - assets/brand/
   fonts:
     - family: Inter
       fonts:

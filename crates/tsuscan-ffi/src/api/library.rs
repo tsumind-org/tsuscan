@@ -16,6 +16,7 @@ use zeroize::Zeroizing;
 
 use super::annotate::{Layer, MAX_SIG_SIDE, encode_png, fit_side, sanitize_layer};
 use super::error::{ApiError, ApiErrorKind, ApiResult};
+use super::ocr::{MAX_PAGE_TEXT, OcrBlob, OcrEngineHandle, PageOcrDto};
 use super::scan::{CapturedImage, MAX_SCAN_SIDE, SCAN_JPEG_QUALITY};
 
 /// Chất lượng JPEG khi nhập ảnh (đủ cho OCR, ~1/3 dung lượng PNG).
@@ -166,7 +167,7 @@ impl LibraryHandle {
         Self { inner: Mutex::new(v) }
     }
 
-    fn lock(&self) -> MutexGuard<'_, Vault> {
+    pub(crate) fn lock(&self) -> MutexGuard<'_, Vault> {
         // Luồng khác panic giữa chừng: giao dịch SQLite đã rollback, dữ liệu vẫn nhất quán ⇒ dùng tiếp.
         self.inner
             .lock()
@@ -575,6 +576,71 @@ impl LibraryHandle {
         if let Some(j) = layer {
             vault.set_page_annotations(&page_id, Some(j.as_bytes()))?;
         }
+        Ok(())
+    }
+
+    // ------------------------------------------------------------ OCR (P7c)
+
+    /// Nhận dạng chữ một trang bằng `engine`, lưu chữ + vị trí từng dòng vào kho (cập nhật chỉ mục tìm kiếm). Không giữ
+    /// khóa kho trong lúc suy luận (vài giây); ảnh trang bị đổi giữa chừng (xoay, che) ⇒ bỏ kết quả, trả `NotFound`
+    /// để app chạy lại.
+    ///
+    /// # Errors
+    /// `NotFound`, `UnsupportedImage`, `Storage`, `Internal`.
+    pub fn ocr_page(&self, engine: &OcrEngineHandle, page_id: String) -> ApiResult<PageOcrDto> {
+        let bytes = self.lock().page_image(&page_id)?;
+        let img = tsuscan_imaging::decode(&bytes)?.to_rgb8();
+        let (w, h) = img.dimensions();
+        let result = engine
+            .engine
+            .recognize(&img)
+            .map_err(|e| ApiError::new(ApiErrorKind::Internal, e.to_string()))?;
+        drop(img);
+        let text = result.text();
+        let blob = OcrBlob::from_result(&result, w, h);
+        let raw = blob.to_bytes()?;
+        let mut vault = self.lock();
+        if vault.page_image(&page_id)? != bytes {
+            return Err(ApiError::new(
+                ApiErrorKind::NotFound,
+                "ảnh trang đã đổi trong lúc nhận dạng",
+            ));
+        }
+        vault.set_page_ocr(&page_id, &text, Some(&raw))?;
+        Ok(blob.into_dto(text))
+    }
+
+    /// Chữ OCR của trang + vị trí từng dòng (nếu còn khớp ảnh).
+    ///
+    /// # Errors
+    /// `NotFound`, `Storage`.
+    pub fn page_ocr(&self, page_id: String) -> ApiResult<PageOcrDto> {
+        let vault = self.lock();
+        let text = page_text(&vault, &page_id)?;
+        let blob = vault.page_ocr_blob(&page_id)?;
+        drop(vault);
+        Ok(match blob.as_deref().and_then(OcrBlob::parse) {
+            Some(b) => b.into_dto(text),
+            None => PageOcrDto {
+                text,
+                lines: Vec::new(),
+            },
+        })
+    }
+
+    /// Người dùng sửa chữ OCR: lưu chữ mới (tìm kiếm theo chữ mới), bỏ vị trí dòng cũ vì không còn khớp chữ.
+    ///
+    /// # Errors
+    /// `InvalidInput` (quá dài), `NotFound`, `Storage`.
+    pub fn set_page_text(&self, page_id: String, text: String) -> ApiResult<()> {
+        if text.chars().count() > MAX_PAGE_TEXT {
+            return Err(ApiError::new(ApiErrorKind::InvalidInput, "chữ quá dài"));
+        }
+        let text: String = text
+            .chars()
+            .filter(|c| !c.is_control() || matches!(c, '\n' | '\t'))
+            .collect();
+        self.lock().set_page_ocr(&page_id, &text, None)?;
         Ok(())
     }
 

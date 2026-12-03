@@ -322,3 +322,7 @@ models/*
 # cargokit (P5, ADR-0010): bin/build_tool.dart là MÃ NGUỒN công cụ build lõi Rust cho Flutter, không phải tệp nhị phân;
 # thiếu nó mọi bản build app gãy.
 !apps/app/rust_builder/cargokit/build_tool/bin/
+
+# --- Ngoại lệ có lý do: tài sản nhận diện SINH từ ảnh gốc là kho dùng (BRAND_ASSETS.md mục 13, 15) - commit để website,
+# cửa hàng, danh bạ tsumind.com/apps lấy thẳng; CI `tools/brand/build_brand.py --check` bắt lệch so với MANIFEST.json.
+!assets/brand/dist/

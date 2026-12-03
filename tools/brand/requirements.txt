@@ -1,0 +1,6 @@
+# Môi trường dây chuyền logo (ngoài repo): ~/.cache/tsuscan-brand/venv - xem tools/brand/make_master.py
+# torch chỉ cần cho make_master.py (Real-ESRGAN); build_brand.py cần pillow (có AVIF/WebP) + numpy.
+torch==2.15.0
+numpy==2.5.5
+pillow==13.0.0
+scipy==1.18.1

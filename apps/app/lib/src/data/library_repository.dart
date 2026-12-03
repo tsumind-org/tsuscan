@@ -1,9 +1,12 @@
 import 'dart:typed_data';
 
 import '../bridge/generated/api/annotate.dart' as ffi_annotate;
+import '../bridge/generated/api/error.dart';
 import '../bridge/generated/api/library.dart' as ffi;
 import '../bridge/generated/api/library.dart' show FolderDto, SearchHitDto, TagDto;
+import '../bridge/generated/api/ocr.dart' as ffi_ocr;
 import '../bridge/generated/api/text.dart';
+import 'ocr.dart';
 import 'scan_engine.dart';
 
 export '../bridge/generated/api/error.dart' show ApiError, ApiErrorKind;
@@ -190,11 +193,27 @@ abstract interface class LibraryRepository {
   /// Tách chữ ký từ ảnh chụp chữ ký trên giấy (nền → trong suốt, mực → [ink] ARGB nếu có). Trả PNG.
   Future<Uint8List> signatureFromPhoto(Uint8List image, {int? ink});
 
+  /// Nhận dạng chữ trang bằng [engine] (vài giây, không khóa kho), lưu chữ + vị trí dòng, cập nhật tìm kiếm.
+  /// Trả chữ đã nhận dạng. Ảnh trang đổi giữa chừng (xoay, che) ⇒ `ApiErrorKind.notFound` - chạy lại.
+  Future<String> recognizePage(String pageId, OcrEngine engine);
+
+  /// Chữ OCR hiện có của trang (rỗng = chưa nhận dạng).
+  Future<String> pageText(String pageId);
+
+  /// Lưu chữ người dùng sửa (bỏ vị trí dòng cũ vì không còn khớp).
+  Future<void> setPageText(String pageId, String text);
+
   /// Các đoạn cần tô sáng trong [text] theo [query] (cùng quy tắc chuẩn hóa với tìm kiếm).
   List<HighlightRange> highlight(String text, String query);
 }
 
 /// Bản thật: mọi lời gọi đi qua lõi Rust.
+/// Engine OCR của lõi Rust (opaque - giữ mô hình đã dịch trong bộ nhớ); do `RustOcrBackend` tạo.
+final class RustOcrEngine implements OcrEngine {
+  const RustOcrEngine(this.handle);
+  final ffi_ocr.OcrEngineHandle handle;
+}
+
 final class RustLibraryRepository implements LibraryRepository {
   RustLibraryRepository(this._h);
   final ffi.LibraryHandle _h;
@@ -344,6 +363,21 @@ final class RustLibraryRepository implements LibraryRepository {
   @override
   Future<Uint8List> signatureFromPhoto(Uint8List image, {int? ink}) =>
       ffi_annotate.signatureFromPhoto(image: image, ink: ink);
+
+  @override
+  Future<String> recognizePage(String pageId, OcrEngine engine) async {
+    final handle = switch (engine) {
+      RustOcrEngine(:final handle) => handle,
+      _ => throw const ApiError(kind: ApiErrorKind.invalidInput, detail: 'engine OCR không thuộc lõi Rust'),
+    };
+    return (await _h.ocrPage(engine: handle, pageId: pageId)).text;
+  }
+
+  @override
+  Future<String> pageText(String pageId) async => (await _h.pageOcr(pageId: pageId)).text;
+
+  @override
+  Future<void> setPageText(String pageId, String text) => _h.setPageText(pageId: pageId, text: text);
 
   @override
   List<HighlightRange> highlight(String text, String query) => viHighlight(text: text, query: query);

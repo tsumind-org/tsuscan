@@ -173,7 +173,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get documentOcrPending => 'Chưa có chữ nhận dạng (OCR có ở bản sau).';
+  String get documentOcrPending => 'Chưa có chữ nhận dạng.';
 
   @override
   String get pagerPerPage => '/ trang';
@@ -884,4 +884,160 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get signaturePick => 'Chọn chữ ký để chèn';
+
+  @override
+  String get errorModelMissing => 'Chưa tải mô hình nhận dạng chữ.';
+
+  @override
+  String get errorModelIntegrity => 'Tệp mô hình bị hỏng hoặc không khớp, hãy tải lại.';
+
+  @override
+  String get errorDownloadNetwork => 'Không tải được do lỗi mạng. Hãy thử lại.';
+
+  @override
+  String get errorDownloadInsecure => 'Đã chặn tải: máy chủ chuyển hướng không an toàn.';
+
+  @override
+  String get settingsOcr => 'Nhận dạng chữ (OCR)';
+
+  @override
+  String get settingsOcrReady => 'Đã sẵn sàng, nhận dạng ngay trên máy';
+
+  @override
+  String settingsOcrNotReady(String size) {
+    return 'Chưa tải mô hình ($size)';
+  }
+
+  @override
+  String get settingsAutoOcr => 'Tự nhận dạng sau khi quét';
+
+  @override
+  String get settingsAutoOcrBody => 'Nhận dạng chữ ngay sau khi lưu bản quét (cần mô hình).';
+
+  @override
+  String get ocrModelsIntro =>
+      'Tsu Scan nhận dạng chữ ngay trên máy: ảnh và chữ không gửi đi đâu. Cần tải một lần các mô hình dưới đây; tệp được kiểm tra toàn vẹn (SHA-256) trước khi dùng.';
+
+  @override
+  String ocrModelsTotal(String size) {
+    return 'Dung lượng cần tải: $size';
+  }
+
+  @override
+  String get ocrDownload => 'Tải mô hình';
+
+  @override
+  String ocrDownloading(int percent) {
+    return 'Đang tải $percent%';
+  }
+
+  @override
+  String get ocrDownloaded => 'Đã tải xong mô hình nhận dạng chữ';
+
+  @override
+  String get ocrRemove => 'Xóa mô hình';
+
+  @override
+  String get ocrRemoveTitle => 'Xóa mô hình nhận dạng chữ?';
+
+  @override
+  String ocrRemoveBody(String size) {
+    return 'Chữ đã nhận dạng vẫn được giữ. Muốn nhận dạng tiếp phải tải lại ($size).';
+  }
+
+  @override
+  String get ocrModelInstalled => 'Đã tải';
+
+  @override
+  String get ocrModelNotInstalled => 'Chưa tải';
+
+  @override
+  String ocrModelLicense(String license, String source) {
+    return 'Giấy phép $license · $source';
+  }
+
+  @override
+  String get ocrRecognizePage => 'Nhận dạng chữ trang này';
+
+  @override
+  String get ocrRecognizeDocument => 'Nhận dạng chữ cả tài liệu';
+
+  @override
+  String ocrQueued(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Đã thêm $count trang vào hàng nhận dạng');
+    return '$_temp0';
+  }
+
+  @override
+  String ocrProgress(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Đang nhận dạng chữ, còn $count trang');
+    return '$_temp0';
+  }
+
+  @override
+  String get ocrAllDone => 'Mọi trang đã có chữ.';
+
+  @override
+  String get ocrRecognizeAgain => 'Nhận dạng lại';
+
+  @override
+  String get ocrRecognizeAgainTitle => 'Nhận dạng lại trang?';
+
+  @override
+  String get ocrRecognizeAgainBody => 'Chữ hiện có của trang (kể cả phần đã sửa) sẽ bị thay bằng kết quả mới.';
+
+  @override
+  String get pageText => 'Chữ';
+
+  @override
+  String pageTextTitle(int number) {
+    return 'Chữ · Trang $number';
+  }
+
+  @override
+  String get pageTextEmpty => 'Trang này chưa có chữ.';
+
+  @override
+  String get pageTextHint => 'Sửa chỗ nhận dạng sai rồi bấm Lưu';
+
+  @override
+  String get pageTextSaved => 'Đã lưu chữ';
+
+  @override
+  String get pageTextCopied => 'Đã chép chữ';
+
+  @override
+  String get actionCopy => 'Chép';
+
+  @override
+  String get actionShare => 'Chia sẻ';
+
+  @override
+  String smartRenameSuggestion(String title) {
+    return 'Gợi ý tên: $title';
+  }
+
+  @override
+  String get docKindCitizenId => 'CCCD';
+
+  @override
+  String get docKindPassport => 'Hộ chiếu';
+
+  @override
+  String get docKindDriverLicense => 'Giấy phép lái xe';
+
+  @override
+  String get docKindInvoice => 'Hóa đơn';
+
+  @override
+  String get docKindContract => 'Hợp đồng';
+
+  @override
+  String get docKindBusinessCard => 'Danh thiếp';
+
+  @override
+  String get saveToContacts => 'Lưu vào danh bạ';
+
+  @override
+  String get vcardEmpty => 'Không tách được tên, số điện thoại hay email từ danh thiếp.';
 }

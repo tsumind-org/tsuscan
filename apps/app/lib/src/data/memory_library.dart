@@ -2,9 +2,16 @@ import 'dart:typed_data';
 
 import '../utils/vi_text.dart';
 import 'library_repository.dart';
+import 'ocr.dart';
 import 'scan_engine.dart';
 
 /// Kho trong bộ nhớ: web xem trước (chưa có lõi WASM - P11) và test giao diện. Không lưu gì xuống đĩa.
+/// Engine OCR giả cho kiểm thử giao diện: trả chữ định sẵn theo trang (bản web thật không có engine).
+final class MemoryOcrEngine implements OcrEngine {
+  const MemoryOcrEngine(this.recognize);
+  final String Function(String pageId) recognize;
+}
+
 final class MemoryLibraryRepository implements LibraryRepository {
   /// [persistent] chỉ để test giả lập kho thật (giao diện hiện phần khóa app).
   MemoryLibraryRepository({DateTime Function()? clock, this.persistent = false}) : _clock = clock ?? DateTime.now;
@@ -409,4 +416,34 @@ final class MemoryLibraryRepository implements LibraryRepository {
 
   @override
   Future<Uint8List> signatureFromPhoto(Uint8List image, {int? ink}) async => image;
+
+  // ---- P7c. Bản web chưa có lõi Rust nên không nhận dạng được; chữ vẫn sửa/lưu được (tìm kiếm dùng chữ này).
+
+  @override
+  Future<String> recognizePage(String pageId, OcrEngine engine) async {
+    if (engine is! MemoryOcrEngine) {
+      throw const ApiError(kind: ApiErrorKind.modelMissing, detail: 'OCR chưa có trên bản web');
+    }
+    final text = engine.recognize(pageId);
+    await setPageText(pageId, text);
+    return text;
+  }
+
+  @override
+  Future<String> pageText(String pageId) async {
+    final (docId, i) = _locate(pageId);
+    return _pages[docId]![i].$1.ocrText;
+  }
+
+  @override
+  Future<void> setPageText(String pageId, String text) async {
+    if (text.length > 1024 * 1024) throw const ApiError(kind: ApiErrorKind.invalidInput, detail: 'chữ quá dài');
+    final (docId, i) = _locate(pageId);
+    final (p, bytes) = _pages[docId]![i];
+    _pages[docId]![i] = (
+      PageInfo(id: p.id, position: p.position, width: p.width, height: p.height, ocrText: text),
+      bytes,
+    );
+    _docs[docId] = _docs[docId]!.copyWith(updatedMs: _now);
+  }
 }

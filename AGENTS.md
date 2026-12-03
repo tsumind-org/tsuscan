@@ -77,7 +77,7 @@ cd apps/app && flutter test && flutter run -d linux
 | Lệch ở đâu | Vì sao | Kế hoạch |
 | --- | --- | --- |
 | Tên repo `tsuscan` thay vì `tsudev-scan` (`ECOSYSTEM_IDENTITY.md` mục 3) | Theo cách đặt tên mới của hệ (tsufiles, tsucontact, tsuswico), chủ dự án chốt 18/11/2026 | Đề xuất cập nhật quy ước ở tsudev-standards |
-| Logo: dùng logo tsudev chung | Chưa có logo riêng được duyệt (`BRAND_ASSETS.md` mục 15) | Có logo duyệt ⇒ thay `assets/brand/source/` |
+| Logo riêng (cú + tia quét) từ 04/12/2026, chưa có SVG | Chủ dự án giao ảnh raster; vector hoá tự động mất quầng sáng (`assets/brand/README.md` mục 2) | Có tệp vector gốc ⇒ thêm `mark.svg`; đổi logo = thay `assets/brand/source/original/` + `tools/brand/*` |
 | iOS/macOS: giữ mã `ios/`, `macos/` + job CI dựng không ký đã có, chưa phát hành | Quyết định 19/11/2026 "iOS song song" được thay bằng quyết định 02/12/2026 (`PRODUCT_POLICY.md` v4.0.0 mục 2.1, `LANGUAGE_SELECTION.md` 5.3): iOS/macOS là GĐ3; điểm 4 cho giữ job dựng đã có | Không thêm job/công việc iOS mới; việc mới (tính năng, kiểm trên thiết bị, phát hành) ưu tiên Android rồi Windows; GĐ3 khi qua cổng ở `docs/ARCHITECTURE.md` mục 7 + có máy Mac (đầu 2027) |
 | Giấy phép AGPL-3.0 | Dữ liệu D3 + máy chủ, bản phái sinh phải công khai mã | ADR-0004 |
 

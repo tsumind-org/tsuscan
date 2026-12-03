@@ -8,6 +8,7 @@
 //! - [`pages`] - tách hai trang sách, xóa ngón tay (cổ điển).
 //! - [`layout`] - bố cục đoạn/bảng từ dòng OCR.
 //! - [`metrics`] - CER/WER.
+//! - [`smart`] - nhận diện loại giấy tờ, gợi ý tên, danh thiếp → vCard (chỉ trên chữ, không mô hình).
 //!
 //! Không I/O mạng: tải mô hình là việc của app/script, crate này chỉ đọc tệp đã có và kiểm toàn vẹn (ADR-0002).
 
@@ -22,6 +23,7 @@ pub mod orientation;
 pub use tsuscan_imaging::pages;
 pub mod prep;
 pub mod runtime;
+pub mod smart;
 #[cfg(feature = "synth")]
 pub mod synth;
 
