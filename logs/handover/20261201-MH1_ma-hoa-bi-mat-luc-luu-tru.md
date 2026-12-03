@@ -25,4 +25,7 @@
 
 ## 4. Kết quả (agent repo điền)
 
--
+- 02/12/2026 (phiên điều phối, chỉ siêu dữ liệu bằng `noleak-inspect`): repo không chứa tệp bí mật nào (`.env`, `.dev.vars`, PEM, key,
+  keystore - tìm sâu 4 cấp, bỏ `node_modules`). Mọi tệp `~/.config/tsumind/*.env` repo tham chiếu đều `KEY=VALUE`, quyền 600, thư mục 700,
+  trên ổ Linux. Không có khoá ký phát hành (nhóm A) hay dữ liệu D3 (nhóm D). Sao lưu `/mnt/e/tsudev-sao-luu`: chỉ `.age` - không có bản rõ của repo.
+- **Trạng thái: XONG** - không có việc mã hoá.

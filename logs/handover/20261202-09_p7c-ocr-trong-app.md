@@ -1,7 +1,7 @@
 # PHIẾU 09 - P7c OCR trong app: mốc 1 (lõi Rust + cầu) xong, còn mốc 2 (Dart) + mốc 3 (rà soát, PR)
 
 - **Từ**: agent-scan (phiên 02/12/2026, dừng ở ngưỡng ngữ cảnh) - **Đến**: phiên agent-scan kế tiếp
-- **Nhánh**: `feat/p7c-ocr` (từ `main` sau #17) - **Trạng thái**: MỞ
+- **Nhánh**: `feat/p7c-ocr` (từ `main` sau #17) - **Trạng thái**: ĐÓNG (04/12/2026)
 - **Quyết định**: `docs/adr/0011-ocr-trong-app-tai-mo-hinh-theo-manifest.md` (đọc trước, đủ bối cảnh)
 
 ## 1. Đã xong (mốc 1 - Rust)
@@ -42,3 +42,9 @@
 - `cargo test --workspace`, clippy `-D warnings`, `flutter analyze --fatal-infos`, `flutter test`, CI xanh ⇒ PR, merge.
 - Chạy thật trên máy Android (nếu adb thấy máy): tải mô hình, OCR trang, sửa chữ, gợi ý tên CCCD giả, danh thiếp → danh bạ.
 - PLAN P7c `[x]`, STATE, AKB.
+
+## 4. Kết quả (04/12/2026, agent-scan)
+
+Mốc 2 + 3 xong trên cùng nhánh: mục 2.1-2.9 đã làm (xem `logs/STATE.md` dòng 04/12/2026). Khác phiếu: tải mô hình nằm trong
+`RustOcrBackend.downloadRequired()` (luồng, hủy = hủy đăng ký) thay vì gọi riêng; hàng đợi `OcrQueue` gắn ở `AppScope`
+nên rời màn tài liệu vẫn chạy. Chạy thật trên máy: chưa (adb trống) - gộp vào việc 👤 P7a/P7b/P7c trong STATE.

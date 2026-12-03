@@ -11,8 +11,14 @@
 - [x] **Phiếu NN1** (02/12/2026, PR riêng `chore/nn1-v11-1-0`): bộ quy ước v11.1.0; `docs/ARCHITECTURE.md` mục 7 (GĐ1
   Android + Windows → GĐ2 Linux + Web/PWA → GĐ3 iOS + macOS) + mục 8 (website `tsuscan.tsumind.com`, hero chạy thử
   trước/sau); AGENTS B.1 + B.4; PLAN: Phase S1 (khoảng trống 5.2), P10 chỉ Windows, P11 = website (PWA sang GĐ2).
-- [ ] **P7c - OCR trong app** + đặt tên thông minh, nhận diện giấy tờ, danh thiếp → vCard - ĐANG LÀM, mốc 1 xong
-  (ADR-0011), tiếp theo phiếu `logs/handover/20261202-09_p7c-ocr-trong-app.md` mục 2
+- [x] **P7c - OCR trong app** + đặt tên thông minh, nhận diện giấy tờ, danh thiếp → vCard (04/12/2026, mốc 1-3; còn 👤
+  chạy thật trên máy Android cùng P7a/P7b)
+- [x] **Bộ nhận diện thương hiệu Tsu Scan** (04/12/2026): logo riêng từ `assets/brand/source/original/logo-tsuscan.png`,
+  dây chuyền `tools/brand/` (Real-ESRGAN + khử pha trộn nền), 114 tệp sinh + cổng CI `build_brand.py --check`
+- [ ] **Phiếu mở chưa xử lý** (nhận 03-04/12/2026): RQ1 (rà quét bảo mật - cao, 48 giờ), KN5R (một target x64 - cao,
+  10/12), DP-0001 (sổ định danh, sync 13.15.0), DP-0003 (cập nhật một chạm, sync 13.22.0, 11/12), HD3/HD4R/HD9R/HH1/KN9R
+  (tự duyệt, huy hiệu, chi phí 0), CT0 (G0 thay đổi chưa commit - đã commit ở PR P7c), NB1R (kiểm kê đường mạng - khai
+  đường E2 tải mô hình OCR), UT1 (dừng iOS/macOS/Linux)
 - [ ] Phiếu GP1 - Google Play Console (sau P6, cần 👤 bấm gửi duyệt); PRO1/PRO2 sau P8
 - [ ] **Phase SYN1 - Dữ liệu chỉ ở thiết bị** (thay P8/P9, làm TRƯỚC P8; điều phối projects-20 xác nhận 02/12/2026):
   `logs/handover/20261125-SYN1_*.md` + `PRODUCT_POLICY.md` mục 7 + `LOCAL_SYNC.md` mục 10 - bỏ sync-api Workers/D1/R2 giữ
@@ -35,9 +41,18 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| P7c - mốc 1 (Rust) xong, còn mốc 2 Dart + mốc 3: phiếu `logs/handover/20261202-09_p7c-ocr-trong-app.md`, nhánh `feat/p7c-ocr` | agent-scan | 02/12/2026 |
+| (trống - P7c đã xong, bước kế: phiếu RQ1 + KN5R, rồi SYN1) | | |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 04/12/2026 - P7c OCR trong app (agent-scan, nhánh `feat/p7c-ocr`): mốc 1 Rust (ADR-0011) + mốc 2 Dart: `OcrBackend`
+  (`RustOcrBackend` native, `UnsupportedOcrBackend` web), `ModelDownloader` (chỉ HTTPS kể cả chuyển hướng ≤ 5, dừng khi vượt
+  kích thước manifest, hủy ⇒ xóa `.part`, Rust kiểm SHA-256 rồi đổi tên nguyên tử), `OcrQueue` nền (ưu tiên trang đang xem,
+  hủy theo tài liệu), Cài đặt › Nhận dạng chữ (48 MB, Tải/Hủy/Xóa, giấy phép + nguồn), tự nhận dạng sau khi quét (chỉ khi đã
+  có mô hình), màn Chữ (xem/sửa/chép/chia sẻ/nhận dạng lại), gợi ý tên SnackBar cho tên mặc định (không tự đổi), chip loại
+  giấy tờ, danh thiếp → `.vcf` qua bảng chia sẻ (`share_plus`, không quyền danh bạ); quyền Android `INTERNET` + cổng CI.
+  Phiếu rà soát `docs/security-reviews/20261202-p7c-ocr.md`, THREAT_MODEL T6. Test Dart 63 (+8 `ocr_test.dart`).
+  Bộ nhận diện thương hiệu: `assets/brand/README.md`. Chưa chạy thật trên máy (adb trống).
 
 - 02/12/2026 - P7b Chú thích + chữ ký + che thông tin (agent-scan, PR #16 squash `1ecdd2f`): kho lược đồ v3 (cột
   `pages.annotations` niêm phong DK ngữ cảnh `an|<trang>`, bảng `signatures` - tệp `.tsf` FK bọc MK ngữ cảnh `sk|<id>`,
