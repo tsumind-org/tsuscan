@@ -5,6 +5,8 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [ ] **👤 [OWNER] tsuscan#22 (SYN1)** - CI xanh, đã đọc toàn diff; lệnh Approve của agent bị từ chối quyền ⇒ chủ dự án duyệt + gộp (squash).
+- [ ] **👤 [OWNER] PR S1** (nhánh `feat/s1-gia-co-ngon-ngu-manh`) - thêm workflow `fuzz.yml` (tệp nhạy cảm) ⇒ chủ dự án duyệt, sau #22.
 - [ ] **👤 Chạy thật P7a + P7b (+ P7c) trên điện thoại** - cắm Galaxy M32 qua USB (bật gỡ lỗi USB) rồi agent tự làm theo phiếu
   `logs/handover/20261124-08_p7a-to-chuc-trang-thung-rac.md` mục 3-4; adb nay ở `~/tools/android-sdk/platform-tools/adb`
   (đường Windows cũ không còn). 02/12/2026: `adb devices` trống (kiểm lại 2 lần trong ngày).
@@ -43,7 +45,7 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| (trống - bước kế: S1 hoặc P8 `.tsubak` theo `docs/PLAN.md`) | | |
+| S1 - gia cố ngôn ngữ mạnh (nhánh `feat/s1-gia-co-ngon-ngu-manh`, xếp trên PR #22) | agent-scan | 04/12/2026 |
 
 ## Đã hoàn thành (mới nhất trên cùng)
 

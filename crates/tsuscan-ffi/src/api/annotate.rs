@@ -78,7 +78,17 @@ fn bad(msg: &'static str) -> ApiError {
 }
 
 fn coord_ok(v: f64) -> bool {
-    v.is_finite() && (-0.5..=1.5).contains(&v)
+    v.is_finite() && (COORD_MIN..=COORD_MAX).contains(&v)
+}
+
+/// Miền tọa độ cho phép (chữ ký được lấn ra ngoài trang).
+const COORD_MIN: f64 = -0.5;
+const COORD_MAX: f64 = 1.5;
+
+/// Một cạnh khung chữ ký: khung phải chạm miền cho phép. Điều kiện này giữ nguyên khi xoay trang (kiểm riêng góc
+/// trên-trái thì không: xoay đổi góc nào là góc trên-trái). Dung sai cho làm tròn số thực.
+fn span_ok(start: f64, len: f64) -> bool {
+    start.is_finite() && start <= COORD_MAX && start + len >= COORD_MIN - 1e-9
 }
 
 fn size_ok(v: f64, max: f64) -> bool {
@@ -125,7 +135,12 @@ impl Layer {
                     }
                 }
                 Item::Signature { x, y, w, h, r, png } => {
-                    if !coord_ok(*x) || !coord_ok(*y) || !size_ok(*w, 2.0) || !size_ok(*h, 2.0) || *r > 3 {
+                    if !size_ok(*w, 2.0)
+                        || !size_ok(*h, 2.0)
+                        || !span_ok(*x, *w)
+                        || !span_ok(*y, *h)
+                        || *r > 3
+                    {
                         return Err(bad("khung chữ ký không hợp lệ"));
                     }
                     let bytes = b64_decode(png).ok_or_else(|| bad("ảnh chữ ký sai định dạng"))?;
@@ -165,7 +180,8 @@ impl Layer {
                     }
                     Item::Signature { x, y, w, h, r, .. } => {
                         let (ox, oy, ow, oh) = (*x, *y, *w, *h);
-                        *x = 1.0 - oy - oh;
+                        // `min`: làm tròn có thể vượt biên một đơn vị cuối.
+                        *x = (1.0 - oy - oh).min(COORD_MAX);
                         *y = ox;
                         *w = oh;
                         *h = ow;
@@ -295,6 +311,32 @@ mod tests {
         for bad in ["Zm9", "Zm9v!mFy", "Zg==Zg==", "Z===", "===="] {
             assert!(b64_decode(bad).is_none(), "{bad}");
         }
+    }
+
+    /// Fuzz S1: chữ ký lấn mép trang, xoay xong cả lớp chú thích không đọc lại được.
+    #[test]
+    fn signature_over_page_edge_survives_rotation() {
+        for (x, y, w, h) in [
+            (0.3, 1.2, 0.35, 0.4),
+            (-0.5, -0.5, 2.0, 2.0),
+            (1.5, 1.5, 2.0, 2.0),
+            (0.9, 0.95, 0.35, 0.8),
+        ] {
+            let json = format!(
+                r#"{{"v":1,"items":[{{"t":"sig","x":{x},"y":{y},"w":{w},"h":{h},"r":0,"png":"{}"}}]}}"#,
+                png_b64()
+            );
+            let mut layer = Layer::parse(&json).unwrap();
+            for _ in 0..4 {
+                layer.rotate(1);
+                layer = Layer::parse(&layer.to_json().unwrap()).unwrap();
+            }
+        }
+        let far = format!(
+            r#"{{"v":1,"items":[{{"t":"sig","x":-3.0,"y":0.1,"w":0.3,"h":0.1,"r":0,"png":"{}"}}]}}"#,
+            png_b64()
+        );
+        assert!(Layer::parse(&far).is_err());
     }
 
     fn png_b64() -> String {

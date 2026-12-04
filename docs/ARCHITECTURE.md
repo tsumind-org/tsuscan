@@ -59,7 +59,7 @@ Mọi bước chạy **ngoại tuyến**; dữ liệu không bao giờ lên inte
 - Không tài khoản, không máy chủ dữ liệu (ADR-0013). Đồng bộ: TsuLink mTLS 1.3 ghim vân tay, máy đã ghép đôi dùng chung
   MK; sao lưu `.tsubak` mã hóa Argon2id + secretstream (mặc định bật).
 - Bộ đọc dữ liệu không tin cậy (ảnh, PDF, phản hồi eSCL) viết bằng Rust an toàn bộ nhớ +
-  `cargo fuzz` (`fuzz/`; chạy định kỳ trong CI: Phase S1 của `docs/PLAN.md`).
+  `cargo fuzz` (`fuzz/`; chạy hằng tuần: `.github/workflows/fuzz.yml`).
 - `#![forbid(unsafe_code)]` mọi crate trừ `tsuscan-ffi` và backend phần cứng (WIA/TWAIN/SANE), mỗi khối `unsafe` có
   chú thích `// SAFETY:`.
 - Chuỗi cung ứng: `cargo deny` (giấy phép, lỗ hổng, nguồn), `cargo audit`, ghim action theo SHA, SBOM + chứng thực
