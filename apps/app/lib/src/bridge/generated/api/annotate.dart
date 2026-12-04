@@ -8,7 +8,7 @@ import 'error.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `b64_decode`, `bad`, `coord_ok`, `encode_png`, `fit_side`, `parse`, `rotate`, `sanitize_layer`, `size_ok`, `to_json`, `validate`
+// These functions are ignored because they are not marked as `pub`: `b64_decode`, `bad`, `coord_ok`, `encode_png`, `fit_side`, `parse`, `rotate`, `sanitize_layer`, `size_ok`, `span_ok`, `to_json`, `validate`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `Item`, `Layer`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `eq`, `eq`, `fmt`, `fmt`
 

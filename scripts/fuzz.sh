@@ -7,6 +7,7 @@ seconds="${1:-60}"
 [[ "$seconds" =~ ^[0-9]+$ ]] || { echo "Số giây không hợp lệ: $seconds" >&2; exit 2; }
 shift || true
 toolchain="${FUZZ_TOOLCHAIN:-nightly-2026-12-02}"
+target="${FUZZ_TARGET:-x86_64-unknown-linux-gnu}"
 if (($#)); then targets=("$@"); else mapfile -t targets < <(cargo "+$toolchain" fuzz list); fi
 ((${#targets[@]})) || { echo 'Không có đích fuzz nào' >&2; exit 2; }
 failed=()
@@ -16,7 +17,7 @@ for t in "${targets[@]}"; do
   mkdir -p "fuzz/corpus/$t"
   dirs=("$PWD/fuzz/corpus/$t")
   [[ -d "fuzz/seeds/$t" ]] && dirs+=("$PWD/fuzz/seeds/$t")
-  cargo "+$toolchain" fuzz run "$t" "${dirs[@]}" -- -max_total_time="$seconds" -rss_limit_mb=4096 -timeout=30 -print_final_stats=1 ||
+  cargo "+$toolchain" fuzz run --target "$target" "$t" "${dirs[@]}" -- -max_total_time="$seconds" -rss_limit_mb=4096 -timeout=30 -print_final_stats=1 ||
     failed+=("$t")
 done
 if ((${#failed[@]})); then

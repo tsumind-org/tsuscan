@@ -28,6 +28,8 @@ jobs:
       CARGO_INCREMENTAL: '0'
       # Ghim ngày: nightly mới có thể làm hỏng bản dựng không liên quan tới mã của repo.
       FUZZ_TOOLCHAIN: nightly-2026-12-02
+      # Binary cargo-fuzz dựng cho musl nên mặc định chọn đích musl, không dùng được sanitizer.
+      FUZZ_TARGET: x86_64-unknown-linux-gnu
       CARGO_FUZZ_VERSION: '0.13.2'
       CARGO_FUZZ_SHA256: 'b5b704018b63e0f151c17a057ac53b5111e1db545d1b9f72fee79f08a545931c'
       FUZZ_SECONDS: ${{ inputs.seconds || (github.event_name == 'pull_request' && '20') || '600' }}
@@ -53,7 +55,7 @@ jobs:
       - name: Dựng mọi đích (đúng phiên bản trong fuzz/Cargo.lock)
         run: |
           cargo "+$FUZZ_TOOLCHAIN" metadata --manifest-path fuzz/Cargo.toml --locked --format-version 1 > /dev/null
-          cargo "+$FUZZ_TOOLCHAIN" fuzz build
+          cargo "+$FUZZ_TOOLCHAIN" fuzz build --target "$FUZZ_TARGET"
       - name: Chạy từng đích
         run: ./scripts/fuzz.sh "$FUZZ_SECONDS"
       - name: Đầu vào gây lỗi
