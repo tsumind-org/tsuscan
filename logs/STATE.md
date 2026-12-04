@@ -5,8 +5,7 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] **👤 [OWNER] tsuscan#22 (SYN1)** - CI xanh, đã đọc toàn diff; lệnh Approve của agent bị từ chối quyền ⇒ chủ dự án duyệt + gộp (squash).
-- [ ] **👤 [OWNER] tsuscan#23 (S1)** - thêm workflow `fuzz.yml` (tệp nhạy cảm) ⇒ chủ dự án duyệt, sau #22 (xếp chồng).
+- [ ] **👤 [OWNER] tsuscan#23 (S1)** - thêm workflow `fuzz.yml` (tệp nhạy cảm) ⇒ chủ dự án duyệt khi CI xanh.
 - [ ] **👤 [OWNER] tsuscan#24 (S1, Kotlin cảnh báo = lỗi)** - độc lập, duyệt khi CI xanh.
 - [ ] **👤 Chạy thật P7a + P7b (+ P7c) trên điện thoại** - cắm Galaxy M32 qua USB (bật gỡ lỗi USB) rồi agent tự làm theo phiếu
   `logs/handover/20261124-08_p7a-to-chuc-trang-thung-rac.md` mục 3-4; adb nay ở `~/tools/android-sdk/platform-tools/adb`
@@ -46,11 +45,11 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| S1 - chờ CI + chủ dự án gộp #22 → #23, #24; bước kế: DP-0005 (hạn 18/12) rồi P8 `.tsubak` | agent-scan | 04/12/2026 |
+| S1 - chờ CI + chủ dự án duyệt #23, #24; bước kế: DP-0005 (hạn 18/12) rồi P8 `.tsubak` | agent-scan | 04/12/2026 |
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
-- 04/12/2026 - Phase SYN1 (agent-scan, nhánh `docs/syn1-du-lieu-chi-o-thiet-bi`): ADR-0013 (dữ liệu chỉ ở thiết bị, bỏ
+- 04/12/2026 - Phase SYN1 (agent-scan, PR #22 squash `0dacd4d`): ADR-0013 (dữ liệu chỉ ở thiết bị, bỏ
   `services/sync-api` + tài khoản, E1-E5, `.tsubak` qua crate `tsubak`, TsuLink qua crate `tsulink` trong `tsuscan-ffi`, LWW-HLC
   bia mộ thắng, MK chung giữa máy ghép đôi); ADR-0003 BỊ THAY THẾ; `network-egress.json`; kết quả phiếu SYN1 + NB1R; phiếu HD-0005.
 
