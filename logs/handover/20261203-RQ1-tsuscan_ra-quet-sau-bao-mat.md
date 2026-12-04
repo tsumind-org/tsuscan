@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261203-RQ1-tsuscan (`HD` + yêu cầu chủ dự án; phiếu mẹ `20261203-RQ1` ở bộ quy ước)
 - **Từ**: `tsumind-org/tsumind-standards` (phiên điều phối `tsudev-standards-87`) - **Đến**: `tsumind-org/tsuscan` (`~/projects/tsuscan`)
 - **Thời điểm**: 10:44 03/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (04/12/2026) - còn 2 cảnh báo Code-Review/Branch-Protection chờ ADR-0011
 - **Ưu tiên / hạn**: cao - chủ dự án yêu cầu trực tiếp 03/12/2026; báo về trong 48 giờ (ADR-0011 mục 2.5)
 - **AKB**: `tsudisk#LES-20261203-0154`
 
@@ -19,20 +19,20 @@ GitHub Secret Protection/Code Security, dùng công cụ miễn phí.
 Script: `.standards/scripts/gh-ra-quet.sh` sau khi sync `v13.0.0`; trước đó dùng
 `~/projects/tsudev-standards/tsudev-standards/scripts/gh-ra-quet.sh` (bản `main` của bộ quy ước).
 
-- [ ] 1. Kiểm kê chỉ đọc: `gh-ra-quet.sh --sau` (thêm `npm/cargo audit`, `dotnet list package --vulnerable`, `flutter pub outdated`,
+- [x] 1. Kiểm kê chỉ đọc: `gh-ra-quet.sh --sau` (thêm `npm/cargo audit`, `dotnet list package --vulnerable`, `flutter pub outdated`,
       `gitleaks` binary ghim sha256 toàn lịch sử, `tsuguard scan --history --all` - chỉ đếm). Ghi số "trước" vào mục 7.
-- [ ] 2. PR Dependabot: vá/minor đủ rào chắn ADR-0004 2.3 ⇒ gom vào MỘT PR của máy (`git cherry-pick -x`, KHÔNG cài/chạy gói), đóng PR bot
+- [x] 2. PR Dependabot: vá/minor đủ rào chắn ADR-0004 2.3 ⇒ gom vào MỘT PR của máy (`git cherry-pick -x`, KHÔNG cài/chạy gói), đóng PR bot
       kèm liên kết; MAJOR ⇒ PR nâng cấp riêng + sửa mã.
-- [ ] 3. Lỗ hổng bắc cầu gói cha chưa nâng ⇒ `overrides`/`resolutions`/`[patch]` lên bản vá, ghi lý do trong PR, `audit` = 0.
-- [ ] 4. Code scanning: sửa nguyên nhân thật (CodeQL; Scorecard Pinned-Dependencies, Token-Permissions). Cảnh báo quy trình không sửa
+- [x] 3. Lỗ hổng bắc cầu gói cha chưa nâng ⇒ `overrides`/`resolutions`/`[patch]` lên bản vá, ghi lý do trong PR, `audit` = 0.
+- [x] 4. Code scanning: sửa nguyên nhân thật (CodeQL; Scorecard Pinned-Dependencies, Token-Permissions). Cảnh báo quy trình không sửa
       được ở mức repo ⇒ ghi `docs/THREAT_MODEL.md` mục rủi ro chấp nhận RỒI mới dismiss "won't fix" kèm trích dẫn. Code-Review/
       Branch-Protection KHÔNG dismiss (ADR-0011 sẽ sửa).
-- [ ] 5. Secret scanning / gitleaks / tsuguard có phát hiện ⇒ HARD STOP `SECURITY_BASELINE.md` 12.1 điểm 4(c): báo chủ dự án, phiếu `XK`,
+- [x] 5. Secret scanning / gitleaks / tsuguard có phát hiện ⇒ HARD STOP `SECURITY_BASELINE.md` 12.1 điểm 4(c): báo chủ dự án, phiếu `XK`,
       không tự xoá lịch sử, không in giá trị.
-- [ ] 6. Cấu hình: secret scanning + push protection + Dependabot alerts/security updates + private vulnerability reporting BẬT (repo
+- [x] 6. Cấu hình: secret scanning + push protection + Dependabot alerts/security updates + private vulnerability reporting BẬT (repo
       Public; Private theo lớp bù ADR-0006); CodeQL default setup HOẶC workflow riêng. **KHÔNG tự sửa ruleset**: báo điều kiện ADR-0011
       mục 2.4 (tài khoản `nguoi-duyet` có quyền `write`? PR nào đang mở sẽ bị chặn?) để phiên điều phối áp.
-- [ ] 7. Điền mục 7 (số trước/sau từng loại, PR), rồi `SendMessage` một dòng cho phiên điều phối `tsudev-standards`.
+- [x] 7. Điền mục 7 (số trước/sau từng loại, PR), rồi `SendMessage` một dòng cho phiên điều phối `tsudev-standards`.
 
 ## 3. Bằng chứng - số "trước" do phiên điều phối đo (chỉ đọc, từ xa, 10:44 03/12/2026)
 
@@ -59,8 +59,21 @@ Script: `.standards/scripts/gh-ra-quet.sh` sau khi sync `v13.0.0`; trước đó
 ## 7. Kết quả (phiên nhận điền)
 
 - **Trước / sau** (code scanning · Dependabot · secret · PR Dependabot · workflow đỏ · audit · gitleaks · tsuguard):
-- **PR**:
-- **Dismiss có lý do** (số cảnh báo + mục `THREAT_MODEL.md`):
-- **Điều kiện ADR-0011 2.4** (`nguoi-duyet` có `write`? PR mở bị ảnh hưởng?):
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+  6 → 2 · 0 → 0 · 0 → 0 · 2 → 0 · 0 → 0 · cargo 0 → 0 (gốc + fuzz) · 0 → 0 · 7 → 0. Còn lại: Scorecard `Code-Review`, `Branch-Protection`
+  (không đóng theo mục 2.4 - chờ ADR-0011).
+- **PR**: #19 (gom Dependabot #14 nguyên + phần vá/minor #15, `.tsuguard.toml`, THREAT_MODEL 4.7-4.8; squash `98deb30`); đóng #14, #15 kèm
+  liên kết. `sqlite3mc-src` 206→207 (MAJOR động cơ mã hoá kho) ⇒ PR nâng cấp riêng sau, chạy lại vector `conformance/`. #20 sync quy ước
+  + gỡ job iOS/macOS (`ad573cf`).
+- **Dismiss có lý do**: 4 cảnh báo Scorecard (#34 Vulnerabilities - 2 thông báo *unmaintained* RUSTSEC-2026-0543/0192 đã có lý do trong
+  `deny.toml`, #35 SAST, #37 Maintained, #38 CIIBestPractices) "won't fix" trích `docs/THREAT_MODEL.md` mục 4.7. tsuguard 7 phát hiện lịch
+  sử đều dương tính giả (khoá vector conformance công khai, macro `sqlite3ext.h`, mật khẩu mẫu `doc_probe.rs`) - đã rà từng dòng không
+  in giá trị, không phải HARD STOP 4(c); ngoại lệ hẹp `.tsuguard.toml` (THREAT_MODEL 4.8).
+- **Cấu hình**: secret scanning + push protection, Dependabot alerts + security updates, private vulnerability reporting, CodeQL default
+  setup: đều BẬT (repo Public). Không sửa ruleset.
+- **Điều kiện ADR-0011 2.4**: `nguyentrangtinhsu` quyền `admin` (≥ write) ✅; ruleset hiện 0 người duyệt, `bypass_actors` = 1; PR mở lúc
+  04/12/2026: chỉ PR kết quả RQ1 của máy (sẽ gộp trước) ⇒ áp 1 người duyệt không chặn PR nào đang mở. Check bắt buộc hiện tại: Quy ước,
+  gitleaks, Lõi Rust, AI trên máy.
+- **Ngày**: 04/12/2026
+- **Ghi chú cho phiên gửi**: `gh-ra-quet.sh` báo tsuguard bằng một con số ⇒ nên in thêm `rule`+`path` (không giá trị) để phân biệt dương
+  tính giả nhanh; tsuguard không đọc `.gitleaks.toml` nên repo có allowlist gitleaks cần `.tsuguard.toml` tương ứng (AKB
+  `tsuscan#LES-20261204-0839-cfd6`).

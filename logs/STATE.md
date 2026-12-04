@@ -15,10 +15,11 @@
   chạy thật trên máy Android cùng P7a/P7b)
 - [x] **Bộ nhận diện thương hiệu Tsu Scan** (04/12/2026): logo riêng từ `assets/brand/source/original/logo-tsuscan.png`,
   dây chuyền `tools/brand/` (Real-ESRGAN + khử pha trộn nền), 114 tệp sinh + cổng CI `build_brand.py --check`
-- [ ] **Phiếu mở chưa xử lý** (nhận 03-04/12/2026): RQ1 (rà quét bảo mật - cao, 48 giờ), KN5R (một target x64 - cao,
-  10/12), DP-0001 (sổ định danh, sync 13.15.0), DP-0003 (cập nhật một chạm, sync 13.22.0, 11/12), HD3/HD4R/HD9R/HH1/KN9R
-  (tự duyệt, huy hiệu, chi phí 0), CT0 (G0 thay đổi chưa commit - đã commit ở PR P7c), NB1R (kiểm kê đường mạng - khai
-  đường E2 tải mô hình OCR), UT1 (dừng iOS/macOS/Linux)
+- [x] **Phiếu RQ1, KN5R, DP-0001, DP-0003** (04/12/2026, PR #19, #20): xem "Đã hoàn thành". Còn mở: HD3/HD4R/HD9R/HH1/KN9R (tự
+  duyệt, huy hiệu, chi phí 0), NB1R (kiểm kê đường mạng - khai đường E2 tải mô hình OCR), UT1 (dừng iOS/macOS/Linux - phần CI đã làm ở
+  ADR-0012), CT0 (đã commit ở PR P7c - đóng phiếu).
+- [ ] **PR nâng `sqlite3mc-src` 206 → 207** (SQLite3MC 2.7.1, MAJOR động cơ mã hoá kho): PR riêng, đọc changelog SQLite3MC, chạy lại
+  `gen_conformance` + `verify_libsodium.py`, test `PRAGMA cipher` = `chacha20`, đo `.so`; Dependabot sẽ mở lại PR - gom theo ADR-0004.
 - [ ] Phiếu GP1 - Google Play Console (sau P6, cần 👤 bấm gửi duyệt); PRO1/PRO2 sau P8
 - [ ] **Phase SYN1 - Dữ liệu chỉ ở thiết bị** (thay P8/P9, làm TRƯỚC P8; điều phối projects-20 xác nhận 02/12/2026):
   `logs/handover/20261125-SYN1_*.md` + `PRODUCT_POLICY.md` mục 7 + `LOCAL_SYNC.md` mục 10 - bỏ sync-api Workers/D1/R2 giữ
@@ -41,9 +42,16 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| (trống - P7c đã xong, bước kế: phiếu RQ1 + KN5R, rồi SYN1) | | |
+| (trống - bước kế: Phase SYN1, đọc `logs/handover/20261125-SYN1_*.md` + `LOCAL_SYNC.md` mục 10, lập checklist SYN1 trong PLAN) | | |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 04/12/2026 - Phiếu RQ1 + KN5R + DP-0001 + DP-0003 (agent-scan): PR #19 (`98deb30`) gom Dependabot #14 + vá/minor #15 (giữ
+  `sqlite3mc-src` 206), `.tsuguard.toml` cho 7 dương tính giả lịch sử, THREAT_MODEL 4.7-4.8, đóng 4 cảnh báo Scorecard có lý do
+  (còn Code-Review/Branch-Protection chờ ADR-0011). PR #20 (`ad573cf`): bộ quy ước v13.23.1, ADR-0012 gỡ job iOS/macOS + Windows chỉ
+  x64, `docs/vi/PHAT-TRIEN.md`, `Runner.rc` ⇒ dữ liệu `%APPDATA%\TsuMIND\TsuScan`, ARCHITECTURE 7.1, Phase `DP-0003` (cập nhật một
+  chạm, trước P12). PR kết quả: bộ quy ước v13.24.0 (KN-0006: BRAND_ASSETS mục 15 lấy mẫu từ tsuscan). Kiểm kê sau: code scanning 2,
+  Dependabot 0, secret 0, PR bot 0, cargo audit 0, gitleaks 0, tsuguard 0.
 
 - 04/12/2026 - P7c OCR trong app (agent-scan, nhánh `feat/p7c-ocr`): mốc 1 Rust (ADR-0011) + mốc 2 Dart: `OcrBackend`
   (`RustOcrBackend` native, `UnsupportedOcrBackend` web), `ModelDownloader` (chỉ HTTPS kể cả chuyển hướng ≤ 5, dừng khi vượt
