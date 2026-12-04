@@ -60,8 +60,8 @@ Cột "Phase" là phase hiện thực. "+" = Tsu Scan làm hơn app tham chiếu
 | Tính năng | Tham chiếu | Phase |
 | --- | --- | --- |
 | Thư mục, nhãn, sắp xếp, lọc, thùng rác 30 ngày | Tất cả | P5, P7 |
-| Đồng bộ đa thiết bị | AS CS GS GD SS | P8, P9 (E2EE, +) |
-| Chia sẻ liên kết có hạn, khóa nằm trong `#fragment` | AS CS | P9 (+) |
+| Đồng bộ đa thiết bị trực tiếp qua mạng nội bộ (TsuLink, ghép đôi QR/6 số), không máy chủ | AS CS GS GD SS (qua đám mây) | P9 (+: không rời thiết bị) |
+| Sao lưu/chuyển máy bằng tệp `.tsubak` mã hóa | + | P8 |
 | Xuất PDF, PDF/A, JPEG, PNG, WebP, DOCX, XLSX, TXT, Markdown | Tất cả | P3 |
 | Chia sẻ qua hệ điều hành, in | Tất cả | P6, P10 |
 
@@ -69,7 +69,8 @@ Cột "Phase" là phase hiện thực. "+" = Tsu Scan làm hơn app tham chiếu
 
 | Tính năng | Lý do |
 | --- | --- |
-| OCR/AI trên đám mây | Trái nguyên tắc E2EE, tốn phí |
+| OCR/AI trên đám mây | Dữ liệu chỉ ở thiết bị (ADR-0013), tốn phí |
+| Đồng bộ/sao lưu đám mây, tài khoản, liên kết chia sẻ qua máy chủ | Dữ liệu chỉ ở thiết bị (ADR-0013, bộ quy ước ADR-0008) |
 | Quảng cáo, gói trả phí, hình mờ | Sản phẩm 0 đồng, mã nguồn mở |
 | Dịch máy trực tuyến | Gửi nội dung ra ngoài; có thể xét dịch trên máy sau 1.0 |
 | Thư viện độc quyền (ML Kit, Firebase) | F-Droid từ chối, rò dữ liệu đo lường |

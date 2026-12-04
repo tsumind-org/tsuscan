@@ -59,3 +59,8 @@ công khai (grep toàn hệ).
 ## 5. Kết quả xử lý
 
 - 25/11/2026 - projects-05: mở phiếu; tsudev-standards v7.0.0 PR #85. Chủ dự án gộp #85; bản sao phát vào `logs/handover/` của các repo (chưa commit - phiên repo tự commit).
+- 04/12/2026 - tsuscan (agent-scan, Phase SYN1): rà xong - repo CHƯA có máy chủ đồng bộ/tài khoản/telemetry (P8 chưa làm), không
+  có chữ "đồng bộ đám mây" trong nội dung công khai nữa. ADR-0013 thay ADR-0003: bỏ `services/sync-api` + tài khoản; P8 = sao lưu
+  `.tsubak` (crate `tsubak` vào lõi Rust), P9 = đồng bộ TsuLink (crate `tsulink` vào `tsuscan-ffi`, `RowStore` trên SQLite3MC,
+  LWW-HLC + bia mộ thắng, MK chung giữa máy đã ghép đôi). Phiếu HD-0005 tới tsudev-ui-flutter: màn TL3 nhận giao diện trừu tượng.
+  Hàng tsuscan ở "các repo còn lại": Gỡ đám mây ✅ (không có gì để gỡ) · Tsu Link/`.tsubak` ⬜ (P8, P9) · README ✅.

@@ -33,4 +33,19 @@ Số đo là điểm khởi đầu: có thể gồm liên kết tài liệu, kh�
 
 ## Kết quả (phiên repo điền)
 
--
+- 04/12/2026 - agent-scan (Phase SYN1). Trạng thái: ĐANG XỬ LÝ (còn test chế độ máy bay + đo proxy trước phát hành; mô hình OCR).
+
+| Hạng mục | Hiện trạng | Xử lý |
+| --- | --- | --- |
+| URL trong mã | 10 vị trí đo 02/12: cargokit (công cụ dựng) ⇒ `scan_exclude`; `www.aiim.org` = không gian tên XMP PDF/A ⇒ `neutral_hosts`; còn lại đã hết | Cổng ĐẠT |
+| Client HTTP | Chỉ `ModelDownloader` (P7c): GET HTTPS tệp mô hình, SHA-256 ghim trong manifest nhúng, không định danh | E2; **lệch**: nguồn `huggingface.co` ⇒ chép lên GitHub Releases trước bản phát hành đầu (ADR-0013 2.2, AGENTS B.4) |
+| Tài khoản/đăng nhập | Không có (P8 máy chủ chưa làm, nay bỏ) | ADR-0013 |
+| Báo lỗi/telemetry/SDK mạng | Không có | - |
+| Chứng thực app | Không có | - |
+| Phông/CDN lúc chạy | Không (phông đóng gói) | - |
+| Vị trí dữ liệu | Thư mục riêng app; Windows `%APPDATA%\TsuMIND\TsuScan` (DP-0003) | - |
+| `allowBackup` | `false` + `dataExtractionRules` loại mọi miền | - |
+| Quyền mạng Android | `INTERNET`; `ACCESS_NETWORK_STATE` gỡ | P9 thêm `CHANGE_WIFI_MULTICAST_STATE` + `local_network: true` |
+| `network-egress.json` | Đã tạo, `check-standards.sh` 5f ĐẠT | - |
+| Chế độ máy bay + proxy | Chưa | P12/P13 trước phát hành |
+| `/privacy` | Website chưa dựng | P11 |

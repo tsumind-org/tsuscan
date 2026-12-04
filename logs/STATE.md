@@ -21,17 +21,18 @@
 - [ ] **PR nâng `sqlite3mc-src` 206 → 207** (SQLite3MC 2.7.1, MAJOR động cơ mã hoá kho): PR riêng, đọc changelog SQLite3MC, chạy lại
   `gen_conformance` + `verify_libsodium.py`, test `PRAGMA cipher` = `chacha20`, đo `.so`; Dependabot sẽ mở lại PR - gom theo ADR-0004.
 - [ ] Phiếu GP1 - Google Play Console (sau P6, cần 👤 bấm gửi duyệt); PRO1/PRO2 sau P8
-- [ ] **Phase SYN1 - Dữ liệu chỉ ở thiết bị** (thay P8/P9, làm TRƯỚC P8; điều phối projects-20 xác nhận 02/12/2026):
-  `logs/handover/20261125-SYN1_*.md` + `PRODUCT_POLICY.md` mục 7 + `LOCAL_SYNC.md` mục 10 - bỏ sync-api Workers/D1/R2 giữ
-  dữ liệu (kể cả E2EE), đồng bộ trực tiếp TsuLink (tsulink v0.8.0, Dart binding) + xuất/nhập `.tsubak`; Workers chỉ còn
-  tài khoản/bản kê phiên bản. Sửa PLAN (P8/P9), THREAT_MODEL, ADR-0003 (ADR mới thay thế).
+- [x] **Phase SYN1 - Dữ liệu chỉ ở thiết bị** (04/12/2026): ADR-0013 thay ADR-0003, `network-egress.json` (cổng 5f ĐẠT),
+  PLAN (P8 = `.tsubak`, P9 = TsuLink), ARCHITECTURE/THREAT_MODEL/FEATURES/README/SECURITY/AGENTS; phiếu HD-0005 tới tsudev-ui-flutter.
+  Còn mở từ phiếu NB1R: chép mô hình OCR lên GitHub Releases (trước bản phát hành đầu), chế độ máy bay + proxy (P12/P13), `/privacy` (P11).
+- [ ] **Phiếu DP-0005** (tuyên bố liên tục khoá ký, hạn 18/12/2026): sync bộ quy ước >= 13.25.0; Tsu Scan chưa phát hành, chưa có khoá
+  ký tự quản ⇒ nhiều khả năng "không áp dụng" - kiểm rồi đóng.
 - [ ] **Phiếu tồn đọng** (nhận 02/12/2026, thứ tự đề xuất): (1) SEC3 + GH1 rà soát/dọn repo; (2) TM7 + TM7XR + DL1 + TMD1
   đổi tên TsuMIND (định danh `com.tsudev.tsuscan` chưa phát hành ⇒ đổi trước bản công khai đầu tiên, theo `TSUMIND_MIGRATION.md`
   0.5.1); (3) LG4 + PRO3 + QR1 + MH1 khi làm tài khoản/Pro (sau SYN1); (4) SEC2 + UI2 + TK1 cùng P11 website; (5) INT1 cùng P12;
   (6) AP3 (PWA, GĐ2) + AP2 (Apple, GĐ3). AM1 (agent tự merge PR của máy) hiệu lực ngay.
 - [ ] S1 - Gia cố ngôn ngữ mạnh 5.2 (fuzz định kỳ, bảng phiên bản → thuật toán, Kotlin cảnh báo = lỗi)
-- [ ] P8 - Máy chủ sync-api (cần 👤 token Cloudflare, client OIDC)
-- [ ] P9 - Đồng bộ trong app
+- [ ] P8 - Sao lưu `.tsubak` (ADR-0013 mục 2.3)
+- [ ] P9 - Đồng bộ TsuLink trong app (ADR-0013 mục 2.4; chờ màn chung TL3/HD-0005)
 - [ ] P10 - Bản máy tính + máy scan thật
 - [ ] P11 - Website sản phẩm `tsuscan.tsumind.com` (PWA `/app` sang GĐ2)
 - [ ] P12 - Phát hành + kênh cài (cần 👤 khóa ký Android)
@@ -42,9 +43,13 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| (trống - bước kế: Phase SYN1, đọc `logs/handover/20261125-SYN1_*.md` + `LOCAL_SYNC.md` mục 10, lập checklist SYN1 trong PLAN) | | |
+| (trống - bước kế: S1 hoặc P8 `.tsubak` theo `docs/PLAN.md`) | | |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 04/12/2026 - Phase SYN1 (agent-scan, nhánh `docs/syn1-du-lieu-chi-o-thiet-bi`): ADR-0013 (dữ liệu chỉ ở thiết bị, bỏ
+  `services/sync-api` + tài khoản, E1-E5, `.tsubak` qua crate `tsubak`, TsuLink qua crate `tsulink` trong `tsuscan-ffi`, LWW-HLC
+  bia mộ thắng, MK chung giữa máy ghép đôi); ADR-0003 BỊ THAY THẾ; `network-egress.json`; kết quả phiếu SYN1 + NB1R; phiếu HD-0005.
 
 - 04/12/2026 - Phiếu RQ1 + KN5R + DP-0001 + DP-0003 (agent-scan): PR #19 (`98deb30`) gom Dependabot #14 + vá/minor #15 (giữ
   `sqlite3mc-src` 206), `.tsuguard.toml` cho 7 dương tính giả lịch sử, THREAT_MODEL 4.7-4.8, đóng 4 cảnh báo Scorecard có lý do

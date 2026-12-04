@@ -1,0 +1,27 @@
+{
+  "v": 1,
+  "product": "tsuscan",
+  "kind": "app",
+  "update_hosts": [
+    "tsumind.com",
+    "github.com",
+    "objects.githubusercontent.com",
+    "huggingface.co"
+  ],
+  "store": [
+    "play",
+    "msstore"
+  ],
+  "local_network": false,
+  "allow_open_in_browser": [
+    "tsuscan.tsumind.com"
+  ],
+  "exceptions": [],
+  "os_components": [],
+  "scan_exclude": [
+    "apps/app/rust_builder/cargokit/**"
+  ],
+  "neutral_hosts": [
+    "www.aiim.org"
+  ]
+}
