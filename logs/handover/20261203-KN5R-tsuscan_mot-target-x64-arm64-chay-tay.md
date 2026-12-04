@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261203-KN5R-tsuscan (`HD` - quy tắc dùng chung mọi repo có bản Windows)
 - **Từ**: `tsumind-org/tsumind-standards` (phiên điều phối, Phase KN5) - **Đến**: repo `tsuscan`
 - **Thời điểm**: 03/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (04/12/2026)
 - **Ưu tiên / hạn**: cao - chủ dự án yêu cầu MUST; sync bộ quy ước `13.10.0` và xử lý trong 7 ngày (10/12/2026)
 - **Chuẩn**: bộ quy ước `v13.10.0` - ADR-0009 mục 2.2.1, `TESTING_QUALITY.md` v2.1.0 mục 9-11, `PRODUCT_POLICY.md` v5.4.0 mục 2.2,
   cổng `check-standards.sh` 5j (`scripts/check-kien-truc-phu.py`); nguồn: phiếu `20261203-KN5` (tsufiles)
@@ -40,6 +40,13 @@ Chủ dự án chốt 03/12/2026: ưu tiên thời gian xây dựng, không hạ
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm**: (1) Windows chỉ `x64`, không ngoại lệ ARM64 - ghi `docs/ARCHITECTURE.md` mục 7 + `docs/vi/PHAT-TRIEN.md` mục 1;
+  (2) không có job ARM64 (không áp dụng); (3) gỡ job iOS + macOS khỏi `app-platforms.yml`, lệnh khôi phục
+  `git show de7db78:.github/workflows/app-platforms.yml` trong `docs/adr/0012-*.md`; job Linux của `ci.yml` là khung kiểm thử
+  tích hợp (không đóng gói) nên giữ; (4) `docs/vi/PHAT-TRIEN.md`; (5) bộ so sánh trước/sau đã có trong CI (ảnh vàng, PDF
+  poppler/qpdf, OCR → pdftotext CER ≤ 3%, diff vector conformance) - liệt kê ở PHAT-TRIEN mục 4; (6) sync `v13.23.1`, cổng
+  `check-standards.sh` đạt (5j đạt). Thêm `workflow_dispatch` cho `ci.yml`.
+- **Ngày**: 04/12/2026 - PR `chore/dp-0003-quy-uoc-13-22`.
+- **Ghi chú cho phiên gửi**: lần sync đầu bằng `sync-standards.sh` cũ của repo (bản v11.1.0) KHÔNG chép `check-kien-truc-phu.sh`,
+  `check-phieu.sh`, `tsu-phieu.py` (chưa biết `sync-scripts.list`) ⇒ cổng TRƯỢT "sync hỏng"; chép script sync mới rồi chạy lại
+  là đạt. Repo nhảy nhiều bản nên chạy sync HAI lần như DP-0003 dặn.
