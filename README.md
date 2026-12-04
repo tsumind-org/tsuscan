@@ -1,6 +1,6 @@
 # Tsu Scan
 
-**Quét tài liệu chuyên nghiệp, xử lý hoàn toàn trên thiết bị, OCR tiếng Việt, đồng bộ mã hóa đầu-cuối.**
+**Quét tài liệu chuyên nghiệp, xử lý hoàn toàn trên thiết bị, OCR tiếng Việt, dữ liệu chỉ ở máy của bạn.**
 Một sản phẩm của [TsuDEV](https://tsudev.com). *English below.*
 
 > Trạng thái: đang xây dựng (P5 - khung app). Kế hoạch: [`docs/PLAN.md`](docs/PLAN.md).
@@ -18,15 +18,17 @@ cd apps/app && flutter test && flutter run           # Android/desktop; web là 
 - Chụp tài liệu, sách, CCCD, danh thiếp, bảng trắng; dò mép, nắn phẳng, khử bóng, làm phẳng trang cong.
 - OCR tiếng Việt + Anh ngay trên máy, PDF tìm kiếm được, xuất DOCX/XLSX.
 - Điều khiển máy scan thật trên Windows, macOS, Linux.
-- Đồng bộ Android ⇄ máy tính bằng tài khoản tsudev; máy chủ chỉ giữ bản mã.
+- Không tài khoản, không máy chủ: đồng bộ điện thoại ⇄ máy tính trực tiếp qua cùng Wi-Fi (ghép đôi bằng mã QR), sao lưu
+  bằng tệp `.tsubak` mã hóa do bạn tự giữ ([ADR-0013](docs/adr/0013-du-lieu-chi-o-thiet-bi-dong-bo-tsulink.md)).
 - Miễn phí, không quảng cáo, mã nguồn mở (AGPL-3.0).
 
-Nền tảng: Android, Windows, macOS, Linux, web (PWA); iOS/macOS dựng song song, phát hành đầu 2027.
+Nền tảng theo giai đoạn: Windows + Android trước; Linux, web, iOS, macOS sau (`docs/ARCHITECTURE.md` mục 7).
 
 ## English
 
 **Tsu Scan** is a free, open-source document scanner: on-device edge detection, dewarping, filters and Vietnamese +
-English OCR, searchable PDF export, real scanner support on desktop, and end-to-end encrypted sync. Status: in
+English OCR, searchable PDF export, real scanner support on desktop. No account, no server: data stays on your devices,
+synced directly over the local network and backed up to encrypted `.tsubak` files. Status: in
 development, see [`docs/PLAN.md`](docs/PLAN.md) (Vietnamese).
 
 ## Giấy phép

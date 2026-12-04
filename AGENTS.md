@@ -37,10 +37,11 @@ xuất tại repo `tsudev-standards` theo `.standards/docs/SYNC.md` mục 1.
 ### B.1. Repo này là gì
 
 - **Loại**: app di động + desktop + web app + website + dịch vụ (monorepo, hình trạng B của `PROJECT_STRUCTURE.md`)
-- **Sản phẩm**: Tsu Scan - quét tài liệu xử lý trên thiết bị, OCR tiếng Việt, đồng bộ E2EE. Repo `tsumind-org/tsuscan`.
-- **Stack**: Rust (`crates/*`, lõi dùng chung), Flutter (`apps/app`, 6 đích) qua `flutter_rust_bridge`, TypeScript +
-  Cloudflare Workers + Hono + D1 + R2 (`services/sync-api`), Astro (`apps/site`). Lý do: `docs/adr/0001-*`.
-- **Hạng xác thực**: B - app có kết nối; dùng ngoại tuyến không cần tài khoản; IdP tsudev.com qua máy chủ (ADR-0003).
+- **Sản phẩm**: Tsu Scan - quét tài liệu xử lý trên thiết bị, OCR tiếng Việt, dữ liệu chỉ ở thiết bị (đồng bộ TsuLink nội bộ + `.tsubak`). Repo `tsumind-org/tsuscan`.
+- **Stack**: Rust (`crates/*`, lõi dùng chung; `tsulink`/`tsubak` từ P8/P9), Flutter (`apps/app`) qua `flutter_rust_bridge`,
+  Astro (`apps/site`). Không máy chủ (ADR-0013 bỏ `services/sync-api`). Lý do: `docs/adr/0001-*`, `0013-*`.
+- **Hạng xác thực**: không tài khoản (bộ quy ước ADR-0008); chỉ khóa app cục bộ PIN/sinh trắc. Mạng chỉ E1-E5 khai ở
+  `network-egress.json` (cổng 5f). ADR-0013 thay ADR-0003.
 - **Nền tảng theo giai đoạn** (`LANGUAGE_SELECTION.md` 5.3): website → Windows (x64) → Android; Linux/macOS/iOS
   DỪNG (bộ quy ước ADR-0009, ADR-0012 repo); đang ở GĐ1 (chưa phát hành). Chi tiết + cổng chuyển: `docs/ARCHITECTURE.md` mục 7
 - **Website sản phẩm** (`PRODUCT_POLICY.md` 5.1): `tsuscan.tsumind.com` (chưa dựng - P11); bố cục khai ở
@@ -68,7 +69,6 @@ cd apps/app && flutter test && flutter run -d linux
 | `crates/tsuscan-vault` | agent-scan (mật mã) | Đổi định dạng phong bì ⇒ tăng phiên bản + sinh lại `conformance/` CÙNG PR |
 | `crates/tsuscan-scanner` | agent-scan (phần cứng) | |
 | `apps/app` | agent-scan (app) | |
-| `services/sync-api` | agent-scan (máy chủ) | Migration D1 đã áp dụng là BẤT BIẾN |
 | `apps/site` | agent-scan (web) | |
 | `docs/adr` | agent-scan | ADR đã chấp nhận chỉ được thay bằng ADR mới |
 
@@ -79,12 +79,14 @@ cd apps/app && flutter test && flutter run -d linux
 | Tên repo `tsuscan` thay vì `tsudev-scan` (`ECOSYSTEM_IDENTITY.md` mục 3) | Theo cách đặt tên mới của hệ (tsufiles, tsucontact, tsuswico), chủ dự án chốt 18/11/2026 | Đề xuất cập nhật quy ước ở tsudev-standards |
 | Logo riêng (cú + tia quét) từ 04/12/2026, chưa có SVG | Chủ dự án giao ảnh raster; vector hoá tự động mất quầng sáng (`assets/brand/README.md` mục 2) | Có tệp vector gốc ⇒ thêm `mark.svg`; đổi logo = thay `assets/brand/source/original/` + `tools/brand/*` |
 | iOS/macOS: giữ mã `ios/`, `macos/` (không dựng), job CI Apple đã gỡ 04/12/2026 | Thứ tự nền tảng tuyệt đối (bộ quy ước ADR-0009 2.4, phiếu UT1/KN5R): Linux, macOS, iOS dừng; Windows chỉ x64 | Không việc iOS/macOS mới; tới GĐ3 hỏi chủ dự án ngày, khôi phục job theo `docs/adr/0012-*.md` mục 3 |
-| Giấy phép AGPL-3.0 | Dữ liệu D3 + máy chủ, bản phái sinh phải công khai mã | ADR-0004 |
+| Giấy phép AGPL-3.0 | Dữ liệu D3, bản phái sinh phải công khai mã | ADR-0004 |
+| Mô hình OCR tải từ `huggingface.co` (E2 chỉ cho GitHub Releases/CDN TsuMIND/cửa hàng) | Có từ P7c (ADR-0011), trước ADR-0008 | Trước bản phát hành đầu tiên: chép lên GitHub Releases của repo, đổi `url`, bỏ khỏi `update_hosts` (ADR-0013 mục 2.2) |
 
 ### B.5. Việc riêng của repo cần biết trước khi sửa
 
 - KHÔNG bao giờ commit giấy tờ thật của người thật vào `testdata/`. Ảnh mẫu tự tạo (giấy tờ giả in ra) hoặc giấy phép mở.
-- KHÔNG gửi ảnh/chữ OCR ra mạng ở bất kỳ đâu ngoài đồng bộ E2EE (ADR-0002).
+- KHÔNG gửi ảnh/chữ OCR/bất kỳ dữ liệu người dùng nào lên internet (ADR-0002, ADR-0013); chỉ đồng bộ TsuLink trong mạng
+  nội bộ. Thêm URL/thư viện mạng ⇒ khai `network-egress.json` đúng E1-E5, chạy `.standards/scripts/check-network-egress.sh`.
 - Mô hình AI không vào git: chỉ sửa `models/manifest.toml`.
 - `.gitignore` chuẩn có mẫu `*secret*`, `*password*`, `*.key`: đặt tên file mã nguồn tránh các từ này hoặc thêm ngoại lệ
   có lý do; luôn chạy `git check-ignore -v <file>` khi file mới "biến mất".

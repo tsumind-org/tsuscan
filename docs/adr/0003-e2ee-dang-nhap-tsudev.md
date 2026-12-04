@@ -1,6 +1,6 @@
 # ADR-0003: Đồng bộ mã hóa đầu-cuối, đăng nhập tsudev qua máy chủ
 
-- **Trạng thái**: ĐÃ CHẤP NHẬN
+- **Trạng thái**: BỊ THAY THẾ bởi [ADR-0013](0013-du-lieu-chi-o-thiet-bi-dong-bo-tsulink.md) (04/12/2026) - không còn máy chủ, tài khoản; giữ để tra lịch sử
 - **Ngày**: 18/11/2026
 - **Người quyết định**: agent-scan (chủ dự án chốt E2EE 18/11/2026)
 

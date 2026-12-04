@@ -6,16 +6,17 @@
 ┌──────────────────────── apps/app (Flutter: Android · iOS · Windows · macOS · Linux · Web) ────────────────────────┐
 │ Giao diện, i18n vi/en, điều hướng, camera (plugin), kho bí mật HĐH, sinh trắc, chia sẻ, in                        │
 └───────────────┬───────────────────────────────────────────────────────────────────────────────┬──────────────────┘
-                │ flutter_rust_bridge (FFI; web: WASM)                                           │ HTTPS + ghim CA
-┌───────────────▼───────────────────── crates/ (Rust, dùng chung mọi nền tảng) ─────────┐  ┌──────▼────────────────┐
-│ tsuscan-imaging  dò mép, phối cảnh, lọc, xoay                                          │  │ services/sync-api     │
-│ tsuscan-ml       suy luận ONNX (tract): phân đoạn, dewarp, ngón tay, OCR, bố cục       │  │ Workers + Hono        │
-│ tsuscan-doc      PDF/PDF-A/DOCX/XLSX, nhập PDF/ảnh, che, ký, QR                        │  │ D1: siêu dữ liệu mã   │
-│ tsuscan-vault    SQLite mã hóa, FTS5, tệp mã hóa luồng, khóa, HLC, phong bì E2EE      │  │ R2: khối tệp đã mã hóa│
+                │ flutter_rust_bridge (FFI; web: WASM)                                           │ mTLS 1.3 ghim vân tay,
+┌───────────────▼───────────────────── crates/ (Rust, dùng chung mọi nền tảng) ─────────┐  │ chỉ mạng nội bộ (E4)
+│ tsuscan-imaging  dò mép, phối cảnh, lọc, xoay                                          │  ┌──────▼────────────────┐
+│ tsuscan-ml       suy luận ONNX (tract): phân đoạn, dewarp, ngón tay, OCR, bố cục       │  │ Thiết bị khác đã ghép │
+│ tsuscan-doc      PDF/PDF-A/DOCX/XLSX, nhập PDF/ảnh, che, ký, QR                        │  │ đôi (Tsu Scan đang mở)│
+│ tsuscan-vault    SQLite mã hóa, FTS5, tệp mã hóa luồng, khóa, HLC, phong bì niêm phong │  │ - KHÔNG có máy chủ    │
 │ tsuscan-scanner  eSCL · SANE · WIA · TWAIN · ICA (chỉ desktop + eSCL Android)          │  └───────────────────────┘
-│ tsuscan_ffi      API ổn định cho Flutter; tsuscan-cli  công cụ dòng lệnh               │
+│ tsuscan_ffi      API ổn định cho Flutter (+ tsulink, tsubak từ P8/P9); tsuscan-cli     │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 apps/site (Astro, Cloudflare Pages): giới thiệu, tải về, hướng dẫn, riêng tư.
+Mạng của sản phẩm chỉ theo danh sách đóng E1-E5 khai ở `network-egress.json` (ADR-0013 mục 2.2).
 ```
 
 ## 2. Cấu trúc thư mục (hình trạng B của `PROJECT_STRUCTURE.md`)
@@ -25,10 +26,9 @@ apps/site (Astro, Cloudflare Pages): giới thiệu, tải về, hướng dẫn,
 | `crates/*` | Workspace Rust (`Cargo.toml` gốc), MSRV ghim trong `rust-toolchain.toml` |
 | `apps/app` | Flutter, `lib/l10n/*.arb`, `lib/src/{features,ui,data,services,bootstrap,bridge}`; `rust_builder/` (cargokit) build `crates/tsuscan-ffi` (crate `tsuscan_ffi`, ADR-0010) |
 | `apps/site` | Astro |
-| `services/sync-api` | TypeScript, Hono, migration D1 |
 | `models/` | Chỉ **manifest** mô hình (URL, sha256, chữ ký, giấy phép); tệp mô hình tải lúc build/chạy |
 | `testdata/` | Bộ ảnh mẫu có nhãn (ảnh tự chụp hoặc giấy phép mở, KHÔNG có giấy tờ thật của người thật) |
-| `conformance/` | Vector đối chiếu định dạng mã hóa giữa Rust và TypeScript |
+| `conformance/` | Vector đối chiếu định dạng mã hóa (Rust ⇄ bộ kiểm độc lập Python/libsodium) |
 | `docs/adr`, `docs/security-reviews` | Quyết định, phiếu rà soát |
 
 ## 3. Luồng quét một trang
@@ -38,23 +38,26 @@ apps/site (Astro, Cloudflare Pages): giới thiệu, tải về, hướng dẫn,
 2. Ảnh độ phân giải đầy đủ → nắn phối cảnh → (chế độ Sách) dewarp + tách trang + xóa ngón tay (`tsuscan-ml`) → bộ lọc.
 3. OCR chạy nền (hàng đợi ưu tiên thấp), kết quả: chữ + hộp bao theo dòng/từ → FTS5 + lớp chữ PDF.
 4. Lưu: ảnh gốc (tùy chọn) + ảnh đã xử lý mã hóa luồng vào kho; bản ghi trang/tài liệu vào SQLite mã hóa.
-5. Đồng bộ (nếu đăng nhập): bản ghi đã niêm phong + khối tệp đã mã hóa lên máy chủ.
+5. Đồng bộ (khi người dùng mở màn "Đồng bộ thiết bị" trên hai máy đã ghép đôi, P9): bản ghi đã niêm phong + tệp trang
+   đã mã hóa đi thẳng giữa hai thiết bị trong mạng nội bộ (TsuLink); sao lưu = tệp `.tsubak` người dùng tự giữ (P8).
 
-Mọi bước 1-4 chạy **ngoại tuyến**, ảnh không bao giờ rời thiết bị ở dạng rõ.
+Mọi bước chạy **ngoại tuyến**; dữ liệu không bao giờ lên internet (ADR-0013).
 
 ## 4. Mô hình AI
 
 - Định dạng ONNX, suy luận bằng `tract` (Rust thuần ⇒ build từ nguồn được cho F-Droid, chạy WASM cho web). Bản
   desktop có thể bật `ort` (ONNX Runtime) để tăng tốc GPU sau 1.0, sau cờ tính năng.
 - Mô hình KHÔNG nằm trong git. `models/manifest.toml` ghi URL, sha256, kích thước, giấy phép; tải lúc build (APK nhúng
-  mô hình nhỏ) hoặc tải thêm trong app có kiểm sha256 + chữ ký minisign của TsuDEV.
+  mô hình nhỏ) hoặc tải thêm trong app (đường E2) có kiểm sha256 ghim trong bản app đã ký (ADR-0011). Trước bản phát
+  hành đầu tiên chuyển nguồn tải từ `huggingface.co` sang GitHub Releases của repo (ADR-0013 mục 2.2).
 - Chỉ dùng mô hình có giấy phép cho phép phân phối lại (Apache-2.0, MIT, BSD); ghi vào `THIRD-PARTY-NOTICES.md`.
 
 ## 5. Bảo mật (chi tiết `docs/THREAT_MODEL.md` từ P4)
 
 - Dữ liệu D3. Kho trên máy: SQLite3MultipleCiphers (ChaCha20-Poly1305), khóa CSDL trong Keystore/Keychain/DPAPI/libsecret.
 - Tệp trang: XChaCha20-Poly1305 dạng luồng chia khối 64 KiB, mỗi tệp một khóa ngẫu nhiên bọc bằng khóa tài liệu.
-- E2EE đồng bộ: phân cấp khóa MK/KEK như Quly Thu Chi (ADR-0003), mật khẩu Argon2id, 24 từ khôi phục.
+- Không tài khoản, không máy chủ dữ liệu (ADR-0013). Đồng bộ: TsuLink mTLS 1.3 ghim vân tay, máy đã ghép đôi dùng chung
+  MK; sao lưu `.tsubak` mã hóa Argon2id + secretstream (mặc định bật).
 - Bộ đọc dữ liệu không tin cậy (ảnh, PDF, phản hồi eSCL) viết bằng Rust an toàn bộ nhớ +
   `cargo fuzz` (`fuzz/`; chạy định kỳ trong CI: Phase S1 của `docs/PLAN.md`).
 - `#![forbid(unsafe_code)]` mọi crate trừ `tsuscan-ffi` và backend phần cứng (WIA/TWAIN/SANE), mỗi khối `unsafe` có
