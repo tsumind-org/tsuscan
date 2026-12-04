@@ -78,7 +78,7 @@ tsudev" trong tài liệu công khai của repo (trừ ADR lịch sử), PR gộ
 - [x] `scripts/fuzz.sh` + workflow `.github/workflows/fuzz.yml` (hằng tuần, chạy tay trước phát hành, PR đụng `fuzz/`)
 - [x] ADR-0014: bảng phiên bản → thuật toán, theo dõi ML-KEM/ML-DSA cho P9; THREAT_MODEL mục 3.1
 - [x] Sửa lỗi fuzz tìm ra: chữ ký lấn mép trang làm lớp chú thích không đọc lại được sau khi xoay
-- [ ] Kotlin `allWarningsAsErrors` cho `apps/app/android` (PR riêng, sau khi 0 cảnh báo)
+- [x] Kotlin `allWarningsAsErrors` cho `apps/app/android` (PR #24, 0 cảnh báo)
 
 Tiêu chí: 9 đích fuzz chạy 0 lỗi, CI xanh, PR gộp (PR thêm workflow ⇒ chủ dự án duyệt).
 

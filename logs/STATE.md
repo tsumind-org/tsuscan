@@ -6,7 +6,8 @@
 ## Hàng đợi task (làm từ trên xuống)
 
 - [ ] **👤 [OWNER] tsuscan#22 (SYN1)** - CI xanh, đã đọc toàn diff; lệnh Approve của agent bị từ chối quyền ⇒ chủ dự án duyệt + gộp (squash).
-- [ ] **👤 [OWNER] PR S1** (nhánh `feat/s1-gia-co-ngon-ngu-manh`) - thêm workflow `fuzz.yml` (tệp nhạy cảm) ⇒ chủ dự án duyệt, sau #22.
+- [ ] **👤 [OWNER] tsuscan#23 (S1)** - thêm workflow `fuzz.yml` (tệp nhạy cảm) ⇒ chủ dự án duyệt, sau #22 (xếp chồng).
+- [ ] **👤 [OWNER] tsuscan#24 (S1, Kotlin cảnh báo = lỗi)** - độc lập, duyệt khi CI xanh.
 - [ ] **👤 Chạy thật P7a + P7b (+ P7c) trên điện thoại** - cắm Galaxy M32 qua USB (bật gỡ lỗi USB) rồi agent tự làm theo phiếu
   `logs/handover/20261124-08_p7a-to-chuc-trang-thung-rac.md` mục 3-4; adb nay ở `~/tools/android-sdk/platform-tools/adb`
   (đường Windows cũ không còn). 02/12/2026: `adb devices` trống (kiểm lại 2 lần trong ngày).
@@ -32,7 +33,7 @@
   đổi tên TsuMIND (định danh `com.tsudev.tsuscan` chưa phát hành ⇒ đổi trước bản công khai đầu tiên, theo `TSUMIND_MIGRATION.md`
   0.5.1); (3) LG4 + PRO3 + QR1 + MH1 khi làm tài khoản/Pro (sau SYN1); (4) SEC2 + UI2 + TK1 cùng P11 website; (5) INT1 cùng P12;
   (6) AP3 (PWA, GĐ2) + AP2 (Apple, GĐ3). AM1 (agent tự merge PR của máy) hiệu lực ngay.
-- [ ] S1 - Gia cố ngôn ngữ mạnh 5.2 (fuzz định kỳ, bảng phiên bản → thuật toán, Kotlin cảnh báo = lỗi)
+- [ ] S1 - Gia cố ngôn ngữ mạnh 5.2: mã xong (PR #23, #24), chờ CI + gộp
 - [ ] P8 - Sao lưu `.tsubak` (ADR-0013 mục 2.3)
 - [ ] P9 - Đồng bộ TsuLink trong app (ADR-0013 mục 2.4; chờ màn chung TL3/HD-0005)
 - [ ] P10 - Bản máy tính + máy scan thật
@@ -45,7 +46,7 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| S1 - gia cố ngôn ngữ mạnh (nhánh `feat/s1-gia-co-ngon-ngu-manh`, xếp trên PR #22) | agent-scan | 04/12/2026 |
+| S1 - chờ CI + chủ dự án gộp #22 → #23, #24; bước kế: DP-0005 (hạn 18/12) rồi P8 `.tsubak` | agent-scan | 04/12/2026 |
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
