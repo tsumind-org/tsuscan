@@ -1,4 +1,4 @@
-# NỘP DUYỆT CỬA HÀNG VÀ NỀN TẢNG - QUY TRÌNH AGENT ĐIỀN BIỂU MẪU (v1.3.0)
+# NỘP DUYỆT CỬA HÀNG VÀ NỀN TẢNG - QUY TRÌNH AGENT ĐIỀN BIỂU MẪU (v1.3.2)
 
 > Quyết định chủ dự án 19/11/2026: agent của từng dự án `MUST` có quy trình **đề xuất chủ dự án mở một phiên riêng**
 > trong đó agent **tự mở trình duyệt và tự điền** từng trường của các biểu mẫu nộp duyệt (Google Play Console,
@@ -15,7 +15,7 @@
 
 ## 0.1. Điền với tư cách chủ dự án, không ghi "do AI thực hiện" (MUST - chủ dự án 20/11/2026)
 
-Mọi sản phẩm trong hệ TsuDEV do **chủ dự án xây dựng, sở hữu và chịu trách nhiệm**; agent chỉ là công cụ thao tác thay.
+Mọi sản phẩm trong hệ TsuMIND do **chủ dự án xây dựng, sở hữu và chịu trách nhiệm**; agent chỉ là công cụ thao tác thay.
 Vì vậy trong mọi biểu mẫu, hồ sơ, mô tả cửa hàng, ghi chú phát hành:
 
 - Người khai / tác giả / nhà phát triển / người liên hệ là **chủ dự án** (lấy từ `docs/store/IDENTITY.md`). Agent điền
@@ -59,7 +59,7 @@ package name không khớp chứng chỉ, URL chính sách quyền riêng tư kh
 | Mô tả ngắn vi / en | ≤ 80 ký tự, không từ ngữ quảng cáo ("số 1", "tốt nhất") | |
 | Android `applicationId` | `com.tsudev.<ma>` - chữ thường, không gạch nối; **không bao giờ đổi** sau lần nộp đầu | `com.tsudev.qulythuchi` |
 | iOS / macOS bundle ID | trùng `applicationId` | |
-| MSIX Identity Name / Publisher display | `tsudev.<Ma>` / `TsuDEV` (Partner Center cấp Publisher CN - chép đúng) | |
+| MSIX Identity Name / Publisher display | `tsudev.<Ma>` / tên Publisher đã đăng ký ở Partner Center (cấp Publisher CN - chép đúng; đổi tên hiển thị theo Phase TM9) | |
 | winget `PackageIdentifier` | `tsudev.<Ma>` (giữ id cũ đã công bố, ví dụ `tsudev.SWICO`) | |
 | Scoop / Homebrew / APT tên gói | `tsu<ma>` hoặc tên đã công bố trong `PACKAGING.md` | |
 | Trang chủ / chính sách quyền riêng tư / điều khoản | `https://<x>.tsudev.com`, `https://tsudev.com/privacy/<ma>`, `https://tsudev.com/terms` | |
@@ -75,7 +75,7 @@ Lệch ⇒ sửa nguồn rồi mới điền.
 ## 2. Quy trình trong phiên nộp duyệt
 
 **Công cụ:** trình duyệt do agent điều khiển được (tiện ích Claude in Chrome, hoặc Playwright/Chrome DevTools MCP chạy
-hồ sơ trình duyệt riêng). Trên máy Windows + WSL của tsudev, trình duyệt mặc định cho phiên nộp là
+hồ sơ trình duyệt riêng). Trên máy Windows + WSL của TsuMIND, trình duyệt mặc định cho phiên nộp là
 **Microsoft Edge** với **hồ sơ riêng** (`--user-data-dir` trỏ thư mục `tsudev-edge-nop-duyet`, không dùng hồ sơ cá
 nhân của 👤): agent mở Edge có cổng gỡ lỗi từ xa và điều khiển bằng Playwright `connectOverCDP` (hoặc Playwright
 `channel: "msedge"`). Cách nối đã kiểm chứng (cổng, chế độ mạng WSL) ghi vào AKB `dieu-phoi` ngay phiên đầu tiên làm
@@ -158,8 +158,8 @@ từ bây giờ. Dựng, ký, tải bản lên TestFlight và danh sách kiểm 
 | SignPath Foundation - đơn xin ký mã nguồn mở | Repo đạt ngưỡng uy tín |
 | Flathub - PR thêm ứng dụng + xác minh tên miền | App Linux có giao diện |
 | winget-pkgs / Scoop / Homebrew | Tự động bằng CI - không cần phiên trình duyệt |
-| OpenSSF Best Practices (bestpractices.dev) | Mọi repo Public: agent điền từng tiêu chí "passing" kèm URL bằng chứng trong repo; 👤 đăng nhập bằng GitHub |
-| Google Search Console / Bing - xác minh tên miền | Một lần cho `tsudev.com` (thuộc tính Domain, DNS TXT qua API Cloudflare); sản phẩm tên miền riêng làm riêng |
+| OpenSSF Best Practices (bestpractices.dev) | Mọi repo Public: agent điền từng tiêu chí "passing" kèm URL bằng chứng trong repo; quy trình + công cụ + sổ hồ sơ ở `CERTIFICATION.md` (ADR-0012) |
+| Google Search Console / Bing - xác minh tên miền | Một lần cho `tsumind.com` do phiên điều phối làm (thuộc tính Domain, DNS TXT qua API Cloudflare; `CERTIFICATION.md` mục 2.2); sản phẩm tên miền riêng làm riêng |
 
 ## 5. An toàn của phiên trình duyệt
 

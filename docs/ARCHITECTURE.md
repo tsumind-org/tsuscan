@@ -80,10 +80,11 @@ dự án chốt lại 02/12/2026 qua `PRODUCT_POLICY.md` v4.0.0 mục 2.1).
 | GĐ3 | iOS + macOS (ICA) | Cần máy Mac + Apple Developer Program, dự kiến đầu 2027 (5.3 điểm 5) |
 
 - **Đã phát hành**: chưa nền tảng nào (chưa có bản công khai). Không có gì phải giữ theo điểm 4 ngoài mã/CI đã có.
-- **Giữ nguyên (5.3 điểm 3-4)**: thư mục `apps/app/{ios,macos,linux,web}` và job dựng không ký đã có (`app-platforms.yml`
-  iOS + macOS, job Linux/Web trong `ci.yml`) - job "dựng được" rẻ, đang chạy, không gỡ. **Không thêm** job, kiểm trên thiết
-  bị hay công việc mới cho iOS/macOS/Linux/PWA tới khi qua cổng giai đoạn; tính năng mới, chạy thật qua adb và phát hành
-  ưu tiên Android, rồi Windows.
+- **Dừng (bộ quy ước ADR-0009 2.4, 04/12/2026 - ADR-0012 repo)**: job CI iOS + macOS đã gỡ; thư mục
+  `apps/app/{ios,macos,linux,web}` giữ nguyên, không dựng/sửa. Job Linux trong `ci.yml` chỉ là khung kiểm thử tích hợp
+  (chạy thật app, kiểm `vault.db` đã mã hoá), không đóng gói. Tới lịch GĐ2/GĐ3 ⇒ hỏi chủ dự án ngày, ghi Phase `⏰`.
+- **Windows: một target `x64`** (ADR-0009 2.2.1, phiếu KN5R). Không thuộc ngoại lệ ARM64 (a)/(b)/(c) - Windows 11 ARM
+  chạy bản x64 qua Prism; không có job ARM64.
 - **Khả năng chuyển (điểm 1)**: toàn bộ logic ở `crates/*` không gọi API riêng của hệ điều hành (trừ `tsuscan-scanner`
   backend phần cứng, tách theo `cfg`); định danh chốt sẵn cho mọi nền tảng (`com.tsudev.tsuscan` - đổi sang
   `com.tsumind.*` chỉ theo `TSUMIND_MIGRATION.md` 0.5.1, không tự đổi).
@@ -92,6 +93,21 @@ dự án chốt lại 02/12/2026 qua `PRODUCT_POLICY.md` v4.0.0 mục 2.1).
   `docs/THREAT_MODEL.md` đã rà cho nền tảng mới (GĐ2: SANE/libsecret, WASM + IndexedDB; GĐ3: Keychain, ICA).
 - Thứ tự giữ đúng bảng 5.3 ⇒ không phải đảo thứ tự, không cần AKB `decision` theo điểm 6. Nếu có lý do người dùng cụ thể
   để đưa iOS/PWA lên sớm (vd. phiếu `20261125-AP3` iPhone qua PWA) ⇒ chủ dự án quyết, ghi lại ở đây.
+
+### 7.1. Vị trí cài đặt và dữ liệu (`INSTALL_LOCATIONS.md` v1.0.0, phiếu DP-0003, 04/12/2026)
+
+Chưa phát hành bản nào ⇒ không có dữ liệu cũ phải chép (mục 6). Đường dẫn lấy qua `path_provider`
+(`getApplicationSupportDirectory`, `apps/app/lib/src/bootstrap/platform_native.dart`), không ghép cứng.
+
+| Nền tảng | Chương trình | Dữ liệu người dùng | Bộ đệm / nhật ký | Đóng gói |
+| --- | --- | --- | --- | --- |
+| Windows (x64) | theo bộ cài theo người dùng (`%LOCALAPPDATA%\Programs\TsuMIND\TsuScan`), chọn công cụ ở P12 | `%APPDATA%\TsuMIND\TsuScan\library` (kho mã hoá), `...\models` (mô hình OCR tải theo manifest) - từ `Runner.rc` `CompanyName=TsuMIND`, `ProductName=TsuScan` (sửa 04/12/2026, trước đây `TsuDEV\Tsu Scan`) | `%TEMP%` (tệp tạm xuất/chia sẻ), không ghi nhật ký ra tệp | P12: winget `Scope: user` + Scoop; không MSI theo máy |
+| Android | hộp cát | `getFilesDir()/library`, `/models` | `getCacheDir()` | Google Play |
+
+- Mô hình OCR (~48 MB) đang ở thư mục dữ liệu roaming; chuyển sang `%LOCALAPPDATA%\TsuMIND\TsuScan\Data` (MAY - dữ liệu lớn
+  gắn máy) cùng Phase CN2 nếu đo thấy ảnh hưởng hồ sơ roaming.
+- **Cập nhật một chạm** (`APP_INTEGRITY.md` 2.7) + `app-integrity.json` (`install_scope: "per-user"`, `silent_update`): chưa có
+  - Phase CN2 trong `docs/PLAN.md`, BẮT BUỘC xong trước P12 (bản phát hành đầu tiên).
 
 ## 8. Website sản phẩm (`PRODUCT_POLICY.md` 5.1)
 

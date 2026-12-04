@@ -3,6 +3,7 @@ name: CI
 on:
   push: { branches: [main] }
   pull_request:
+  workflow_dispatch: # ci-cho.sh kích lại khi GitHub Actions sự cố (GIT_WORKFLOW.md 4.6)
 permissions: { contents: read }
 concurrency:
   group: ci-${{ github.ref }}
