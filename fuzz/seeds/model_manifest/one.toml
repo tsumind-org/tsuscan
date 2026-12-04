@@ -1,0 +1,10 @@
+schema = 1
+[[model]]
+id = "a"
+name = "A"
+file = "a.onnx"
+url = "https://example.com/a"
+sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+size = 10
+license = "MIT"
+source = "https://example.com"

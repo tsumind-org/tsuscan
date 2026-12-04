@@ -16,3 +16,5 @@ pub mod api;
     unexpected_cfgs
 )]
 mod frb_generated;
+#[cfg(fuzzing)]
+pub mod fuzzing;

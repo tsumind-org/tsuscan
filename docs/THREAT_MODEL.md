@@ -44,10 +44,15 @@
 | T4 tệp `.tsubak` độc khi nhập | AEAD secretstream, bộ đọc giới hạn kích thước/số mục, nhập trong một giao dịch | P8 (test + fuzz) |
 | T3 nghe lén/đứng giữa/máy lạ | mTLS 1.3 ghim vân tay đã ghép đôi, ghép đôi QR 120 s/so 6 số có cam kết nonce, chỉ địa chỉ nội bộ, chỉ nghe khi mở màn (`LOCAL_SYNC.md`) | P9 (test mục 10 `LOCAL_SYNC.md`) |
 | T2 | Kho nằm trong thư mục riêng của app (P5); không ghi tệp rõ ra ngoài; xóa tài liệu xóa hẳn tệp ảnh + chữ OCR + chỉ mục | `tests/store.rs::delete_removes_files_text_and_index` |
-| T5 | Bộ đọc Rust an toàn bộ nhớ, giới hạn kích thước, fuzz | P1-P3; `fuzz/fuzz_targets/vault_open.rs` |
+| T5 | Bộ đọc Rust an toàn bộ nhớ, giới hạn kích thước, fuzz | P1-P3; 9 đích `fuzz/`, chạy hằng tuần bằng `.github/workflows/fuzz.yml` |
 | T6 tráo/hỏng mô hình | Manifest nhúng lúc build (URL ghim commit, kích thước, SHA-256) là mỏ neo; Rust kiểm trước khi đổi tên nguyên tử và kiểm lại mỗi lần nạp engine; sai ⇒ xóa + `ModelIntegrity` | `tsuscan-ml` `ModelStore::install_from` tests |
 | T6 hạ cấp HTTP, tệp khổng lồ | Chỉ HTTPS mọi bước chuyển hướng (≤ 5), dừng khi vượt kích thước manifest, hủy ⇒ xóa `.part`; không định danh trong yêu cầu | `test/ocr_test.dart` (từ chối http); phiếu `docs/security-reviews/20261202-p7c-ocr.md` |
 | T2 qua chia sẻ | Chữ/vCard chỉ rời app khi người dùng bấm Chia sẻ (bảng chia sẻ HĐH); không xin quyền danh bạ | P7c |
+
+### 3.1. Thay thuật toán (crypto-agility)
+
+Bảng "phiên bản định dạng → thuật toán" và quy tắc thay thuật toán: [ADR-0014](adr/0014-phien-ban-dinh-dang-thuat-toan.md).
+Phiên bản lạ bị từ chối. Trao đổi khóa lai hậu lượng tử (ML-KEM) xét ở phiếu rà soát P9.
 
 ## 4. Rủi ro còn lại / chấp nhận
 
@@ -66,7 +71,7 @@
    qulythuchi).
 5. **Bản vá `libsqlite3-sys`** do repo tự giữ: nâng rusqlite phải áp lại (có test chặn: `PRAGMA cipher` phải là
    `chacha20`).
-6. **Chưa chạy fuzz dài** cho `vault_open` (máy phát triển chưa có cargo-fuzz) - P13 chạy trong CI định kỳ.
+6. **Fuzz dài**: workflow `Fuzz` chạy hằng tuần 10 phút mỗi đích (S1); bản chạy dài trước phát hành ở P13.
 7. **Cảnh báo quy trình của OpenSSF Scorecard** (phiếu RQ1, 04/12/2026) - không sửa được ở mức mã của repo, ghi nhận
    rồi mới đóng "won't fix" kèm trích dẫn mục này:
    - `Vulnerabilities` (RUSTSEC-2026-0543 `chrono` qua `rxing`, RUSTSEC-2026-0192 `ttf-parser` qua `ab_glyph`): cả hai là

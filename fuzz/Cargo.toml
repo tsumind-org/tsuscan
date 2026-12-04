@@ -20,6 +20,7 @@ tsuscan-imaging = { path = "../crates/tsuscan-imaging" }
 tsuscan-doc = { path = "../crates/tsuscan-doc" }
 tsuscan-vault = { path = "../crates/tsuscan-vault" }
 tsuscan-ml = { path = "../crates/tsuscan-ml" }
+tsuscan_ffi = { path = "../crates/tsuscan-ffi" }
 image = { version = "0.25.10", default-features = false }
 
 [[bin]]
@@ -62,6 +63,27 @@ bench = false
 [[bin]]
 name = "smart_text"
 path = "fuzz_targets/smart_text.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "annotation_layer"
+path = "fuzz_targets/annotation_layer.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ocr_blob"
+path = "fuzz_targets/ocr_blob.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "model_manifest"
+path = "fuzz_targets/model_manifest.rs"
 test = false
 doc = false
 bench = false

@@ -72,6 +72,17 @@ Android đi trước vì camera là luồng cốt lõi và phát hành miễn ph
 Tiêu chí: `./scripts/check-standards.sh` đạt (gồm 5f), không còn chữ "đồng bộ đám mây/máy chủ giữ bản mã/đăng nhập
 tsudev" trong tài liệu công khai của repo (trừ ADR lịch sử), PR gộp.
 
+## Phase S1 - Gia cố ngôn ngữ mạnh 5.2
+
+- [x] Đích fuzz mới: `annotation_layer`, `ocr_blob`, `model_manifest` (tổng 9 đích), ngữ liệu mồi `fuzz/seeds/`
+- [x] `scripts/fuzz.sh` + workflow `.github/workflows/fuzz.yml` (hằng tuần, chạy tay trước phát hành, PR đụng `fuzz/`)
+- [x] ADR-0014: bảng phiên bản → thuật toán, theo dõi ML-KEM/ML-DSA cho P9; THREAT_MODEL mục 3.1
+- [x] Sửa lỗi fuzz tìm ra: chữ ký lấn mép trang làm lớp chú thích không đọc lại được sau khi xoay; tràn số nguyên khi
+  nắn tứ giác gần suy biến (`tsuscan-imaging`)
+- [x] Kotlin `allWarningsAsErrors` cho `apps/app/android` (PR #24, 0 cảnh báo)
+
+Tiêu chí: 9 đích fuzz chạy 0 lỗi, CI xanh, PR gộp (PR thêm workflow ⇒ chủ dự án duyệt).
+
 ## Chỉ tiêu chất lượng (đo bằng CI, không ước lượng)
 
 | Chỉ tiêu | Ngưỡng |

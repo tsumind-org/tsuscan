@@ -185,12 +185,19 @@ fn to_px(c: [f32; 3]) -> Rgb<u8> {
     Rgb(c.map(|v| v.round().clamp(0.0, 255.0) as u8))
 }
 
+/// Kẹp tọa độ về sát ngoài biên ảnh. Phép nắn gần suy biến cho tọa độ hữu hạn nhưng khổng lồ, đổi sang số nguyên rồi cộng
+/// thêm sẽ tràn. Ngoài biên ≥ 2 điểm ảnh mọi mẫu lân cận đều là điểm biên nên kết quả không đổi.
+fn near_image(v: f64, side: u32) -> f64 {
+    v.clamp(-2.0, f64::from(side) + 1.0)
+}
+
 /// Lấy mẫu song tuyến, biên kẹp.
 #[must_use]
 pub fn sample_bilinear(src: &RgbImage, x: f64, y: f64) -> Rgb<u8> {
     if !x.is_finite() || !y.is_finite() {
         return Rgb([0, 0, 0]);
     }
+    let (x, y) = (near_image(x, src.width()), near_image(y, src.height()));
     let (x0, y0) = (x.floor(), y.floor());
     let (fx, fy) = ((x - x0) as f32, (y - y0) as f32);
     let (xi, yi) = (x0 as i64, y0 as i64);
@@ -224,6 +231,7 @@ pub fn sample_bicubic(src: &RgbImage, x: f64, y: f64) -> Rgb<u8> {
     if !x.is_finite() || !y.is_finite() {
         return Rgb([0, 0, 0]);
     }
+    let (x, y) = (near_image(x, src.width()), near_image(y, src.height()));
     let (x0, y0) = (x.floor(), y.floor());
     let wx = catmull_rom((x - x0) as f32);
     let wy = catmull_rom((y - y0) as f32);
@@ -252,6 +260,16 @@ mod tests {
         assert_eq!(PaperSize::guess(1.58), Some(PaperSize::Id1));
         assert_eq!(PaperSize::guess(1.0), None);
         assert_eq!(PaperSize::guess(2.0), None);
+    }
+
+    /// Fuzz S1 (`detect`): tọa độ khổng lồ làm tràn số nguyên khi lấy mẫu.
+    #[test]
+    fn huge_coordinates_sample_the_border() {
+        let src = RgbImage::from_fn(4, 3, |x, y| Rgb([x as u8 * 10, y as u8 * 10, 7]));
+        for f in [sample_bilinear, sample_bicubic] {
+            assert_eq!(f(&src, 1e300, 1e300), Rgb([30, 20, 7]));
+            assert_eq!(f(&src, -1e300, -1e300), Rgb([0, 0, 7]));
+        }
     }
 
     #[test]

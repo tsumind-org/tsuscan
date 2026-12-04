@@ -34,7 +34,7 @@ serde_json.workspace = true
 # Mã viết tay trong `src/api` vẫn bị cấm `unsafe` bằng `#![deny(unsafe_code)]` ở `api/mod.rs`.
 [lints.rust]
 missing_docs = "warn"
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)', 'cfg(fuzzing)'] }
 
 [lints.clippy]
 pedantic = { level = "warn", priority = -1 }
