@@ -42,6 +42,8 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+        // Cảnh báo = lỗi (LANGUAGE_SELECTION.md 5.2 điểm 4).
+        allWarningsAsErrors = true
     }
 }
 
