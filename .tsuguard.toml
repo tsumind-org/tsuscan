@@ -1,0 +1,21 @@
+# Ngoại lệ tsuguard cho dương tính giả (phiếu RQ1, 04/12/2026). Cùng phạm vi với .gitleaks.toml (chủ dự án duyệt
+# 19/11/2026, PR #7). Chỉ nới theo luật + đường dẫn hẹp; vân tay HMAC phụ thuộc khoá từng máy nên không dùng ở đây.
+
+# Khoá/nonce/muối CỐ ĐỊNH, công khai của vector đối chiếu (ADR-0009 mục 3.7), sinh bởi
+# crates/tsuscan-vault/examples/gen_conformance.rs - không phải khoá thật, phải giữ nguyên để CI phát hiện lệch định dạng.
+[[allow]]
+rule = "generic-api-key"
+path = '''^conformance/vault-v1\.json$'''
+reason = "vector đối chiếu công khai"
+
+# Mã nguồn SQLite chép nguyên bản: sqlite3ext.h có `#define sqlite3_x sqlite3_api->x` khớp luật generic-api-key.
+[[allow]]
+rule = "generic-api-key"
+path = '''^third_party/libsqlite3-sys/'''
+reason = "mã nguồn bên thứ ba chép nguyên bản"
+
+# Mật khẩu mẫu ("mở-123", "chủ-456") của ví dụ thử mã hoá PDF AES-256 R6 trên tệp tự sinh - không bảo vệ gì.
+[[allow]]
+rule = "tsuguard-generic-password"
+path = '''^crates/tsuscan-doc/examples/doc_probe\.rs$'''
+reason = "mật khẩu mẫu trong ví dụ thử mã hoá PDF"

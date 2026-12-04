@@ -58,3 +58,17 @@
 5. **Bản vá `libsqlite3-sys`** do repo tự giữ: nâng rusqlite phải áp lại (có test chặn: `PRAGMA cipher` phải là
    `chacha20`).
 6. **Chưa chạy fuzz dài** cho `vault_open` (máy phát triển chưa có cargo-fuzz) - P13 chạy trong CI định kỳ.
+7. **Cảnh báo quy trình của OpenSSF Scorecard** (phiếu RQ1, 04/12/2026) - không sửa được ở mức mã của repo, ghi nhận
+   rồi mới đóng "won't fix" kèm trích dẫn mục này:
+   - `Vulnerabilities` (RUSTSEC-2026-0543 `chrono` qua `rxing`, RUSTSEC-2026-0192 `ttf-parser` qua `ab_glyph`): cả hai là
+     thông báo "không còn bảo trì", không phải lỗ hổng; `cargo audit` = 0 lỗ hổng. Lý do giữ đã có trong `deny.toml`
+     (`ttf-parser` chỉ ở feature `synth` sinh dữ liệu test, không vào app; `rxing` chỉ dùng `chrono` gắn mốc thời gian,
+     phần phân tích ngày giờ từ dữ liệu mã đã tắt - `docs/security-reviews/20261119-p3-doc.md`). Xem lại ở P13 hoặc khi
+     `rxing` bỏ `chrono`.
+   - `Maintained`: repo tạo dưới 90 ngày - tự hết khi repo đủ tuổi.
+   - `CIIBestPractices`: huy hiệu bestpractices.dev cần chủ dự án tự đăng ký hồ sơ (việc 👤, không phải mã).
+   - `SAST` (13/16 commit có CodeQL): commit đầu repo có trước khi bật CodeQL; mọi commit mới đều qua CodeQL - tự tăng điểm.
+   - `Code-Review`, `Branch-Protection`: KHÔNG đóng - ADR-0011 bộ quy ước (1 người duyệt, 0 bypass) do phiên điều phối áp.
+8. **Dương tính giả của máy quét bí mật** (gitleaks, tsuguard): khoá/nonce cố định công khai của `conformance/vault-v1.json`,
+   mã nguồn SQLite chép nguyên bản trong `third_party/libsqlite3-sys/`, mật khẩu mẫu của `crates/tsuscan-doc/examples/
+   doc_probe.rs`. Ngoại lệ hẹp theo luật + đường dẫn trong `.gitleaks.toml` và `.tsuguard.toml`; lịch sử đã rà 04/12/2026.
