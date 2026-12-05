@@ -26,9 +26,12 @@
   Còn mở từ phiếu NB1R: chép mô hình OCR lên GitHub Releases (trước bản phát hành đầu), chế độ máy bay + proxy (P12/P13), `/privacy` (P11).
 - [x] **Phiếu DP-0005** (05/12/2026): bộ quy ước v13.42.0; không khoá ký tự quản nào (chưa phát hành) ⇒ "không áp dụng", đóng; mục
   tuyên bố liên tục khoá ghi vào P12.
-- [x] **Phiếu HD-0007** (05/12/2026, nhánh `refactor/hd-0007-tsumind` xếp trên PR #25): "TsuScan", `com.tsumind.tsuscan`,
-  `scan.tsumind.com`, cổng tên nghiêm ngặt trong CI; gồm TM7/TM7XR/DL1/TMD1. Còn: 👤 đổi tên check bắt buộc "Quy ước tsudev" cùng
-  ruleset; khoá `tsudev.pagesize` chờ phiếu XD-0010 ở bộ quy ước.
+- [x] **Phiếu HD-0007** (05/12/2026, PR #26 squash `1d69430`): "TsuScan", `com.tsumind.tsuscan`, `scan.tsumind.com`, cổng tên nghiêm ngặt
+  trong CI; gồm TM7/TM7XR/DL1/TMD1. Còn: 👤 duyệt PR #27 (`NOTICE` - dòng bản quyền, ADR-0023 chờ chủ dự án); 👤 đổi tên check bắt buộc
+  "Quy ước tsudev" cùng ruleset; khoá `tsudev.pagesize` chờ phiếu XD-0010 ở bộ quy ước.
+- [ ] **👤/điều phối - 2 cảnh báo Scorecard THẬT** (#33 Branch-Protection, #36 Code-Review): ruleset `main` chưa bắt buộc người duyệt,
+  chưa áp cho admin, chưa bỏ duyệt cũ khi có commit mới. Sửa ruleset là hạ tầng nhạy (phiên điều phối) - KHÔNG bỏ qua cảnh báo. Từ
+  05/12 mọi PR đều có lượt Approve qua `duyet-pr.py` nên Code-Review sẽ tự lên điểm.
 - [ ] **Phiếu HD-0018** (lần phát hành kế; từ nay chuỗi mới chỉ `vi`): gỡ EN, PR riêng `refactor(i18n): chỉ giữ tiếng Việt (ADR-0021)`.
 - [ ] **Phiếu HD-0030** (thấp, cùng P9): `TsuLinkAccessControl` khi nối `tsulink` >= 0.12.0 - không bắt buộc.
 - [ ] **Phiếu tồn đọng** (nhận 02/12/2026, thứ tự đề xuất): (1) SEC3 + GH1 rà soát/dọn repo; (2) TM7 + TM7XR + DL1 + TMD1
@@ -48,9 +51,13 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| (trống - bước kế: gộp PR #25 rồi PR HD-0007; sau đó P8 `.tsubak`) | | |
+| (trống - bước kế: P8 `.tsubak`) | | |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 05/12/2026 - Ủy quyền tự duyệt/gộp (agent-scan): chủ dự án nhắc lại ủy quyền toàn quyền duyệt/gộp. Máy đã khớp mẫu quyền
+  (`ap-mau-quyen.py --kiem` thoát 0; XD-0008 `13.41.0`, XD-0009 `13.43.0` - phương án B). Tự duyệt + gộp qua `duyet-pr.py`: PR #25
+  (DP-0005), PR #26 (HD-0007). PR #27 (`NOTICE`) thoát làn bản quyền ⇒ chờ chủ dự án. Dependabot 0, secret 0, code scanning 2 (Scorecard, thật).
 
 - 05/12/2026 - Phiếu HD-0007 (agent-scan, nhánh `refactor/hd-0007-tsumind`): đổi tên TsuDEV → TsuMIND, tên hiển thị "TsuScan",
   định danh `com.tsumind.tsuscan`, host `scan.tsumind.com`, `allowlist-legacy.txt`, cổng `check-naming` nghiêm ngặt trong CI, sinh lại
