@@ -14,7 +14,7 @@
   ],
   "local_network": false,
   "allow_open_in_browser": [
-    "tsuscan.tsumind.com"
+    "scan.tsumind.com"
   ],
   "exceptions": [],
   "os_components": [],

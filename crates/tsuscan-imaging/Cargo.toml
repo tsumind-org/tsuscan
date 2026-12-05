@@ -1,6 +1,6 @@
 [package]
 name = "tsuscan-imaging"
-description = "Lõi xử lý ảnh Tsu Scan: giải mã, dò mép, nắn phối cảnh, bộ lọc"
+description = "Lõi xử lý ảnh TsuScan: giải mã, dò mép, nắn phối cảnh, bộ lọc"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

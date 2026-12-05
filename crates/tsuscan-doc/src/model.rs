@@ -182,7 +182,7 @@ pub struct Metadata {
 }
 
 /// Tên phần mềm ghi vào Creator/Producer.
-pub const PRODUCER: &str = concat!("Tsu Scan ", env!("CARGO_PKG_VERSION"));
+pub const PRODUCER: &str = concat!("TsuScan ", env!("CARGO_PKG_VERSION"));
 
 /// Tài liệu nhiều trang.
 #[derive(Debug, Clone, Default)]

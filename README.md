@@ -1,7 +1,7 @@
-# Tsu Scan
+# TsuScan
 
 **Quét tài liệu chuyên nghiệp, xử lý hoàn toàn trên thiết bị, OCR tiếng Việt, dữ liệu chỉ ở máy của bạn.**
-Một sản phẩm của [TsuDEV](https://tsudev.com). *English below.*
+Một sản phẩm của [TsuMIND](https://tsumind.com). *English below.*
 
 > Trạng thái: đang xây dựng (P5 - khung app). Kế hoạch: [`docs/PLAN.md`](docs/PLAN.md).
 
@@ -26,11 +26,11 @@ Nền tảng theo giai đoạn: Windows + Android trước; Linux, web, iOS, mac
 
 ## English
 
-**Tsu Scan** is a free, open-source document scanner: on-device edge detection, dewarping, filters and Vietnamese +
+**TsuScan** is a free, open-source document scanner: on-device edge detection, dewarping, filters and Vietnamese +
 English OCR, searchable PDF export, real scanner support on desktop. No account, no server: data stays on your devices,
 synced directly over the local network and backed up to encrypted `.tsubak` files. Status: in
 development, see [`docs/PLAN.md`](docs/PLAN.md) (Vietnamese).
 
 ## Giấy phép
 
-[AGPL-3.0-only](LICENSE). Tên "Tsu Scan", "TsuDEV" và logo không thuộc phạm vi giấy phép, xem [`NOTICE`](NOTICE).
+[AGPL-3.0-only](LICENSE). Tên "TsuScan", "TsuMIND" và logo không thuộc phạm vi giấy phép, xem [`NOTICE`](NOTICE).

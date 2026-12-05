@@ -1,6 +1,6 @@
 [package]
 name = "tsuscan_ffi"
-description = "Cầu Rust ↔ Flutter của Tsu Scan (flutter_rust_bridge): kho, ảnh trang, khóa app, tìm kiếm"
+description = "Cầu Rust ↔ Flutter của TsuScan (flutter_rust_bridge): kho, ảnh trang, khóa app, tìm kiếm"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

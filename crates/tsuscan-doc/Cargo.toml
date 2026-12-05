@@ -1,6 +1,6 @@
 [package]
 name = "tsuscan-doc"
-description = "Tài liệu Tsu Scan: ghi PDF có lớp chữ (PDF/A-2b, AES-256), xuất DOCX/XLSX/TXT/Markdown/ảnh, nhập PDF/ảnh, che thông tin, chữ ký, mã vạch"
+description = "Tài liệu TsuScan: ghi PDF có lớp chữ (PDF/A-2b, AES-256), xuất DOCX/XLSX/TXT/Markdown/ảnh, nhập PDF/ảnh, che thông tin, chữ ký, mã vạch"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

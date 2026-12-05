@@ -1,4 +1,4 @@
-# Mô hình đe dọa - Tsu Scan
+# Mô hình đe dọa - TsuScan
 
 > Cập nhật: 04/12/2026 (SYN1: bỏ máy chủ + tài khoản, ADR-0013 thay ADR-0003). Sao lưu `.tsubak` (P8) và đồng bộ
 > TsuLink (P9) bổ sung biện pháp + kiểm chứng khi làm. Quyết định liên quan: ADR-0002 (xử lý trên máy), ADR-0009 (kho

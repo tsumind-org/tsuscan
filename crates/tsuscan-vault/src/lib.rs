@@ -1,4 +1,4 @@
-//! Kho dữ liệu + mật mã của Tsu Scan (P4). Quyết định thiết kế: `docs/adr/0009-*`.
+//! Kho dữ liệu + mật mã của TsuScan (P4). Quyết định thiết kế: `docs/adr/0009-*`.
 //!
 //! - [`envelope`]: phong bì v1 cho bản ghi và khóa bọc; [`stream`]: tệp trang mã hóa luồng v1.
 //! - [`key`]: khóa 32 byte tự xóa; [`keys`]: Argon2id, 24 từ, bọc MK/DK/FK/AK.

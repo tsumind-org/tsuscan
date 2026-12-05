@@ -1,4 +1,4 @@
-"""Sinh MASTER logo Tsu Scan từ ảnh gốc duy nhất (BRAND_ASSETS.md mục 15).
+"""Sinh MASTER logo TsuScan từ ảnh gốc duy nhất (BRAND_ASSETS.md mục 15).
 
     assets/brand/source/original/logo-tsuscan.png   ảnh gốc chủ dự án giao (1408x768: ô bo góc nền navy, cú + tia quét,
                                                      dấu ✦ ở góc) - BẤT BIẾN, SHA-256 ghi trong assets/brand/README.md

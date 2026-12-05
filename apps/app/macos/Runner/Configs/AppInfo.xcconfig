@@ -5,10 +5,10 @@
 // 'flutter create' template.
 
 // The application's name. By default this is also the title of the Flutter window.
-PRODUCT_NAME = Tsu Scan
+PRODUCT_NAME = TsuScan
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.tsudev.tsuscan
+PRODUCT_BUNDLE_IDENTIFIER = com.tsumind.tsuscan
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 TsuDEV. AGPL-3.0-only.
+PRODUCT_COPYRIGHT = Copyright © 2026 TsuMIND. AGPL-3.0-only.

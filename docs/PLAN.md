@@ -1,4 +1,4 @@
-# KẾ HOẠCH TỔNG - Tsu Scan
+# KẾ HOẠCH TỔNG - TsuScan
 
 > Mỗi phase = **một phiên làm việc**. Cuối phase: cập nhật `logs/STATE.md`, viết phiếu `logs/handover/`,
 > nhả khóa `logs/LOCKS.md`, dừng mọi Monitor/tiến trình nền, cây làm việc sạch, rồi đóng phiên.
@@ -17,14 +17,14 @@ tiếp giữa các thiết bị qua mạng nội bộ (TsuLink) và sao lưu b�
 
 | Mục | Quyết định |
 | --- | --- |
-| Tên sản phẩm / thư mục / repo | "Tsu Scan" / `~/projects/tsuscan` (đổi từ `tsu-scan` ngày 18/11/2026 cho khớp tên repo) / `tsumind-org/tsuscan` (Public) |
+| Tên sản phẩm / thư mục / repo | "TsuScan" / `~/projects/tsuscan` (đổi từ `tsu-scan` ngày 18/11/2026 cho khớp tên repo) / `tsumind-org/tsuscan` (Public) |
 | Bảo vệ dữ liệu | Dữ liệu chỉ ở thiết bị, mã hóa khi lưu; OCR/AI trên thiết bị; mạng chỉ E1-E5 (`network-egress.json`); đồng bộ TsuLink nội bộ + `.tsubak` (ADR-0002, ADR-0013 thay ADR-0003 từ 04/12/2026) |
 | Máy tính | Đầy đủ: nhập tệp, webcam, **điều khiển máy scan thật** eSCL/SANE/WIA/TWAIN/ICA (ADR-0005, agent tự chọn theo ủy quyền) |
 | Phát hành di động | Android miễn phí (GitHub Releases + F-Droid); iOS viết sẵn mã, chờ tài khoản Apple; iPhone tạm dùng PWA |
 | Ngôn ngữ | Tiếng Việt (mặc định) + tiếng Anh, i18n từ ngày đầu (ADR-0006) |
 | Thứ tự nền tảng | Theo giai đoạn (`LANGUAGE_SELECTION.md` 5.3, thay thứ tự ADR-0001 mục 5 từ 02/12/2026): GĐ1 Android + Windows → GĐ2 Linux + Web/PWA → GĐ3 iOS + macOS; cổng chuyển ở `docs/ARCHITECTURE.md` mục 7 |
 | Giấy phép | AGPL-3.0-only (ADR-0004) |
-| Tên miền / mã app | `tsuscan.tsudev.com` / `com.tsudev.tsuscan`; gói `tsudev-tsuscan`, winget `tsudev.TsuScan` |
+| Tên miền / mã app | `scan.tsumind.com` / `com.tsumind.tsuscan`; gói `tsuscan`, winget `tsumind.TsuScan` (`NAMING_CONVENTION.md` mục 3.4, phiếu HD-0007) |
 | Phân loại dữ liệu | **D3** (CCCD, hợp đồng, giấy tờ nhà đất, hồ sơ y tế) ⇒ rà soát bảo mật bắt buộc mỗi phase đụng dữ liệu |
 | Chi phí | 0 đồng: GitHub Public (Actions, CodeQL, Releases), Cloudflare Pages cho website tĩnh; không máy chủ dữ liệu (ADR-0013) |
 
@@ -37,7 +37,7 @@ tiếp giữa các thiết bị qua mạng nội bộ (TsuLink) và sao lưu b�
 | P2 | AI trên máy + OCR `crates/tsuscan-ml` | Suy luận ONNX bằng `tract` (Rust thuần, hợp F-Droid): phân đoạn tài liệu, làm phẳng trang cong, tách 2 trang sách, xóa ngón tay; OCR vi+en chọn bằng đo CER trên bộ mẫu tiếng Việt (ứng viên: PaddleOCR PP-OCR, VietOCR, Tesseract 5); bố cục (đoạn, bảng), hướng chữ; mô hình tải về có checksum + chữ ký |
 | P3 | Tài liệu + xuất `crates/tsuscan-doc` | PDF có lớp chữ ẩn tìm được, PDF/A-2b, nén thông minh (JPEG thuần Rust thay MozJPEG, đen trắng CCITT G4, không JBIG2 - ADR-0008), PDF mật khẩu AES-256, DOCX/XLSX/TXT/Markdown/JPEG/PNG/WebP; nhập PDF/ảnh/HEIC; che thông tin xóa hẳn dữ liệu; chữ ký; đọc QR/mã vạch; fuzz bộ đọc PDF |
 | P4 | Kho dữ liệu + mật mã `crates/tsuscan-vault` | SQLite mã hóa (SQLite3MultipleCiphers), lược đồ tài liệu/trang/thư mục/nhãn, FTS5 không dấu trên chữ OCR, tệp trang mã hóa luồng XChaCha20-Poly1305, phân cấp khóa + 24 từ khôi phục, HLC, vector đối chiếu `conformance/`, `docs/THREAT_MODEL.md` |
-| P5 | Khung app Flutter `apps/app` | Cầu `flutter_rust_bridge`, build 5 đích + web, i18n vi/en, token thiết kế TsuDEV Sáng/Tối, điều hướng (Tài liệu · Quét · Tìm kiếm · Cài đặt), khóa app PIN/sinh trắc, thư viện tài liệu, thư mục/nhãn, tìm không dấu |
+| P5 | Khung app Flutter `apps/app` | Cầu `flutter_rust_bridge`, build 5 đích + web, i18n vi/en, token thiết kế TsuMIND Sáng/Tối, điều hướng (Tài liệu · Quét · Tìm kiếm · Cài đặt), khóa app PIN/sinh trắc, thư viện tài liệu, thư mục/nhãn, tìm không dấu |
 | P6 | Quét bằng camera (Android trước) | Xem trước dò mép thời gian thực, tự chụp khi ổn định, chụp loạt, chế độ Tài liệu/Sách/CCCD 2 mặt/Danh thiếp/Bảng trắng/Ảnh/QR, đèn, nhập từ thư viện; quyền tối thiểu; chạy thật trên máy Android qua adb |
 | P7a | Tổ chức trang + thùng rác | Kho v2: thùng rác 30 ngày (khôi phục, tự dọn), xoay trang, chèn/sắp xếp/xóa trang, chuyển trang giữa tài liệu (mã hóa lại bằng DK đích), ghép/tách tài liệu; kính lúp khi kéo góc |
 | P7b | Chú thích + chữ ký + che | Bút/đánh dấu/văn bản, chữ ký tay lưu sẵn (mã hóa trong kho), che xóa hẳn điểm ảnh + chữ OCR trong app |
@@ -46,8 +46,8 @@ tiếp giữa các thiết bị qua mạng nội bộ (TsuLink) và sao lưu b�
 | SYN1 | Dữ liệu chỉ ở thiết bị (phiếu SYN1 + NB1R) | Checklist ở mục "Phase SYN1" dưới bảng: ADR-0013 thay ADR-0003, `network-egress.json` + cổng 5f đạt, PLAN/ARCHITECTURE/THREAT_MODEL/FEATURES/README/SECURITY/AGENTS bỏ máy chủ + tài khoản |
 | P8 | Sao lưu `.tsubak` (ADR-0013 mục 2.3, thay "máy chủ sync-api") | Crate `tsubak` (repo tsulink, ghim thẻ + commit, `cargo deny` cho phép nguồn) vào `tsuscan-ffi`; xuất toàn kho ra `.tsubak` định dạng mở (JSON + ảnh trang), mã hóa mặc định BẬT (tắt phải xác nhận); nhập = gộp theo id + HLC trong một giao dịch, sai mật khẩu/tệp hỏng ⇒ kho không đổi; tiến độ + hủy; nút "Xuất dữ liệu" ở Cài đặt; bộ đọc có giới hạn + đích fuzz; test `LOCAL_SYNC.md` mục 10 (xuất ⇒ nhập máy khác khớp từng byte, sai mật khẩu); quyết gỡ/giữ `KeyBackup`/24 từ (gỡ ⇒ cùng PR với `conformance/`); phiếu rà soát bảo mật |
 | P9 | Đồng bộ TsuLink trong app (ADR-0013 mục 2.4, thay "đồng bộ qua máy chủ") | `tsulink` vào `tsuscan-ffi`, `RowStore` trên kho SQLite3MC + `FileProvider` tệp trang mã hóa; ghép đôi QR/so 6 số, mTLS ghim, chỉ địa chỉ nội bộ, chỉ nghe khi mở màn (10 phút), đòi mở khóa app; LWW theo HLC + bia mộ thắng; hội tụ MK giữa máy đã ghép đôi (giao thức + vector chốt trong phiếu rà soát); màn chung `tsumind_ui` (phiếu TL3); danh sách thiết bị xem/xóa, tự gỡ sau 180 ngày; Android `CHANGE_WIFI_MULTICAST_STATE` + `MulticastLock`, `local_network: true`; đủ test `LOCAL_SYNC.md` mục 10; 👤 thử thật Android ⇄ Windows qua Wi-Fi |
-| P10 | Bản máy tính - Windows (GĐ1) | Bố cục desktop (kéo thả, phím tắt, nhiều cột), webcam, thư mục theo dõi, máy scan thật `crates/tsuscan-scanner` (eSCL mọi OS + Android, WIA 2.0, TWAIN 2.x 64-bit), CLI `tsuscan ocr/pdf`, menu chuột phải "OCR bằng Tsu Scan". SANE (Linux) sang GĐ2, ICA (macOS) sang GĐ3 - mã backend để sẵn sau `cfg`, không thêm job CI mới (5.3 điểm 3) |
-| P11 | Website sản phẩm `tsuscan.tsumind.com` (GĐ1) | `apps/site` Astro tĩnh trên Cloudflare Pages (token ADR-0003 bộ quy ước), bố cục đúng `docs/ARCHITECTURE.md` mục 8 (hero chạy thử trước/sau); đủ khối bắt buộc `PRODUCT_POLICY.md` 5.1 điểm 4 (hero có hình, tính năng, nền tảng + tải về ghi giai đoạn, bảo mật/riêng tư, FAQ, nhật ký phiên bản, `/privacy`, `/terms`, hệ sinh thái); điểm 5: LCP ≤ 2,5 s, JS ≤ 170 KB, CSP/HSTS/nosniff/`frame-ancestors 'none'`/Permissions-Policy, canonical, OG, sitemap, hreflang vi/en, JSON-LD `SoftwareApplication`; TypeScript `strict` + `noUncheckedIndexedAccess`, `astro check` cảnh báo = lỗi; thẻ ở `tsumind.com/apps`; xong trước P12. **Web/PWA `/app` (lõi Rust WASM, IndexedDB chỉ giữ bản mã) chuyển sang GĐ2** |
+| P10 | Bản máy tính - Windows (GĐ1) | Bố cục desktop (kéo thả, phím tắt, nhiều cột), webcam, thư mục theo dõi, máy scan thật `crates/tsuscan-scanner` (eSCL mọi OS + Android, WIA 2.0, TWAIN 2.x 64-bit), CLI `tsuscan ocr/pdf`, menu chuột phải "OCR bằng TsuScan". SANE (Linux) sang GĐ2, ICA (macOS) sang GĐ3 - mã backend để sẵn sau `cfg`, không thêm job CI mới (5.3 điểm 3) |
+| P11 | Website sản phẩm `scan.tsumind.com` (GĐ1) | `apps/site` Astro tĩnh trên Cloudflare Pages (token ADR-0003 bộ quy ước), bố cục đúng `docs/ARCHITECTURE.md` mục 8 (hero chạy thử trước/sau); đủ khối bắt buộc `PRODUCT_POLICY.md` 5.1 điểm 4 (hero có hình, tính năng, nền tảng + tải về ghi giai đoạn, bảo mật/riêng tư, FAQ, nhật ký phiên bản, `/privacy`, `/terms`, hệ sinh thái); điểm 5: LCP ≤ 2,5 s, JS ≤ 170 KB, CSP/HSTS/nosniff/`frame-ancestors 'none'`/Permissions-Policy, canonical, OG, sitemap, hreflang vi/en, JSON-LD `SoftwareApplication`; TypeScript `strict` + `noUncheckedIndexedAccess`, `astro check` cảnh báo = lỗi; thẻ ở `tsumind.com/apps`; xong trước P12. **Web/PWA `/app` (lõi Rust WASM, IndexedDB chỉ giữ bản mã) chuyển sang GĐ2** |
 | DP-0003 | Cổng phiên bản + cập nhật một chạm (phiếu DP-0003, trước P12) | `APP_INTEGRITY.md` mục 2 + 2.6 + 2.7: kiểm bản kê có chữ ký, modal khoá bản cũ, huy hiệu vàng/đỏ, "Cập nhật ngay" tự tải + kiểm chữ ký + cài ngầm theo người dùng + mở lại (Windows; Android mở Google Play) + test năm ca (a)-(e); `app-integrity.json` (`install_scope: "per-user"`, `silent_update`, `update_gate`); dữ liệu đúng `docs/ARCHITECTURE.md` mục 7.1 (`INSTALL_LOCATIONS.md`), test đường dẫn ra `TsuMIND\TsuScan` |
 | P12 | Phát hành + kênh cài | Release ký, SBOM, chứng thực nguồn gốc; APK (reproducible, metadata F-Droid), bộ cài Windows x64 theo người dùng (không UAC); Scoop, PR winget (`Scope: user`); dmg/brew/deb/rpm/AppImage ⏸ (ADR-0009 bộ quy ước, ADR-0012); trình cập nhật kiểm chữ ký; Release NHÁP + job VirusTotal dùng chung (`tsumind-org/.github` `virustotal.yml`), sạch mới công bố (phiếu AV1); khoá ký tự quản đầu tiên (updater, minisign mô hình) ghi vân tay vào `app-integrity.json`, đổi khoá/đổi tên sau này ⇒ tuyên bố liên tục khoá `docs/key-continuity/` (`DISTRIBUTION_TRUST.md` 2.1, phiếu DP-0005) (cần 👤 khóa ký Android) |
 | P13 | Kiểm định bảo mật + 1.0 | Rà soát mô hình đe dọa, OWASP MASVS-L2, fuzz dài, ZAP cho API/web, đối chiếu Luật Bảo vệ dữ liệu cá nhân, Luật An ninh mạng và chính sách Google Play/Microsoft Store/App Store hiện hành; phát hành 1.0.0 |
@@ -66,11 +66,11 @@ Android đi trước vì camera là luồng cốt lõi và phát hành miễn ph
 - [x] `network-egress.json` khai đúng (E2 mô hình còn lệch `huggingface.co` - ghi ADR-0013 2.2 + AGENTS B.4); cổng 5f đạt
 - [x] PLAN: mục tiêu, ràng buộc, P8 = `.tsubak`, P9 = TsuLink, việc chủ dự án
 - [x] ARCHITECTURE, THREAT_MODEL, FEATURES, README, SECURITY, AGENTS (B.1, B.3, B.4, B.5) bỏ máy chủ + tài khoản
-- [x] Phiếu trao đổi tới tsudev-ui-flutter (TL3: màn chung nhận giao diện trừu tượng cho app có lõi Rust riêng)
+- [x] Phiếu trao đổi tới tsumind-ui-flutter (TL3: màn chung nhận giao diện trừu tượng cho app có lõi Rust riêng)
 - [x] Kết quả phiếu SYN1 (hàng tsuscan) + NB1R; STATE
 
 Tiêu chí: `./scripts/check-standards.sh` đạt (gồm 5f), không còn chữ "đồng bộ đám mây/máy chủ giữ bản mã/đăng nhập
-tsudev" trong tài liệu công khai của repo (trừ ADR lịch sử), PR gộp.
+tsudev" trong tài liệu công khai của repo (trừ ADR lịch sử), PR gộp. <!-- TMNC-EXCEPTION: trích nguyên văn tiêu chí đã đạt -->
 
 ## Phase S1 - Gia cố ngôn ngữ mạnh 5.2
 
@@ -100,6 +100,6 @@ Tiêu chí: 9 đích fuzz chạy 0 lỗi, CI xanh, PR gộp (PR thêm workflow �
   Không còn token Workers/D1/R2 hay client OIDC: ADR-0013 bỏ máy chủ đồng bộ và tài khoản.
 - Thử thật đồng bộ TsuLink Android ⇄ Windows cùng Wi-Fi (P9).
 - Khóa ký Android giữ ngoại tuyến → secret Environment `release` (P12). Duyệt Environment `packages` khi phát hành APT.
-- Duyệt logo riêng (`BRAND_ASSETS.md` mục 15), tạm dùng logo TsuDEV.
+- Duyệt logo riêng (`BRAND_ASSETS.md` mục 15) - đã có logo riêng từ 04/12/2026.
 - Điện thoại Android bật gỡ lỗi USB/không dây cho P6 và P14.
 - Tùy chọn: tài khoản Apple Developer (99 USD/năm) nếu muốn lên App Store.

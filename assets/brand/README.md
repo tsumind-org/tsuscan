@@ -1,4 +1,4 @@
-# Bộ nhận diện Tsu Scan
+# Bộ nhận diện TsuScan
 
 Logo riêng của sản phẩm (BRAND_ASSETS.md mục 15): **cú + tia quét trên chồng giấy**, xanh lơ/xanh dương trên nền navy.
 Chủ dự án giao 04/12/2026. Khối "nhà làm" và liên kết về hệ sinh thái vẫn dùng logo TsuMIND (mục 15.5, mục 16).
@@ -50,7 +50,7 @@ màu. Giống kết luận của bộ TsuMIND; SVG chỉ có khi chủ dự án 
 | Dấu hiệu | Tệp | Dùng khi |
 | --- | --- | --- |
 | Dấu hiệu nền trong suốt | `dist/logo/tsuscan-mark{,-light}-{32..1024}.{avif,webp,png}` | Website, tài liệu, README (`-light` cho nền Sáng) |
-| Favicon + PWA | `dist/favicon/`: `favicon.ico` (16-256, 7 lớp), `favicon-{16,32,48,96}x*.png`, `apple-touch-icon.png` (180, nền liền), `android-chrome-*` (squircle), `maskable-*` (dấu hiệu 62% trên nền liền) | Website `tsuscan.tsumind.com` (P11) |
+| Favicon + PWA | `dist/favicon/`: `favicon.ico` (16-256, 7 lớp), `favicon-{16,32,48,96}x*.png`, `apple-touch-icon.png` (180, nền liền), `android-chrome-*` (squircle), `maskable-*` (dấu hiệu 62% trên nền liền) | Website `scan.tsumind.com` (P11) |
 | Cửa hàng | `dist/app-icon/tsuscan-app-icon-{256,512,1024}.png`, `google-play-icon-512.png` (vuông, không alpha) | Google Play, Microsoft Store |
 | Squircle trong suốt | `dist/app-icon/tsuscan-app-icon-squircle-*.png` | Trang tải, minh hoạ |
 | Windows | `dist/app-icon/tsuscan-app.ico` = `apps/app/windows/runner/resources/app_icon.ico` | `.exe`, lối tắt |

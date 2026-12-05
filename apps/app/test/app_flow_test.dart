@@ -83,7 +83,7 @@ void main() {
 
     lock.lock();
     await tester.pumpAndSettle();
-    expect(find.text('Tsu Scan đang khóa'), findsOneWidget);
+    expect(find.text('TsuScan đang khóa'), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('lock-pin-field')), '1111');
     await tester.tap(find.widgetWithText(FilledButton, 'Mở khóa'));
     await tester.pumpAndSettle();
@@ -91,7 +91,7 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('lock-pin-field')), '2468');
     await tester.tap(find.widgetWithText(FilledButton, 'Mở khóa'));
     await tester.pumpAndSettle();
-    expect(find.text('Tsu Scan đang khóa'), findsNothing);
+    expect(find.text('TsuScan đang khóa'), findsNothing);
   });
 
   testWidgets('màn khóa che cả hộp thoại đang mở (hộp thoại ở Navigator gốc)', (tester) async {
@@ -113,7 +113,7 @@ void main() {
     await settings.setLockEnabled(true);
     lock.lock();
     await tester.pumpAndSettle();
-    expect(find.text('Tsu Scan đang khóa'), findsOneWidget);
+    expect(find.text('TsuScan đang khóa'), findsOneWidget);
     // Hộp thoại vẫn giữ trạng thái phía dưới nhưng không chạm được và không lộ ra trình đọc màn hình.
     expect(find.byType(AlertDialog), findsOneWidget);
     expect(find.byType(AlertDialog).hitTestable(), findsNothing);
@@ -124,7 +124,7 @@ void main() {
         .evaluate()
         .where((e) => e.renderObject?.debugSemantics?.attached ?? false);
     expect(live, isEmpty);
-    expect(find.bySemanticsLabel(RegExp('Tsu Scan đang khóa')), findsWidgets);
+    expect(find.bySemanticsLabel(RegExp('TsuScan đang khóa')), findsWidgets);
     semantics.dispose();
   });
 

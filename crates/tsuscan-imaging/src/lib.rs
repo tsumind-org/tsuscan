@@ -1,4 +1,4 @@
-//! Lõi xử lý ảnh Tsu Scan.
+//! Lõi xử lý ảnh TsuScan.
 //!
 //! - [`decode`]: giải mã JPEG/PNG/WebP có giới hạn tài nguyên + hướng EXIF.
 //! - [`geometry`]: tứ giác, homography, IoU.

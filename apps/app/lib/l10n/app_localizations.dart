@@ -95,7 +95,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Tsu Scan'**
+  /// **'TsuScan'**
   String get appTitle;
 
   /// No description provided for @navLibrary.
@@ -581,7 +581,7 @@ abstract class AppLocalizations {
   /// No description provided for @lockTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Tsu Scan đang khóa'**
+  /// **'TsuScan đang khóa'**
   String get lockTitle;
 
   /// No description provided for @lockEnterPin.
@@ -605,7 +605,7 @@ abstract class AppLocalizations {
   /// No description provided for @lockBiometricReason.
   ///
   /// In vi, this message translates to:
-  /// **'Mở khóa Tsu Scan'**
+  /// **'Mở khóa TsuScan'**
   String get lockBiometricReason;
 
   /// No description provided for @lockWrongPin.
@@ -779,7 +779,7 @@ abstract class AppLocalizations {
   /// No description provided for @scanPermissionDenied.
   ///
   /// In vi, this message translates to:
-  /// **'Tsu Scan chưa được phép dùng camera. Bật quyền Camera cho Tsu Scan trong Cài đặt của máy rồi thử lại, hoặc nhập ảnh có sẵn.'**
+  /// **'TsuScan chưa được phép dùng camera. Bật quyền Camera cho TsuScan trong Cài đặt của máy rồi thử lại, hoặc nhập ảnh có sẵn.'**
   String get scanPermissionDenied;
 
   /// No description provided for @scanOpenSettings.
@@ -1679,7 +1679,7 @@ abstract class AppLocalizations {
   /// No description provided for @ocrModelsIntro.
   ///
   /// In vi, this message translates to:
-  /// **'Tsu Scan nhận dạng chữ ngay trên máy: ảnh và chữ không gửi đi đâu. Cần tải một lần các mô hình dưới đây; tệp được kiểm tra toàn vẹn (SHA-256) trước khi dùng.'**
+  /// **'TsuScan nhận dạng chữ ngay trên máy: ảnh và chữ không gửi đi đâu. Cần tải một lần các mô hình dưới đây; tệp được kiểm tra toàn vẹn (SHA-256) trước khi dùng.'**
   String get ocrModelsIntro;
 
   /// No description provided for @ocrModelsTotal.

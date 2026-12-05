@@ -1,11 +1,11 @@
 {
-    "name": "Tsu Scan",
-    "short_name": "Tsu Scan",
+    "name": "TsuScan",
+    "short_name": "TsuScan",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0F243F",
     "theme_color": "#0F243F",
-    "description": "Tsu Scan - quét tài liệu xử lý trên thiết bị, OCR tiếng Việt, đồng bộ E2EE.",
+    "description": "TsuScan - quét tài liệu xử lý trên thiết bị, OCR tiếng Việt, đồng bộ E2EE.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

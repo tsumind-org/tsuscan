@@ -1,4 +1,4 @@
-package com.tsudev.tsuscan
+package com.tsumind.tsuscan
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -14,7 +14,7 @@ class MainActivity : FlutterFragmentActivity() {
         super.configureFlutterEngine(flutterEngine)
         // Kênh hệ thống tối thiểu: chỉ mở trang thông tin app của CHÍNH app này (bật lại quyền camera đã bị từ chối
         // hẳn). Không cần quyền nào, không nhận tham số từ Dart.
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.tsudev.tsuscan/system")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.tsumind.tsuscan/system")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "openAppSettings" -> {

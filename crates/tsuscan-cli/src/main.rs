@@ -17,7 +17,7 @@ use tsuscan_imaging::{Quad, decode, detect};
 #[command(
     name = "tsuscan",
     version,
-    about = "CLI dev của Tsu Scan (lõi ảnh + AI trên máy + tài liệu)"
+    about = "CLI dev của TsuScan (lõi ảnh + AI trên máy + tài liệu)"
 )]
 struct Cli {
     #[command(subcommand)]

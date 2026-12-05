@@ -101,7 +101,7 @@ pub fn open(key: &Key32, kind: Kind, context: &[u8], data: &[u8]) -> Result<Zero
         return Err(VaultError::Format("phong bì quá ngắn"));
     }
     if data[..2] != MAGIC {
-        return Err(VaultError::Format("không phải phong bì Tsu Scan"));
+        return Err(VaultError::Format("không phải phong bì TsuScan"));
     }
     if data[2] != VERSION {
         return Err(VaultError::Format("phiên bản phong bì không hỗ trợ"));

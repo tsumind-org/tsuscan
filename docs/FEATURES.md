@@ -1,10 +1,10 @@
-# MA TRẬN TÍNH NĂNG - Tsu Scan
+# MA TRẬN TÍNH NĂNG - TsuScan
 
 Chọn lọc từ 10 app tham chiếu (chỉ học **tính năng và cách làm**, không chép mã, giao diện, tên hay tài sản của họ):
 AS Adobe Scan · ML Microsoft Lens · CS CamScanner · AN Apple Notes · GS Genius Scan · GD Google Drive ·
 SS Samsung Notes · SB Scanbot · CS2 Clear Scan · VF vFlat.
 
-Cột "Phase" là phase hiện thực. "+" = Tsu Scan làm hơn app tham chiếu.
+Cột "Phase" là phase hiện thực. "+" = TsuScan làm hơn app tham chiếu.
 
 ## 1. Chụp
 

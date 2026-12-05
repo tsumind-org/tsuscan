@@ -1,6 +1,6 @@
 {
   "@@locale": "vi",
-  "appTitle": "Tsu Scan",
+  "appTitle": "TsuScan",
   "navLibrary": "Tài liệu",
   "navScan": "Quét",
   "navSearch": "Tìm kiếm",
@@ -177,11 +177,11 @@
   "pinHint": "4-12 chữ số",
   "pinMismatch": "Hai lần nhập không khớp",
   "pinInvalid": "Mã PIN gồm 4-12 chữ số",
-  "lockTitle": "Tsu Scan đang khóa",
+  "lockTitle": "TsuScan đang khóa",
   "lockEnterPin": "Nhập mã PIN",
   "lockUnlock": "Mở khóa",
   "lockUseBiometric": "Dùng sinh trắc học",
-  "lockBiometricReason": "Mở khóa Tsu Scan",
+  "lockBiometricReason": "Mở khóa TsuScan",
   "lockWrongPin": "Sai mã PIN ({count} lần)",
   "@lockWrongPin": {
     "placeholders": {
@@ -256,7 +256,7 @@
   "scanModeBusinessCard": "Danh thiếp",
   "scanModeWhiteboard": "Bảng trắng",
   "scanModePhoto": "Ảnh",
-  "scanPermissionDenied": "Tsu Scan chưa được phép dùng camera. Bật quyền Camera cho Tsu Scan trong Cài đặt của máy rồi thử lại, hoặc nhập ảnh có sẵn.",
+  "scanPermissionDenied": "TsuScan chưa được phép dùng camera. Bật quyền Camera cho TsuScan trong Cài đặt của máy rồi thử lại, hoặc nhập ảnh có sẵn.",
   "scanOpenSettings": "Mở Cài đặt",
   "scanModeBook": "Sách",
   "scanModeCodes": "QR/mã vạch",
@@ -579,7 +579,7 @@
   },
   "settingsAutoOcr": "Tự nhận dạng sau khi quét",
   "settingsAutoOcrBody": "Nhận dạng chữ ngay sau khi lưu bản quét (cần mô hình).",
-  "ocrModelsIntro": "Tsu Scan nhận dạng chữ ngay trên máy: ảnh và chữ không gửi đi đâu. Cần tải một lần các mô hình dưới đây; tệp được kiểm tra toàn vẹn (SHA-256) trước khi dùng.",
+  "ocrModelsIntro": "TsuScan nhận dạng chữ ngay trên máy: ảnh và chữ không gửi đi đâu. Cần tải một lần các mô hình dưới đây; tệp được kiểm tra toàn vẹn (SHA-256) trước khi dùng.",
   "ocrModelsTotal": "Dung lượng cần tải: {size}",
   "@ocrModelsTotal": {
     "placeholders": {

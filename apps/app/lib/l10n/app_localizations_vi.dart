@@ -10,7 +10,7 @@ class AppLocalizationsVi extends AppLocalizations {
   AppLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
-  String get appTitle => 'Tsu Scan';
+  String get appTitle => 'TsuScan';
 
   @override
   String get navLibrary => 'Tài liệu';
@@ -289,7 +289,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pinInvalid => 'Mã PIN gồm 4-12 chữ số';
 
   @override
-  String get lockTitle => 'Tsu Scan đang khóa';
+  String get lockTitle => 'TsuScan đang khóa';
 
   @override
   String get lockEnterPin => 'Nhập mã PIN';
@@ -301,7 +301,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get lockUseBiometric => 'Dùng sinh trắc học';
 
   @override
-  String get lockBiometricReason => 'Mở khóa Tsu Scan';
+  String get lockBiometricReason => 'Mở khóa TsuScan';
 
   @override
   String lockWrongPin(int count) {
@@ -410,7 +410,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get scanPermissionDenied =>
-      'Tsu Scan chưa được phép dùng camera. Bật quyền Camera cho Tsu Scan trong Cài đặt của máy rồi thử lại, hoặc nhập ảnh có sẵn.';
+      'TsuScan chưa được phép dùng camera. Bật quyền Camera cho TsuScan trong Cài đặt của máy rồi thử lại, hoặc nhập ảnh có sẵn.';
 
   @override
   String get scanOpenSettings => 'Mở Cài đặt';
@@ -916,7 +916,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get ocrModelsIntro =>
-      'Tsu Scan nhận dạng chữ ngay trên máy: ảnh và chữ không gửi đi đâu. Cần tải một lần các mô hình dưới đây; tệp được kiểm tra toàn vẹn (SHA-256) trước khi dùng.';
+      'TsuScan nhận dạng chữ ngay trên máy: ảnh và chữ không gửi đi đâu. Cần tải một lần các mô hình dưới đây; tệp được kiểm tra toàn vẹn (SHA-256) trước khi dùng.';
 
   @override
   String ocrModelsTotal(String size) {
