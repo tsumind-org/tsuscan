@@ -9,5 +9,3 @@ scripts/check-standards.sh:
 scripts/sync-standards.sh:
 # Dữ liệu đo OCR: dòng chữ đã in trong ảnh mẫu testdata/ocr-vi (đổi chữ ⇒ lệch ảnh, sai CER). Tên miền giả, không phải liên kết.
 testdata/ocr-vi/corpus.txt:
-# NOTICE: dòng bản quyền/nhãn hiệu là phần của chủ dự án (ADR-0023 bộ quy ước) - đổi sang TsuMIND ở PR riêng chờ chủ dự án duyệt; gỡ dòng này cùng PR đó.
-NOTICE:
