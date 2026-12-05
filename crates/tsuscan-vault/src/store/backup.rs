@@ -31,7 +31,7 @@ use serde::{Deserialize, Serialize};
 use unicode_normalization::UnicodeNormalization;
 use zeroize::{Zeroize, Zeroizing};
 
-pub use tsubak::{CancelToken, Fault, Info, MIN_PASSWORD_LENGTH};
+pub use tsubak::{CancelToken, Error as TsubakError, Fault, Info, MIN_PASSWORD_LENGTH};
 
 use super::{
     MAX_ANNOTATION_BYTES, MAX_FILE_BYTES, MAX_SIGNATURE_BYTES, Vault, insert_file_row, new_id,

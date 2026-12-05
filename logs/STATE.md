@@ -51,9 +51,18 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| (trống - bước kế: P8 `.tsubak`) | | |
+| P8 `.tsubak` - nhánh `feat/p8-tsubak` (mốc 1-2 xong, còn mốc 3 app + mốc 4 gỡ KeyBackup/ADR-0015/rà soát) | agent-scan | 05/12/2026 |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 05/12/2026 - P8 mốc 1-2 (agent-scan, nhánh `feat/p8-tsubak`, CHƯA PR): `tsuscan-vault/src/store/backup.rs` (mô hình JSON mở,
+  xuất `tsubak::write_file_with`, nhập gộp LWW-HLC một giao dịch, bia mộ cục bộ không hồi sinh, trần RAM 512 MiB chờ XD-0014),
+  `tests/backup.rs` 6 test; cầu `tsuscan-ffi/src/api/backup.rs` (`backupExport/Import` trả `Stream<BackupEvent>`,
+  `BackupCancelHandle`, `backupInspect`, 8 loại lỗi mới trong `ApiErrorKind`), đích fuzz `backup_json` + `fuzz/seeds/backup_json`.
+  Ghi chú quy tắc: bia mộ TRANG có HLC mới hơn thắng cả khi tài liệu ở máy kia được đổi tên sau (LWW từng bản ghi, ADR-0013 2.4).
+  Bước kế (mốc 3): Android không có hộp "Lưu thành" trong `file_selector` ⇒ cần `ACTION_CREATE_DOCUMENT` (kênh nền tảng, ghi
+  `.tsubak` vào thư mục tạm của app rồi chép luồng sang URI - tệp tạm đã mã hoá; nếu tắt mã hoá thì xoá ngay sau khi chép) hoặc gói
+  có `saveFile` theo luồng; Windows dùng `getSaveLocation`. Nhập: `openFile` (Android trả đường dẫn bộ nhớ đệm).
 
 - 05/12/2026 - Ủy quyền tự duyệt/gộp (agent-scan): chủ dự án nhắc lại ủy quyền toàn quyền duyệt/gộp. Máy đã khớp mẫu quyền
   (`ap-mau-quyen.py --kiem` thoát 0; XD-0008 `13.41.0`, XD-0009 `13.43.0` - phương án B). Tự duyệt + gộp qua `duyet-pr.py`: PR #25

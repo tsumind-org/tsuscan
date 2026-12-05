@@ -5,6 +5,7 @@
 
 import 'api.dart';
 import 'api/annotate.dart';
+import 'api/backup.dart';
 import 'api/error.dart';
 import 'api/library.dart';
 import 'api/ocr.dart';
@@ -28,6 +29,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     required super.portManager,
   });
 
+  CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_BackupCancelHandlePtr => wire
+      ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBackupCancelHandlePtr;
+
   CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_CapturedImagePtr => wire
       ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCapturedImagePtr;
 
@@ -36,6 +40,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_OcrEngineHandlePtr => wire
       ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandlePtr;
+
+  @protected
+  AnyhowException dco_decode_AnyhowException(dynamic raw);
+
+  @protected
+  BackupCancelHandle
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBackupCancelHandle(dynamic raw);
 
   @protected
   CapturedImage dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCapturedImage(
@@ -53,6 +64,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  BackupCancelHandle
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBackupCancelHandle(dynamic raw);
+
+  @protected
   CapturedImage dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCapturedImage(
     dynamic raw,
   );
@@ -68,6 +83,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  BackupCancelHandle dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBackupCancelHandle(
+    dynamic raw,
+  );
+
+  @protected
   CapturedImage dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCapturedImage(dynamic raw);
 
   @protected
@@ -75,6 +95,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   OcrEngineHandle dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandle(dynamic raw);
+
+  @protected
+  RustStreamSink<BackupEvent> dco_decode_StreamSink_backup_event_Sse(dynamic raw);
 
   @protected
   String dco_decode_String(dynamic raw);
@@ -86,7 +109,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ApiErrorKind dco_decode_api_error_kind(dynamic raw);
 
   @protected
+  BackupEvent dco_decode_backup_event(dynamic raw);
+
+  @protected
+  BackupInfoDto dco_decode_backup_info_dto(dynamic raw);
+
+  @protected
+  BackupMergeDto dco_decode_backup_merge_dto(dynamic raw);
+
+  @protected
+  BackupStage dco_decode_backup_stage(dynamic raw);
+
+  @protected
   bool dco_decode_bool(dynamic raw);
+
+  @protected
+  BackupMergeDto dco_decode_box_autoadd_backup_merge_dto(dynamic raw);
 
   @protected
   DocKindDto dco_decode_box_autoadd_doc_kind_dto(dynamic raw);
@@ -185,6 +223,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? dco_decode_opt_String(dynamic raw);
 
   @protected
+  BackupMergeDto? dco_decode_opt_box_autoadd_backup_merge_dto(dynamic raw);
+
+  @protected
   DocKindDto? dco_decode_opt_box_autoadd_doc_kind_dto(dynamic raw);
 
   @protected
@@ -239,6 +280,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BigInt dco_decode_usize(dynamic raw);
 
   @protected
+  AnyhowException sse_decode_AnyhowException(SseDeserializer deserializer);
+
+  @protected
+  BackupCancelHandle
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBackupCancelHandle(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   CapturedImage sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCapturedImage(
     SseDeserializer deserializer,
   );
@@ -250,6 +300,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   OcrEngineHandle sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandle(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  BackupCancelHandle
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBackupCancelHandle(
     SseDeserializer deserializer,
   );
 
@@ -269,6 +325,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  BackupCancelHandle sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBackupCancelHandle(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   CapturedImage sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCapturedImage(
     SseDeserializer deserializer,
   );
@@ -284,6 +345,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RustStreamSink<BackupEvent> sse_decode_StreamSink_backup_event_Sse(SseDeserializer deserializer);
+
+  @protected
   String sse_decode_String(SseDeserializer deserializer);
 
   @protected
@@ -293,7 +357,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ApiErrorKind sse_decode_api_error_kind(SseDeserializer deserializer);
 
   @protected
+  BackupEvent sse_decode_backup_event(SseDeserializer deserializer);
+
+  @protected
+  BackupInfoDto sse_decode_backup_info_dto(SseDeserializer deserializer);
+
+  @protected
+  BackupMergeDto sse_decode_backup_merge_dto(SseDeserializer deserializer);
+
+  @protected
+  BackupStage sse_decode_backup_stage(SseDeserializer deserializer);
+
+  @protected
   bool sse_decode_bool(SseDeserializer deserializer);
+
+  @protected
+  BackupMergeDto sse_decode_box_autoadd_backup_merge_dto(SseDeserializer deserializer);
 
   @protected
   DocKindDto sse_decode_box_autoadd_doc_kind_dto(SseDeserializer deserializer);
@@ -392,6 +471,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
+  BackupMergeDto? sse_decode_opt_box_autoadd_backup_merge_dto(SseDeserializer deserializer);
+
+  @protected
   DocKindDto? sse_decode_opt_box_autoadd_doc_kind_dto(SseDeserializer deserializer);
 
   @protected
@@ -446,6 +528,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BigInt sse_decode_usize(SseDeserializer deserializer);
 
   @protected
+  void sse_encode_AnyhowException(AnyhowException self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBackupCancelHandle(
+    BackupCancelHandle self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCapturedImage(
     CapturedImage self,
     SseSerializer serializer,
@@ -460,6 +551,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandle(
     OcrEngineHandle self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBackupCancelHandle(
+    BackupCancelHandle self,
     SseSerializer serializer,
   );
 
@@ -482,6 +579,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBackupCancelHandle(
+    BackupCancelHandle self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCapturedImage(
     CapturedImage self,
     SseSerializer serializer,
@@ -500,6 +603,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_StreamSink_backup_event_Sse(RustStreamSink<BackupEvent> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_String(String self, SseSerializer serializer);
 
   @protected
@@ -509,7 +615,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_api_error_kind(ApiErrorKind self, SseSerializer serializer);
 
   @protected
+  void sse_encode_backup_event(BackupEvent self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_backup_info_dto(BackupInfoDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_backup_merge_dto(BackupMergeDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_backup_stage(BackupStage self, SseSerializer serializer);
+
+  @protected
   void sse_encode_bool(bool self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_backup_merge_dto(BackupMergeDto self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_doc_kind_dto(DocKindDto self, SseSerializer serializer);
@@ -608,6 +729,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_backup_merge_dto(BackupMergeDto? self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_box_autoadd_doc_kind_dto(DocKindDto? self, SseSerializer serializer);
 
   @protected
@@ -672,6 +796,38 @@ class RustLibWire implements BaseWire {
 
   /// The symbols are looked up in [dynamicLibrary].
   RustLibWire(ffi.DynamicLibrary dynamicLibrary) : _lookup = dynamicLibrary.lookup;
+
+  void rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBackupCancelHandle(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBackupCancelHandle(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBackupCancelHandlePtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_tsuscan_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBackupCancelHandle',
+      );
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBackupCancelHandle =
+      _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBackupCancelHandlePtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBackupCancelHandle(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBackupCancelHandle(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBackupCancelHandlePtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_tsuscan_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBackupCancelHandle',
+      );
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBackupCancelHandle =
+      _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBackupCancelHandlePtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
 
   void rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCapturedImage(
     ffi.Pointer<ffi.Void> ptr,
