@@ -145,12 +145,15 @@ final class FakeBackupCancel implements BackupCancel {
   }
 }
 
+/// Cụm mở tệp sao lưu GIẢ dùng trong test (không phải bí mật thật).
+const kTestBackupPhrase = 'test-only-not-real-01';
+
 /// Sao lưu giả: ghi lại lời gọi; [password] đúng mới nhập được tệp mã hóa (logic thật test trong crate Rust).
 final class FakeBackup implements LibraryBackup {
   @override
   int minPasswordLength = 10;
   bool encrypted = true;
-  String password = 'mat-khau-dung-1';
+  String password = kTestBackupPhrase;
   bool blockUntilCancel = false;
   ApiError? failWith;
   final exports = <(String, String?)>[];

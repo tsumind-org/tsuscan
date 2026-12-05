@@ -40,6 +40,9 @@
   (6) AP3 (PWA, GĐ2) + AP2 (Apple, GĐ3). AM1 (agent tự merge PR của máy) hiệu lực ngay.
 - [x] S1 - Gia cố ngôn ngữ mạnh 5.2 (04/12/2026, PR #23, #24)
 - [ ] P8 - Sao lưu `.tsubak` (ADR-0013 mục 2.3)
+- [ ] **Phiếu HD-0048** (06/12/2026, ADR-0024 bộ quy ước): sync `v13.47.0` (PR riêng); gỡ ghi chú "chờ chủ dự án"; gộp PR #27 (`NOTICE`) làn C
+  `duyet-pr.py --da-ra --ra-doc-lap`; đổi check "Quy ước tsudev" → "Quy ước TsuMIND" đúng thứ tự (PR → 👤 [OWNER] `ruleset-mau.py --doi-check` → gộp);
+  đổi dòng bản quyền `tsudev` → `TsuMIND`. Làm ngay sau khi gộp PR #29 (P8), trước P11.
 - [ ] **P11 - Website sản phẩm `scan.tsumind.com`** - KẾ TIẾP sau P8 (chủ dự án duyệt 05/12/2026, ADR-0009 Website trước); lên mạng chờ 👤 token Cloudflare Pages
 - [ ] P9 - Đồng bộ TsuLink trong app (ADR-0013 mục 2.4; chờ màn chung TL3/HD-0005)
 - [ ] P10 - Bản máy tính + máy scan thật

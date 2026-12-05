@@ -144,9 +144,9 @@ void main() {
     expect(find.text('Mật khẩu không đúng.'), findsOneWidget);
     expect(platform.backupFiles.releases, 0);
 
-    await tester.enterText(field('Mật khẩu'), 'mat-khau-dung-1');
+    await tester.enterText(field('Mật khẩu'), kTestBackupPhrase);
     await submit(tester, 'Nhập');
-    expect(backup.imports.map((e) => e.$2), ['sai-mat-khau', 'mat-khau-dung-1']);
+    expect(backup.imports.map((e) => e.$2), ['sai-mat-khau', kTestBackupPhrase]);
     expect(find.text('Đã nhập: thêm 2, cập nhật 1, giữ nguyên 3'), findsOneWidget);
     expect(platform.backupFiles.releases, 1);
   });
