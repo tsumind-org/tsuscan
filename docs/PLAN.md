@@ -106,6 +106,8 @@ Tiêu chí: 9 đích fuzz chạy 0 lỗi, CI xanh, PR gộp (PR thêm workflow �
 - [x] Mốc 4 - Phiếu rà soát bảo mật P8 (`docs/security-reviews/20261205-p8-tsubak.md`), THREAT_MODEL, FEATURES, STATE
 - [ ] Nguồn/đích luồng: khi `tsubak` có nguồn đọc theo hàm + đích nhận theo hàm (phiếu XD gửi tsulink) ⇒ bỏ trần bộ nhớ
   tạm `MAX_BACKUP_PLAIN_BYTES` (bản đầu nạp ảnh vào RAM, không ghi bản rõ tạm ra đĩa)
+  - 06/12/2026: tsulink đã gộp XD-0014 (`69b5530`, PR #55), chờ thẻ `v0.13.0`. PR riêng: ghim thẻ, nhập qua
+    `read_file_into` + `Sink` cộng dồn `EntryInfo.size` trong `begin` ⇒ chặn bom nén trước byte đầu; xuất qua `write_file_from` + `Input`
 
 Tiêu chí: `cargo test --workspace`, `clippy -D warnings`, `cargo deny`, `flutter analyze --fatal-infos`, `flutter test`,
 fuzz `backup_json` 0 lỗi, cổng quy ước đạt, phiếu rà soát bảo mật, PR gộp.

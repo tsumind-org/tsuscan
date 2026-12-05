@@ -58,6 +58,12 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 06/12/2026 - P8 sửa theo CI + rà độc lập Opus (PR #29): cổng độ phủ `tsuscan_ffi` 84,11% → 89,10% (test cầu sao lưu, tách
+  `export_with`/`import_with`); GitGuardian báo nhầm hằng mật khẩu giả trong test Dart (đổi sang `kTestBackupPhrase`; sự cố cũ ở commit
+  `5c1ef45` cần 👤 đánh dấu "False positive" trên GitGuardian - check này không bắt buộc). Rà độc lập: dò vòng thư mục O(n) + phá vòng
+  thay vì từ chối, chặn tệp > 512 MiB trước khi đọc, `COALESCE` từng `SUM`, bỏ qua lỗi xoá tệp cũ sau commit, xuất không sao chép bộ
+  đệm; 3 test mới. Còn: Activity Android bị tạo lại khi đang mở hộp chọn tệp ⇒ Future Dart treo (sửa khi chạy thật Android).
+
 - 05/12/2026 - P8 mốc 4 (agent-scan, nhánh `feat/p8-tsubak`): ADR-0015 GỠ `KeyBackup`/`RecoveryPhrase`/`password_kek`/`KdfParams`,
   ngữ cảnh `mk|pw`/`mk|rec`/`ak`, `VaultError::{WeakPassword,KdfParams,RecoveryPhrase}`, `Vault::master_key()`; bỏ phụ thuộc
   `bip39`/`argon2`/`hkdf`/`sha2` của `tsuscan-vault`. `conformance/vault-v1.json` sinh lại: bỏ `argon2id`/`recovery`, phong bì
@@ -65,7 +71,7 @@
   hàng KEK, thêm hàng `.tsubak`; ghi "thay một phần" ở ADR-0009/0010, đóng ý ở ADR-0013 2.1. Phiếu rà soát
   `docs/security-reviews/20261205-p8-tsubak.md` (Đạt); THREAT_MODEL (T4 + MK không rời máy), FEATURES, CHANGELOG.
   Bước kế: PR P8 → CI xanh → tự duyệt/gộp (`duyet-pr.py`; có tệp mật mã + conformance ⇒ kiểm làn tệp nhạy cảm) → Phase P11 website (chủ dự án duyệt đưa lên trước P9). Mục cuối P8 (bỏ trần
-  `MAX_BACKUP_PLAIN_BYTES`) chờ XD-0014 ở tsulink - không chặn gộp. 👤 chạy thật xuất/nhập trên Android + Windows.
+  `MAX_BACKUP_PLAIN_BYTES`) + chặn bom nén khi nhập chờ XD-0014 (PHẢI xong trước P12) ở tsulink - không chặn gộp. 👤 chạy thật xuất/nhập trên Android + Windows.
 
 - 05/12/2026 - P8 mốc 3 (agent-scan, nhánh `feat/p8-tsubak`, CHƯA PR): Cài đặt ⇒ mục "Sao lưu" (Xuất/Nhập dữ liệu,
   `features/settings/backup_flow.dart`): mật khẩu ≥ `backupMinPasswordLength` nhập 2 lần, tắt mã hoá qua `confirmDanger` "ai có tệp sẽ

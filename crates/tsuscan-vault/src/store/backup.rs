@@ -39,7 +39,7 @@ use super::{
 };
 use crate::envelope::{self, Kind};
 use crate::error::{Result, VaultError};
-use crate::hlc::{Hlc, wall_now_ms};
+use crate::hlc::{Clock, Hlc, wall_now_ms};
 use crate::key::Key32;
 use crate::keys::{self, context};
 
@@ -587,8 +587,9 @@ impl Vault {
         let json = serde_json::to_vec_pretty(&model).map_err(|_| bad("không tuần tự hóa được mô hình"))?;
         let mut sources: Vec<(String, tsubak::Source)> = Vec::with_capacity(files.len() + 1);
         sources.push((DATA_PATH.to_owned(), tsubak::Source::Bytes(json)));
-        for (p, d) in files {
-            sources.push((p, tsubak::Source::Bytes(d.to_vec())));
+        for (p, mut d) in files {
+            // Chuyển bộ đệm (không sao chép) ⇒ đỉnh RAM không gấp đôi; bản trong `sources` được xóa sau khi ghi.
+            sources.push((p, tsubak::Source::Bytes(std::mem::take(&mut *d))));
         }
         let now = wall_now_ms() / 1000;
         let res = opts.with_control(Stage::Write, |ctl| {
@@ -608,7 +609,7 @@ impl Vault {
             "SELECT
                (SELECT COALESCE(SUM(f.plain_len), 0) FROM pages p JOIN files f ON f.id = p.file_id WHERE p.deleted = 0)
              + (SELECT COALESCE(SUM(plain_len), 0) FROM signatures WHERE deleted = 0)
-             + (SELECT COALESCE(SUM(LENGTH(ocr_blob)) + SUM(LENGTH(annotations)), 0) FROM pages WHERE deleted = 0)",
+             + (SELECT COALESCE(SUM(LENGTH(ocr_blob)), 0) + COALESCE(SUM(LENGTH(annotations)), 0) FROM pages WHERE deleted = 0)",
             [],
             |r| r.get(0),
         )?;
@@ -1197,9 +1198,78 @@ impl<'m> Merge<'m> {
         Ok(())
     }
 
-    /// Sau gộp: tài liệu/thư mục con của thư mục đã xóa lên gốc, từ chối chu trình thư mục, đánh lại thứ tự trang liên
+    /// Phá chu trình thư mục sinh ra khi gộp LWW từng dòng (máy A chuyển X vào Y, máy B chuyển Y vào X - cả hai hợp lệ
+    /// riêng lẻ). Mỗi vòng: thư mục có HLC lớn nhất (lần chuyển muộn nhất) lên gốc với HLC MỚI để thiết bị khác nhận cùng
+    /// kết quả. Duyệt tô màu O(n), kiểm hủy định kỳ. Trả dấu HLC mới nhất đã cấp (nếu có vòng).
+    fn break_folder_cycles(
+        tx: &Transaction<'_>,
+        clock: &mut Clock,
+        opts: &mut Options<'_>,
+    ) -> Result<Option<Hlc>> {
+        let rows: Vec<(String, Option<String>, String)> = {
+            let mut st =
+                tx.prepare("SELECT id, parent_id, hlc FROM folders WHERE deleted = 0 ORDER BY id")?;
+            st.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
+                .collect::<std::result::Result<_, _>>()?
+        };
+        let index: HashMap<&str, usize> = rows.iter().enumerate().map(|(i, r)| (r.0.as_str(), i)).collect();
+        let parent: Vec<Option<usize>> = rows
+            .iter()
+            .map(|r| r.1.as_deref().and_then(|p| index.get(p).copied()))
+            .collect();
+        // 0 = chưa thăm, 1 = trên đường đang đi, 2 = xong.
+        let mut color = vec![0u8; rows.len()];
+        let mut broken: Vec<usize> = Vec::new();
+        let mut path: Vec<usize> = Vec::new();
+        let mut visited = 0usize;
+        for start in 0..rows.len() {
+            path.clear();
+            let mut cur = Some(start);
+            while let Some(i) = cur {
+                match color[i] {
+                    2 => break,
+                    1 => {
+                        let from = path.iter().position(|&x| x == i).unwrap_or(0);
+                        let loser = path[from..]
+                            .iter()
+                            .copied()
+                            .max_by(|&a, &b| {
+                                rows[a].2.cmp(&rows[b].2).then_with(|| rows[a].0.cmp(&rows[b].0))
+                            })
+                            .unwrap_or(i);
+                        broken.push(loser);
+                        break;
+                    }
+                    _ => {
+                        color[i] = 1;
+                        path.push(i);
+                        visited += 1;
+                        if visited.is_multiple_of(4096) {
+                            opts.check()?;
+                        }
+                        cur = parent[i];
+                    }
+                }
+            }
+            for &i in &path {
+                color[i] = 2;
+            }
+        }
+        let mut last = None;
+        for &i in &broken {
+            let h = clock.tick(wall_now_ms())?;
+            tx.execute(
+                "UPDATE folders SET parent_id = NULL, hlc = ?2 WHERE id = ?1",
+                params![rows[i].0, h.encode()],
+            )?;
+            last = Some(h);
+        }
+        Ok(last)
+    }
+
+    /// Sau gộp: tài liệu/thư mục con của thư mục đã xóa lên gốc, phá chu trình thư mục, đánh lại thứ tự trang liên
     /// tục (không đổi HLC - thứ tự là dữ liệu suy ra) và lập lại chỉ mục tìm kiếm của tài liệu bị đụng tới.
-    fn finish(&self, tx: &Transaction<'_>) -> Result<()> {
+    fn finish(&self, tx: &Transaction<'_>, clock: &mut Clock, opts: &mut Options<'_>) -> Result<Option<Hlc>> {
         tx.execute(
             "UPDATE folders SET parent_id = NULL
              WHERE parent_id IN (SELECT id FROM folders WHERE deleted = 1)",
@@ -1210,22 +1280,7 @@ impl<'m> Merge<'m> {
              WHERE folder_id IN (SELECT id FROM folders WHERE deleted = 1)",
             [],
         )?;
-        let parents: HashMap<String, Option<String>> = {
-            let mut st = tx.prepare("SELECT id, parent_id FROM folders WHERE deleted = 0")?;
-            st.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
-                .collect::<std::result::Result<_, _>>()?
-        };
-        for start in parents.keys() {
-            let mut cur = parents.get(start).cloned().flatten();
-            let mut steps = 0usize;
-            while let Some(p) = cur {
-                steps += 1;
-                if steps > parents.len() {
-                    return Err(bad("thư mục lặp vòng"));
-                }
-                cur = parents.get(&p).cloned().flatten();
-            }
-        }
+        let stamped = Self::break_folder_cycles(tx, clock, opts)?;
         for doc in &self.touched {
             let ids: Vec<String> = {
                 let mut st = tx.prepare(
@@ -1242,7 +1297,7 @@ impl<'m> Merge<'m> {
             }
             search::reindex(tx, doc)?;
         }
-        Ok(())
+        Ok(stamped)
     }
 }
 
@@ -1258,6 +1313,14 @@ impl Vault {
         password: Option<&str>,
         opts: &mut Options<'_>,
     ) -> Result<MergeReport> {
+        // Chặn trước khi nạp bản rõ vào RAM: tệp lớn hơn trần thì bản rõ (≥ bản mã, ảnh không nén thêm được) cũng vượt.
+        // Mục nén Deflate có thể bung lớn hơn tệp (tới trần 2 GiB của `tsubak`) - chặn tận gốc cần đích theo hàm (XD-0014).
+        let len = std::fs::metadata(path)
+            .map_err(|e| VaultError::Backup(tsubak::Error::Io(e.kind())))?
+            .len();
+        if len > MAX_BACKUP_PLAIN_BYTES {
+            return Err(VaultError::Backup(tsubak::Error::Backup(Fault::TooLarge)));
+        }
         let backup = opts.with_control(Stage::Read, |ctl| {
             tsubak::read_file_with(path, APP, password, ctl)
         })?;
@@ -1323,8 +1386,9 @@ impl Vault {
             m.pages(&tx, &model.pages, opts)?;
             m.document_tags(&tx, &model.document_tags, opts)?;
             m.signatures(&tx, &model.signatures, opts)?;
-            m.finish(&tx)?;
-            if let Some(h) = max {
+            let stamped = m.finish(&tx, &mut clock, opts)?;
+            // Dấu lớn nhất phải lưu: của tệp nhập hoặc dấu mới cấp khi phá vòng thư mục (luôn lớn hơn).
+            if let Some(h) = stamped.or(max) {
                 let stored: Option<Vec<u8>> = tx
                     .query_row("SELECT v FROM meta WHERE k = 'hlc'", [], |r| r.get(0))
                     .optional()?;
@@ -1351,8 +1415,9 @@ impl Vault {
         let report = m.report;
         let old = std::mem::take(&mut m.old_files);
         self.clock = clock;
+        // Đã commit: kho đã đổi. Tệp cũ xóa không được (khóa tạm của HĐH) chỉ tốn chỗ, không được biến thành lỗi nhập.
         for f in &old {
-            remove_if_exists(&self.file_path(f))?;
+            let _ = remove_if_exists(&self.file_path(f));
         }
         Ok(report)
     }

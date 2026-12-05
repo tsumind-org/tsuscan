@@ -369,3 +369,126 @@ fn fuzz_hook_rejects_extra_and_aliased_files() {
     let path_escape = String::from_utf8_lossy(json).replace("files/pages/0", "../pages/0");
     assert!(backup::fuzzing::parse_and_validate(path_escape.as_bytes(), &files).is_err());
 }
+
+fn h(millis: u64, node: u64) -> String {
+    tsuscan_vault::hlc::Hlc {
+        millis,
+        counter: 0,
+        node,
+    }
+    .encode()
+}
+
+fn folder(id: usize, parent: Option<usize>, hlc: &str) -> backup::FolderRow {
+    backup::FolderRow {
+        id: format!("{id:032x}"),
+        parent_id: parent.map(|p| format!("{p:032x}")),
+        name: format!("t{id}"),
+        hlc: hlc.to_owned(),
+        deleted: false,
+    }
+}
+
+fn model(folders: Vec<backup::FolderRow>) -> backup::Model {
+    backup::Model {
+        format: backup::MODEL_FORMAT.to_owned(),
+        v: backup::MODEL_VERSION,
+        folders,
+        documents: Vec::new(),
+        pages: Vec::new(),
+        tags: Vec::new(),
+        document_tags: Vec::new(),
+        signatures: Vec::new(),
+    }
+}
+
+fn now_ms() -> u64 {
+    tsuscan_vault::hlc::wall_now_ms()
+}
+
+#[test]
+fn folder_cycle_from_lww_is_broken_not_rejected() {
+    let t = TempDir::new("cycle");
+    let mut v = Vault::create(&t.path("v"), &key(1)).unwrap();
+    let base = now_ms() - 60_000;
+    // Máy này: Y (1) nằm trong X (2), bản sửa của Y mới hơn.
+    v.merge_model(
+        &model(vec![
+            folder(2, None, &h(base, 9)),
+            folder(1, Some(2), &h(base + 20, 9)),
+        ]),
+        &HashMap::new(),
+        &mut opts(),
+    )
+    .unwrap();
+    // Tệp từ máy khác: X chuyển vào Y (mới hơn bản X ở đây), Y ở gốc (cũ hơn bản Y ở đây) ⇒ gộp từng dòng tạo vòng.
+    let r = v
+        .merge_model(
+            &model(vec![
+                folder(2, Some(1), &h(base + 30, 7)),
+                folder(1, None, &h(base + 10, 7)),
+            ]),
+            &HashMap::new(),
+            &mut opts(),
+        )
+        .unwrap();
+    assert_eq!((r.updated, r.kept), (1, 1));
+    let fs: HashMap<String, Option<String>> = v
+        .list_folders()
+        .unwrap()
+        .into_iter()
+        .map(|f| (f.id, f.parent_id))
+        .collect();
+    // Lần chuyển muộn nhất (X vào Y) thua: X lên gốc, Y vẫn trong X.
+    assert_eq!(fs[&format!("{:032x}", 2)], None);
+    assert_eq!(fs[&format!("{:032x}", 1)], Some(format!("{:032x}", 2)));
+    // X mang HLC mới ⇒ thiết bị khác nhận cùng kết quả; ghi sau đó vẫn lớn hơn.
+    let out = t.path("v.tsubak");
+    v.export_backup(&out, None, &mut opts()).unwrap();
+    let json = read_entries(&out, None)
+        .into_iter()
+        .find(|e| e.0 == backup::DATA_PATH)
+        .unwrap()
+        .1;
+    let m = backup::parse_model(&json).unwrap();
+    let x = m.folders.iter().find(|f| f.id == format!("{:032x}", 2)).unwrap();
+    assert!(x.hlc > h(base + 30, 7));
+}
+
+#[test]
+fn deep_folder_chain_merges_in_linear_time() {
+    let t = TempDir::new("chain");
+    let mut v = Vault::create(&t.path("v"), &key(1)).unwrap();
+    let stamp = h(now_ms() - 1000, 7);
+    let n = 30_000;
+    let rows = (0..n).map(|i| folder(i, i.checked_sub(1), &stamp)).collect();
+    let started = std::time::Instant::now();
+    let r = v.merge_model(&model(rows), &HashMap::new(), &mut opts()).unwrap();
+    assert_eq!(r.added, n as u64);
+    // Cách cũ (đi lại chuỗi cha từ mọi thư mục) cần ~4,5·10⁸ bước ở đây.
+    assert!(started.elapsed() < std::time::Duration::from_secs(60));
+}
+
+#[test]
+fn future_hlc_and_oversized_file_are_rejected_before_touching_vault() {
+    let t = TempDir::new("limits");
+    let mut v = Vault::create(&t.path("v"), &key(1)).unwrap();
+    let far = h(now_ms() + 3_600_000, 7);
+    let e = v
+        .merge_model(&model(vec![folder(1, None, &far)]), &HashMap::new(), &mut opts())
+        .unwrap_err();
+    assert!(matches!(e, VaultError::ClockDrift));
+    assert!(v.list_folders().unwrap().is_empty());
+
+    // Tệp lớn hơn trần bản rõ ⇒ từ chối trước khi đọc (tệp thưa, không tốn đĩa).
+    let big = t.path("big.tsubak");
+    std::fs::File::create(&big)
+        .unwrap()
+        .set_len(backup::MAX_BACKUP_PLAIN_BYTES + 1)
+        .unwrap();
+    let e = v.import_backup(&big, None, &mut opts()).unwrap_err();
+    assert!(matches!(
+        e,
+        VaultError::Backup(tsubak::Error::Backup(tsubak::Fault::TooLarge))
+    ));
+}
