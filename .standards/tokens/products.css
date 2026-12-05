@@ -36,7 +36,7 @@
   --icon-nav: #FF9F6F;
 }
 
-/* TsuContact - tsudev-org/tsucontact | bố cục cong-cu | bo góc tron | hoạ tiết the-xep | font mã JetBrains Mono */
+/* TsuContact - tsumind-org/tsucontact | bố cục cong-cu | bo góc tron | hoạ tiết the-xep | font mã JetBrains Mono */
 :root[data-product="contact"] {
   --text-link: #973069;
   --primary: #AB437B;
@@ -67,7 +67,7 @@
   --icon-nav: #F999C8;
 }
 
-/* TsuCwico - tsudev-org/tsucwico | bố cục trinh-dien | bo góc sac | hoạ tiết luoi-quet | font mã JetBrains Mono */
+/* TsuCwico - tsumind-org/tsucwico | bố cục trinh-dien | bo góc sac | hoạ tiết luoi-quet | font mã JetBrains Mono */
 :root[data-product="cwico"] {
   --text-link: #056270;
   --primary: #087485;
@@ -98,7 +98,7 @@
   --icon-nav: #4AC3DA;
 }
 
-/* TsuDisk - tsudev-org/tsudisk | bố cục cong-cu | bo góc chuan | hoạ tiết khoi-phan-vung | font mã Chivo Mono */
+/* TsuDisk - tsumind-org/tsudisk | bố cục cong-cu | bo góc chuan | hoạ tiết khoi-phan-vung | font mã Chivo Mono */
 :root[data-product="disk"] {
   --text-link: #016359;
   --primary: #04776B;
@@ -130,7 +130,7 @@
   --icon-nav: #5AC6B7;
 }
 
-/* TsuFiles - tsudev-org/tsufiles | bố cục cong-cu | bo góc mem | hoạ tiết quy-dao | font mã Chivo Mono */
+/* TsuFiles - tsumind-org/tsufiles | bố cục cong-cu | bo góc mem | hoạ tiết quy-dao | font mã Chivo Mono */
 :root[data-product="files"] {
   --text-link: #6D28D9;
   --primary: #7C3AED;
@@ -194,7 +194,7 @@
   --icon-nav: #A0B3FE;
 }
 
-/* Lotus Share - tsudev-org/lotus-share | bố cục trinh-dien | bo góc tron | hoạ tiết canh-sen | font mã JetBrains Mono */
+/* Lotus Share - tsumind-org/lotus-share | bố cục trinh-dien | bo góc tron | hoạ tiết canh-sen | font mã JetBrains Mono */
 :root[data-product="lotus"] {
   --text-link: #8D25A3;
   --primary: #A03BB6;
@@ -225,7 +225,7 @@
   --icon-nav: #EC98FF;
 }
 
-/* Quly Thu Chi - tsudev-org/qulythuchi | bố cục bang-dieu-khien | bo góc mem | hoạ tiết cot-tang-truong | font mã JetBrains Mono */
+/* Quly Thu Chi - tsumind-org/qulythuchi | bố cục bang-dieu-khien | bo góc mem | hoạ tiết cot-tang-truong | font mã JetBrains Mono */
 :root[data-product="qulythuchi"] {
   --text-link: #056641;
   --primary: #05794F;
@@ -256,7 +256,7 @@
   --icon-nav: #63C795;
 }
 
-/* Sound Db - tsudev-org/sound-db | bố cục do-luong | bo góc chuan | hoạ tiết song-am | font mã Chivo Mono */
+/* Sound Db - tsumind-org/sound-db | bố cục do-luong | bo góc chuan | hoạ tiết song-am | font mã Chivo Mono */
 :root[data-product="sounddb"] {
   --text-link: #3E6102;
   --primary: #4B7403;
@@ -288,7 +288,7 @@
   --icon-nav: #92C35B;
 }
 
-/* TsuSwico - tsudev-org/tsuswico | bố cục cong-cu | bo góc sac | hoạ tiết mach-in | font mã Chivo Mono */
+/* TsuSwico - tsumind-org/tsuswico | bố cục cong-cu | bo góc sac | hoạ tiết mach-in | font mã Chivo Mono */
 :root[data-product="swico"] {
   --text-link: #7E4D00;
   --primary: #955C04;
@@ -352,7 +352,7 @@
   --icon-nav: #C4B491;
 }
 
-/* TsuTramon - tsudev-org/tsutramon | bố cục trinh-dien | bo góc mem | hoạ tiết duong-bieu-do | font mã JetBrains Mono */
+/* TsuTramon - tsumind-org/tsutramon | bố cục trinh-dien | bo góc mem | hoạ tiết duong-bieu-do | font mã JetBrains Mono */
 :root[data-product="trafficmonitor"] {
   --text-link: #5F5901;
   --primary: #716A04;
@@ -383,7 +383,7 @@
   --icon-nav: #C0B84F;
 }
 
-/* TsuDEV - tsudev-org/tsudev | bố cục cong | bo góc chuan | hoạ tiết quang-sang | font mã JetBrains Mono */
+/* TsuDEV - tsumind-org/tsumind | bố cục cong | bo góc chuan | hoạ tiết quang-sang | font mã JetBrains Mono */
 :root[data-product="tsudev"] {
   --text-link: #0757A3;
   --primary: #0868C4;
@@ -414,7 +414,7 @@
   --icon-nav: #7DD3FC;
 }
 
-/* TsuMIND - tsudev-org/tsudev | bố cục cong | bo góc chuan | hoạ tiết quang-sang | font mã Chivo Mono */
+/* TsuMIND - tsumind-org/tsumind | bố cục cong | bo góc chuan | hoạ tiết quang-sang | font mã Chivo Mono */
 :root[data-product="tsumind"] {
   --text-link: #025A9A;
   --primary: #046CB6;

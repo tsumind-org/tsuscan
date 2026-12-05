@@ -39,6 +39,7 @@ ly_do_nhay_cam() {
   lb="${b,,}"
   case "${p,,}" in
     .standards/*) return 1 ;;  # ngoại lệ: đối chiếu MANIFEST với tag (in chú ý ở nơi gọi)
+    logs/handover/*.md) return 1 ;;  # phiếu là văn bản, không chạy: tên chứa "release"/"ban-quyen" không phải nhạy cảm (KN-0017)
     .github/workflows/*|.github/actions/*|*/.github/workflows/*|*/.github/actions/*) echo "workflow/cổng kiểm"; return ;;
     .github/rulesets/*|*/.github/rulesets/*) echo "ruleset"; return ;;
     .github/codeql/*|*/.github/codeql/*) echo "cấu hình cổng"; return ;;

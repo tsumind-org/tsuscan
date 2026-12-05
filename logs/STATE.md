@@ -5,8 +5,6 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] **👤 [OWNER] tsuscan#23 (S1)** - thêm workflow `fuzz.yml` (tệp nhạy cảm) ⇒ chủ dự án duyệt khi CI xanh.
-- [ ] **👤 [OWNER] tsuscan#24 (S1, Kotlin cảnh báo = lỗi)** - độc lập, duyệt khi CI xanh.
 - [ ] **👤 Chạy thật P7a + P7b (+ P7c) trên điện thoại** - cắm Galaxy M32 qua USB (bật gỡ lỗi USB) rồi agent tự làm theo phiếu
   `logs/handover/20261124-08_p7a-to-chuc-trang-thung-rac.md` mục 3-4; adb nay ở `~/tools/android-sdk/platform-tools/adb`
   (đường Windows cũ không còn). 02/12/2026: `adb devices` trống (kiểm lại 2 lần trong ngày).
@@ -26,13 +24,17 @@
 - [x] **Phase SYN1 - Dữ liệu chỉ ở thiết bị** (04/12/2026): ADR-0013 thay ADR-0003, `network-egress.json` (cổng 5f ĐẠT),
   PLAN (P8 = `.tsubak`, P9 = TsuLink), ARCHITECTURE/THREAT_MODEL/FEATURES/README/SECURITY/AGENTS; phiếu HD-0005 tới tsudev-ui-flutter.
   Còn mở từ phiếu NB1R: chép mô hình OCR lên GitHub Releases (trước bản phát hành đầu), chế độ máy bay + proxy (P12/P13), `/privacy` (P11).
-- [ ] **Phiếu DP-0005** (tuyên bố liên tục khoá ký, hạn 18/12/2026): sync bộ quy ước >= 13.25.0; Tsu Scan chưa phát hành, chưa có khoá
-  ký tự quản ⇒ nhiều khả năng "không áp dụng" - kiểm rồi đóng.
+- [x] **Phiếu DP-0005** (05/12/2026): bộ quy ước v13.42.0; không khoá ký tự quản nào (chưa phát hành) ⇒ "không áp dụng", đóng; mục
+  tuyên bố liên tục khoá ghi vào P12.
+- [ ] **Phiếu HD-0007** (cao, trước tính năng mới): đổi tên TsuDEV ⇒ TsuMIND trong mã/giao diện/tài liệu/định danh, `check-naming.sh`
+  `NAMING_LEGACY=full NAMING_STRICT=1` đạt rồi bật trong CI (sync đã >= 13.27.0). Gộp với TM7/TM7XR/DL1/TMD1 ở phiếu tồn đọng.
+- [ ] **Phiếu HD-0018** (lần phát hành kế; từ nay chuỗi mới chỉ `vi`): gỡ EN, PR riêng `refactor(i18n): chỉ giữ tiếng Việt (ADR-0021)`.
+- [ ] **Phiếu HD-0030** (thấp, cùng P9): `TsuLinkAccessControl` khi nối `tsulink` >= 0.12.0 - không bắt buộc.
 - [ ] **Phiếu tồn đọng** (nhận 02/12/2026, thứ tự đề xuất): (1) SEC3 + GH1 rà soát/dọn repo; (2) TM7 + TM7XR + DL1 + TMD1
   đổi tên TsuMIND (định danh `com.tsudev.tsuscan` chưa phát hành ⇒ đổi trước bản công khai đầu tiên, theo `TSUMIND_MIGRATION.md`
   0.5.1); (3) LG4 + PRO3 + QR1 + MH1 khi làm tài khoản/Pro (sau SYN1); (4) SEC2 + UI2 + TK1 cùng P11 website; (5) INT1 cùng P12;
   (6) AP3 (PWA, GĐ2) + AP2 (Apple, GĐ3). AM1 (agent tự merge PR của máy) hiệu lực ngay.
-- [ ] S1 - Gia cố ngôn ngữ mạnh 5.2: mã xong (PR #23, #24), chờ CI + gộp
+- [x] S1 - Gia cố ngôn ngữ mạnh 5.2 (04/12/2026, PR #23, #24)
 - [ ] P8 - Sao lưu `.tsubak` (ADR-0013 mục 2.3)
 - [ ] P9 - Đồng bộ TsuLink trong app (ADR-0013 mục 2.4; chờ màn chung TL3/HD-0005)
 - [ ] P10 - Bản máy tính + máy scan thật
@@ -45,9 +47,16 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| S1 - chờ CI + chủ dự án duyệt #23, #24; bước kế: DP-0005 (hạn 18/12) rồi P8 `.tsubak` | agent-scan | 04/12/2026 |
+| (trống - bước kế: phiếu HD-0007 đổi tên TsuMIND (ưu tiên cao, trước tính năng mới); sau đó P8 `.tsubak`) | | |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 05/12/2026 - Phiếu DP-0005 (agent-scan, nhánh `chore/dp-0005-lien-tuc-khoa-ky`): sync bộ quy ước v13.24.0 → v13.42.0 (cổng đạt, 8
+  lưu ý không chặn; token Dart sinh lại không đổi); kiểm kê khoá ký ⇒ không áp dụng; nhận phiếu HD-0007, HD-0018, HD-0030.
+
+- 04/12/2026 - Phase S1 (agent-scan, PR #23 squash `cfb7471`, PR #24 squash `88cfb54`): 9 đích fuzz + workflow hằng tuần, ADR-0014 phiên bản →
+  thuật toán, Kotlin cảnh báo = lỗi. Fuzz tìm ra và đã sửa: mất lớp chú thích khi xoay trang có chữ ký lấn mép; tràn số nguyên khi nắn tứ
+  giác gần suy biến. Phiếu KN-0014 gửi bộ quy ước. Lệnh Approve của agent bị từ chối quyền (chưa rõ quy tắc nào) ⇒ chủ dự án tự duyệt.
 
 - 04/12/2026 - Phase SYN1 (agent-scan, PR #22 squash `0dacd4d`): ADR-0013 (dữ liệu chỉ ở thiết bị, bỏ
   `services/sync-api` + tài khoản, E1-E5, `.tsubak` qua crate `tsubak`, TsuLink qua crate `tsulink` trong `tsuscan-ffi`, LWW-HLC
