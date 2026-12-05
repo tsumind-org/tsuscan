@@ -23,7 +23,7 @@ jobs:
         with: { persist-credentials: false }
       - run: ./scripts/check-standards.sh
       - run: ./scripts/sync-standards.sh --check
-      - name: Không còn tên cũ TsuDEV (NAMING_CONVENTION.md mục 21, phiếu HD-0007)
+      - name: Không còn tên thương hiệu cũ (NAMING_CONVENTION.md mục 21, phiếu HD-0007)
         run: NAMING_LEGACY=full NAMING_STRICT=1 .standards/scripts/check-naming.sh
       - name: Tài sản nhận diện khớp ảnh gốc (BRAND_ASSETS.md mục 12, 15)
         run: python3 -I tools/brand/build_brand.py --check
