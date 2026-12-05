@@ -1,0 +1,371 @@
+//! P8: sao lưu `.tsubak` - xuất ⇒ nhập máy khác khớp từng byte, gộp LWW-HLC, bia mộ, sai mật khẩu/tệp hỏng/mô hình
+//! hỏng/hủy ⇒ kho không đổi (`LOCAL_SYNC.md` mục 10).
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::assert_is_empty,
+    clippy::case_sensitive_file_extension_comparisons
+)]
+
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+
+use tsuscan_vault::store::backup::{self, CancelToken, Options, Stage};
+use tsuscan_vault::store::{DocumentFilter, FILES_DIR, NewPage, Vault};
+use tsuscan_vault::{Key32, VaultError};
+
+const PW: &str = "mật khẩu sao lưu 2026";
+
+struct TempDir(PathBuf);
+
+impl TempDir {
+    fn new(name: &str) -> Self {
+        let p = std::env::temp_dir().join(format!("tsuscan-bak-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&p);
+        std::fs::create_dir_all(&p).unwrap();
+        Self(p)
+    }
+    fn path(&self, s: &str) -> PathBuf {
+        self.0.join(s)
+    }
+}
+
+impl Drop for TempDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn key(b: u8) -> Key32 {
+    Key32::from_bytes([b; 32])
+}
+
+fn jpeg(seed: u8) -> Vec<u8> {
+    let mut v = vec![0xFF, 0xD8, 0xFF, 0xE0];
+    v.extend((0..2000u32).map(|i| (i as u8).wrapping_mul(seed)));
+    v
+}
+
+fn page<'a>(image: &'a [u8], text: &'a str, blob: Option<&'a [u8]>) -> NewPage<'a> {
+    NewPage {
+        image,
+        width: 100,
+        height: 140,
+        dpi: 300,
+        ocr_text: text,
+        ocr_blob: blob,
+    }
+}
+
+fn file_count(root: &Path) -> usize {
+    let mut n = 0;
+    let mut stack = vec![root.join(FILES_DIR)];
+    while let Some(d) = stack.pop() {
+        let Ok(rd) = std::fs::read_dir(d) else { continue };
+        for e in rd {
+            let p = e.unwrap().path();
+            if p.is_dir() {
+                stack.push(p);
+            } else {
+                n += 1;
+            }
+        }
+    }
+    n
+}
+
+/// Chờ qua mili giây hiện tại ⇒ HLC của thiết bị khác chắc chắn lớn hơn.
+fn tick() {
+    std::thread::sleep(std::time::Duration::from_millis(3));
+}
+
+fn opts() -> Options<'static> {
+    Options::default()
+}
+
+/// Kho mẫu đủ loại bản ghi: thư mục lồng, nhãn, tài liệu nhiều trang (OCR, chú thích), thùng rác, bia mộ tài liệu,
+/// bia mộ trang, chữ ký còn + đã xóa.
+fn sample(root: &Path) -> (Vault, String) {
+    let mut v = Vault::create(root, &key(1)).unwrap();
+    let f1 = v.create_folder("Giấy tờ", None).unwrap();
+    let f2 = v.create_folder("Nhà đất", Some(&f1)).unwrap();
+    let t = v.create_tag("Quan trọng").unwrap();
+    let d = v.create_document("Hợp đồng thuê nhà", Some(&f2)).unwrap();
+    let (a, b, c) = (jpeg(3), jpeg(5), jpeg(7));
+    let p1 = v
+        .add_page(&d, page(&a, "Bên A cho thuê", Some(b"{\"boxes\":[]}")))
+        .unwrap();
+    let p2 = v.add_page(&d, page(&b, "Điều 2", None)).unwrap();
+    let p3 = v.add_page(&d, page(&c, "bỏ", None)).unwrap();
+    v.delete_page(&p3).unwrap();
+    v.set_page_annotations(&p1, Some(b"TSAN-layer-bytes")).unwrap();
+    v.set_tag(&d, &t, true).unwrap();
+    let _ = p2;
+    let trashed = v.create_document("Hóa đơn cũ", None).unwrap();
+    v.add_page(&trashed, page(&jpeg(9), "", None)).unwrap();
+    v.trash_document(&trashed).unwrap();
+    let gone = v.create_document("Đã xóa", None).unwrap();
+    v.add_page(&gone, page(&jpeg(11), "x", None)).unwrap();
+    v.delete_document(&gone).unwrap();
+    v.add_signature("Ký tắt", b"\x89PNG-sig-1", 40, 20).unwrap();
+    let s2 = v.add_signature("Ký cũ", b"\x89PNG-sig-2", 40, 20).unwrap();
+    v.delete_signature(&s2).unwrap();
+    (v, d)
+}
+
+fn read_entries(path: &Path, password: Option<&str>) -> Vec<(String, Vec<u8>)> {
+    let b = tsubak::read_file(path, backup::APP, password).unwrap();
+    b.entries.into_iter().map(|e| (e.path, e.data)).collect()
+}
+
+#[test]
+fn export_import_reexport_matches_byte_for_byte() {
+    let t = TempDir::new("roundtrip");
+    let (a, d) = sample(&t.path("a"));
+    let out = t.path("a.tsubak");
+    let mut seen = Vec::new();
+    let mut cb = |p: backup::Progress| seen.push(p.stage);
+    let mut o = Options {
+        cancel: None,
+        progress: Some(&mut cb),
+    };
+    let m = a.export_backup(&out, Some(PW), &mut o).unwrap();
+    assert!(m.encrypted);
+    assert!(seen.contains(&Stage::Collect) && seen.contains(&Stage::Write));
+    let info = backup::inspect(&out).unwrap();
+    assert!(info.encrypted);
+
+    let mut b = Vault::create(&t.path("b"), &key(2)).unwrap();
+    let r = b.import_backup(&out, Some(PW), &mut opts()).unwrap();
+    assert!(r.added > 0 && r.updated == 0);
+
+    let (ea, eb) = (t.path("a-plain.tsubak"), t.path("b-plain.tsubak"));
+    a.export_backup(&ea, None, &mut opts()).unwrap();
+    b.export_backup(&eb, None, &mut opts()).unwrap();
+    let (xa, xb) = (read_entries(&ea, None), read_entries(&eb, None));
+    assert_eq!(xa, xb, "xuất lại từ máy nhập phải khớp từng byte");
+    assert!(
+        xa.iter()
+            .any(|(p, _)| p.starts_with("files/pages/") && p.ends_with(".jpg"))
+    );
+    assert!(xa.iter().any(|(p, _)| p.starts_with("files/annotations/")));
+    assert!(xa.iter().any(|(p, _)| p.starts_with("files/signatures/")));
+
+    // Kho đích đọc được ảnh, chú thích, tìm kiếm, thùng rác, chữ ký.
+    let pages = b.list_pages(&d).unwrap();
+    assert_eq!(pages.len(), 2);
+    assert_eq!(&*b.page_image(&pages[0].id).unwrap(), &jpeg(3)[..]);
+    assert_eq!(
+        &**b.page_annotations(&pages[0].id).unwrap().unwrap(),
+        b"TSAN-layer-bytes"
+    );
+    assert_eq!(b.page_ocr_blob(&pages[0].id).unwrap().unwrap(), b"{\"boxes\":[]}");
+    assert_eq!(b.search("ben a cho thue", 10).unwrap().len(), 1);
+    assert_eq!(b.list_trash().unwrap().len(), 1);
+    assert_eq!(b.list_signatures().unwrap().len(), 1);
+    assert_eq!(b.document_tags(&d).unwrap().len(), 1);
+    assert_eq!(file_count(&t.path("b")), file_count(&t.path("a")));
+
+    // Nhập lại lần nữa: không đổi gì.
+    let r2 = b.import_backup(&out, Some(PW), &mut opts()).unwrap();
+    assert_eq!((r2.added, r2.updated), (0, 0));
+}
+
+#[test]
+fn wrong_password_corrupt_file_and_bad_model_leave_vault_unchanged() {
+    let t = TempDir::new("reject");
+    let (a, _) = sample(&t.path("a"));
+    let out = t.path("a.tsubak");
+    a.export_backup(&out, Some(PW), &mut opts()).unwrap();
+    let mut b = Vault::create(&t.path("b"), &key(2)).unwrap();
+    b.create_document("Của B", None).unwrap();
+    let before = b.count_documents(DocumentFilter::default()).unwrap();
+
+    let e = b
+        .import_backup(&out, Some("sai mật khẩu rồi"), &mut opts())
+        .unwrap_err();
+    assert!(
+        matches!(e, VaultError::Backup(tsubak::Error::WrongPassword)),
+        "{e:?}"
+    );
+    let e = b.import_backup(&out, None, &mut opts()).unwrap_err();
+    assert!(
+        matches!(e, VaultError::Backup(tsubak::Error::WrongPassword)),
+        "{e:?}"
+    );
+
+    let mut bytes = std::fs::read(&out).unwrap();
+    let mid = bytes.len() / 2;
+    bytes[mid] ^= 0x55;
+    let bad = t.path("hong.tsubak");
+    std::fs::write(&bad, &bytes).unwrap();
+    assert!(b.import_backup(&bad, Some(PW), &mut opts()).is_err());
+
+    // Mô hình tham chiếu tài liệu không có ⇒ từ chối trước khi đụng kho.
+    let json = br#"{"format":"tsuscan-backup","v":1,"folders":[],"documents":[],"tags":[],"document_tags":[],
+        "signatures":[],"pages":[{"id":"00000000000000000000000000000001","document_id":"00000000000000000000000000000002",
+        "position":0,"width":1,"height":1,"dpi":0,"ocr_text":"","image":null,"ocr":null,"annotations":null,
+        "hlc":"0000000000010000000000000000000a","deleted":false}]}"#;
+    let raw = tsubak::export(
+        backup::APP,
+        backup::MODEL_VERSION,
+        &[tsubak::Entry {
+            path: backup::DATA_PATH.into(),
+            data: json.to_vec(),
+        }],
+        None,
+        0,
+    )
+    .unwrap();
+    let crafted = t.path("ref.tsubak");
+    std::fs::write(&crafted, raw).unwrap();
+    let e = b.import_backup(&crafted, None, &mut opts()).unwrap_err();
+    assert!(matches!(e, VaultError::BackupModel(_)), "{e:?}");
+
+    // Tệp của app khác.
+    let other = tsubak::export("app-khac", 1, &[], None, 0).unwrap();
+    let op = t.path("khac.tsubak");
+    std::fs::write(&op, other).unwrap();
+    assert!(matches!(
+        backup::inspect(&op),
+        Err(VaultError::Backup(tsubak::Error::Backup(backup::Fault::WrongApp)))
+    ));
+
+    assert_eq!(b.count_documents(DocumentFilter::default()).unwrap(), before);
+    assert_eq!(file_count(&t.path("b")), 0);
+}
+
+#[test]
+fn weak_password_and_cancel_write_nothing() {
+    let t = TempDir::new("cancel");
+    let (a, _) = sample(&t.path("a"));
+    let out = t.path("a.tsubak");
+    let e = a.export_backup(&out, Some("ngan"), &mut opts()).unwrap_err();
+    assert!(matches!(e, VaultError::Backup(tsubak::Error::WeakPassword)));
+    let c = CancelToken::new();
+    c.cancel();
+    let mut o = Options {
+        cancel: Some(c.clone()),
+        progress: None,
+    };
+    let e = a.export_backup(&out, Some(PW), &mut o).unwrap_err();
+    assert!(matches!(e, VaultError::Backup(tsubak::Error::Cancelled)));
+    assert!(!out.exists());
+
+    a.export_backup(&out, None, &mut opts()).unwrap();
+    let mut b = Vault::create(&t.path("b"), &key(2)).unwrap();
+    let e = b.import_backup(&out, None, &mut o).unwrap_err();
+    assert!(matches!(e, VaultError::Backup(tsubak::Error::Cancelled)));
+    assert_eq!(b.count_documents(DocumentFilter::default()).unwrap(), 0);
+    assert_eq!(file_count(&t.path("b")), 0);
+}
+
+#[test]
+fn merge_keeps_larger_hlc_in_both_directions() {
+    let t = TempDir::new("lww");
+    let (mut a, d) = sample(&t.path("a"));
+    let ab = t.path("a1.tsubak");
+    a.export_backup(&ab, None, &mut opts()).unwrap();
+    let mut b = Vault::create(&t.path("b"), &key(2)).unwrap();
+    b.import_backup(&ab, None, &mut opts()).unwrap();
+
+    // A sửa trước, B sửa sau ⇒ B thắng ở cả hai máy.
+    a.update_document(&d, Some("Tên A"), None).unwrap();
+    tick();
+    b.update_document(&d, Some("Tên B"), None).unwrap();
+    a.export_backup(&ab, None, &mut opts()).unwrap();
+    let r = b.import_backup(&ab, None, &mut opts()).unwrap();
+    assert!(r.kept > 0);
+    assert_eq!(b.document(&d).unwrap().title, "Tên B");
+    let bb = t.path("b1.tsubak");
+    b.export_backup(&bb, None, &mut opts()).unwrap();
+    let r = a.import_backup(&bb, None, &mut opts()).unwrap();
+    assert!(r.updated > 0);
+    assert_eq!(a.document(&d).unwrap().title, "Tên B");
+
+    // Trang chuyển sang tài liệu mới ở B ⇒ A nhận đúng tài liệu và đọc được ảnh (mã hóa lại bằng DK đích).
+    tick();
+    let d2 = b.create_document("Phụ lục", None).unwrap();
+    let pid = b.list_pages(&d).unwrap()[1].id.clone();
+    b.move_pages(&[&pid], &d2, None).unwrap();
+    b.export_backup(&bb, None, &mut opts()).unwrap();
+    a.import_backup(&bb, None, &mut opts()).unwrap();
+    assert_eq!(a.list_pages(&d).unwrap().len(), 1);
+    let moved = a.list_pages(&d2).unwrap();
+    assert_eq!(moved.len(), 1);
+    assert_eq!(&*a.page_image(&moved[0].id).unwrap(), &jpeg(5)[..]);
+    assert_eq!(file_count(&t.path("a")), file_count(&t.path("b")));
+
+    // Ghi cục bộ sau khi nhập luôn có HLC lớn hơn mọi HLC đã thấy.
+    a.update_document(&d, Some("Sau nhập"), None).unwrap();
+    a.export_backup(&ab, None, &mut opts()).unwrap();
+    b.import_backup(&ab, None, &mut opts()).unwrap();
+    assert_eq!(b.document(&d).unwrap().title, "Sau nhập");
+}
+
+#[test]
+fn tombstones_win_newer_and_are_never_resurrected() {
+    let t = TempDir::new("tomb");
+    let (mut a, d) = sample(&t.path("a"));
+    let ab = t.path("a.tsubak");
+    a.export_backup(&ab, None, &mut opts()).unwrap();
+    let mut b = Vault::create(&t.path("b"), &key(2)).unwrap();
+    b.import_backup(&ab, None, &mut opts()).unwrap();
+
+    // B xóa hẳn; A sửa SAU đó ⇒ nhập A vào B không hồi sinh.
+    b.delete_document(&d).unwrap();
+    tick();
+    a.update_document(&d, Some("Sửa muộn"), None).unwrap();
+    a.export_backup(&ab, None, &mut opts()).unwrap();
+    b.import_backup(&ab, None, &mut opts()).unwrap();
+    assert!(b.document(&d).is_err());
+    assert!(b.list_pages(&d).unwrap().is_empty());
+
+    // Bia mộ tài liệu của B cũ hơn bản đổi tên của A ⇒ A giữ tài liệu (LWW theo từng bản ghi). Bia mộ TRANG của B mới
+    // hơn mọi lần sửa trang ở A ⇒ trang bị xóa hẳn ở A, kể cả tệp ảnh trên đĩa (ý định xóa giấy tờ D3 được ưu tiên).
+    let bb = t.path("b.tsubak");
+    b.export_backup(&bb, None, &mut opts()).unwrap();
+    let before = file_count(&t.path("a"));
+    a.import_backup(&bb, None, &mut opts()).unwrap();
+    assert_eq!(a.document(&d).unwrap().title, "Sửa muộn");
+    assert_eq!(a.list_pages(&d).unwrap().len(), 0);
+    assert_eq!(
+        file_count(&t.path("a")),
+        before - 2,
+        "2 ảnh trang bị xóa hẳn khỏi đĩa"
+    );
+
+    // Máy C nhận A rồi xóa tài liệu SAU bản đổi tên ⇒ A nhận bia mộ tài liệu.
+    let mut c = Vault::create(&t.path("c"), &key(3)).unwrap();
+    a.export_backup(&ab, None, &mut opts()).unwrap();
+    c.import_backup(&ab, None, &mut opts()).unwrap();
+    tick();
+    c.delete_document(&d).unwrap();
+    let cb = t.path("c.tsubak");
+    c.export_backup(&cb, None, &mut opts()).unwrap();
+    a.import_backup(&cb, None, &mut opts()).unwrap();
+    assert!(a.document(&d).is_err());
+    assert_eq!(a.search("sua muon", 10).unwrap().len(), 0);
+}
+
+#[test]
+fn fuzz_hook_rejects_extra_and_aliased_files() {
+    let json = br#"{"format":"tsuscan-backup","v":1,"folders":[],"documents":[{"id":"00000000000000000000000000000002",
+        "folder_id":null,"title":"t","created_ms":0,"updated_ms":0,"trashed_ms":null,
+        "hlc":"0000000000010000000000000000000a","deleted":false}],"tags":[],"document_tags":[],"signatures":[],
+        "pages":[{"id":"00000000000000000000000000000001","document_id":"00000000000000000000000000000002",
+        "position":0,"width":1,"height":1,"dpi":0,"ocr_text":"","image":"files/pages/00000000000000000000000000000001.jpg",
+        "ocr":null,"annotations":null,"hlc":"0000000000010000000000000000000a","deleted":false}]}"#;
+    let mut files = HashMap::from([(
+        "files/pages/00000000000000000000000000000001.jpg".to_owned(),
+        10usize,
+    )]);
+    assert!(backup::fuzzing::parse_and_validate(json, &files).is_ok());
+    files.insert("files/thua.bin".into(), 1);
+    assert!(backup::fuzzing::parse_and_validate(json, &files).is_err());
+    let alias = String::from_utf8_lossy(json).replace(".jpg\"", ".png\"");
+    files.remove("files/thua.bin");
+    assert!(backup::fuzzing::parse_and_validate(alias.as_bytes(), &files).is_err());
+    let path_escape = String::from_utf8_lossy(json).replace("files/pages/0", "../pages/0");
+    assert!(backup::fuzzing::parse_and_validate(path_escape.as_bytes(), &files).is_err());
+}

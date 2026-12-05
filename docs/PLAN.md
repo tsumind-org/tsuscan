@@ -83,6 +83,29 @@ tsudev" trong tài liệu công khai của repo (trừ ADR lịch sử), PR gộ
 
 Tiêu chí: 9 đích fuzz chạy 0 lỗi, CI xanh, PR gộp (PR thêm workflow ⇒ chủ dự án duyệt).
 
+## Phase P8 - Sao lưu `.tsubak` (ADR-0013 mục 2.3)
+
+- [ ] Mốc 1 - Lõi: `tsuscan-vault/src/backup` - mô hình JSON mở `data/tsuscan.json` (thư mục, tài liệu kèm thùng rác,
+  trang, nhãn, gán nhãn, chữ ký - đủ bia mộ + HLC, xếp theo id ⇒ tất định) + `files/pages/<id>`, `files/signatures/<id>.png`
+  (bản rõ); xuất qua `tsubak::write_file_with` (tiến độ + huỷ); nhập = kiểm toàn vẹn tham chiếu + giới hạn, gộp LWW-HLC
+  trong MỘT giao dịch (bia mộ cục bộ không hồi sinh; bên thắng là bia mộ ⇒ xoá tệp sau commit), tệp mới ghi trước commit
+  và xoá nếu lỗi; đồng hồ HLC quan sát HLC lớn nhất; kiểm chu trình thư mục sau gộp
+- [ ] Mốc 1 - Test `LOCAL_SYNC.md` mục 10: xuất A ⇒ nhập B rỗng ⇒ xuất B khớp từng byte; gộp LWW hai chiều; bia mộ;
+  sai mật khẩu/tệp hỏng/tham chiếu hỏng ⇒ kho không đổi; huỷ giữa chừng; tệp ảnh đúng byte
+- [ ] Mốc 1 - Ghim `tsubak` (git `tsumind-org/tsulink` thẻ `v0.12.0` = `808c630`), `deny.toml` `allow-git` đúng nguồn
+- [ ] Mốc 2 - Cầu `tsuscan-ffi`: `backup_inspect`, `backup_export`, `backup_import` (luồng tiến độ, thẻ huỷ, lỗi có mã)
+- [ ] Mốc 2 - Đích fuzz `backup_json` (bộ đọc mô hình + kiểm hợp lệ) + ngữ liệu mồi
+- [ ] Mốc 3 - App: Cài đặt ⇒ "Xuất dữ liệu" / "Nhập dữ liệu": bộ chọn tệp HĐH, mật khẩu ≥ 10 ký tự (nhập 2 lần), tắt mã
+  hoá phải qua hộp xác nhận "ai có tệp sẽ đọc được giấy tờ", tiến độ + huỷ, thông báo lỗi tiếng Việt; test widget
+- [ ] Mốc 4 - Quyết `KeyBackup`/24 từ: GỠ (`.tsubak` có KDF riêng, không máy chủ ⇒ không dùng lại được) cùng vector
+  `conformance/` + `verify_libsodium.py` liên quan trong CÙNG PR; ADR-0015; ADR-0014 bảng thuật toán
+- [ ] Mốc 4 - Phiếu rà soát bảo mật P8 (`.standards/docs/templates/SECURITY_REVIEW.md`), THREAT_MODEL, FEATURES, STATE
+- [ ] Nguồn/đích luồng: khi `tsubak` có nguồn đọc theo hàm + đích nhận theo hàm (phiếu XD gửi tsulink) ⇒ bỏ trần bộ nhớ
+  tạm `MAX_BACKUP_PLAIN_BYTES` (bản đầu nạp ảnh vào RAM, không ghi bản rõ tạm ra đĩa)
+
+Tiêu chí: `cargo test --workspace`, `clippy -D warnings`, `cargo deny`, `flutter analyze --fatal-infos`, `flutter test`,
+fuzz `backup_json` 0 lỗi, cổng quy ước đạt, phiếu rà soát bảo mật, PR gộp.
+
 ## Chỉ tiêu chất lượng (đo bằng CI, không ước lượng)
 
 | Chỉ tiêu | Ngưỡng |

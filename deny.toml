@@ -47,4 +47,5 @@ allow-wildcard-paths = true
 unknown-registry = "deny"
 unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
-allow-git = []
+# `tsubak` (P8, ADR-0013 mục 2.3): crate không mạng của repo tsulink cùng hệ, ghim commit trong Cargo.toml.
+allow-git = ["https://github.com/tsumind-org/tsulink"]

@@ -30,6 +30,12 @@ pub enum VaultError {
     /// Bộ sinh số ngẫu nhiên của hệ điều hành lỗi.
     #[error("bộ sinh số ngẫu nhiên lỗi")]
     Random,
+    /// Lỗi tệp sao lưu `.tsubak` (mã ổn định ở `tsubak::Error::code` / `detail`).
+    #[error("sao lưu: {0}")]
+    Backup(#[from] tsubak::Error),
+    /// Mô hình trong tệp sao lưu không hợp lệ (tham chiếu hỏng, id/HLC sai dạng, thừa/thiếu tệp).
+    #[error("bản sao lưu không hợp lệ: {0}")]
+    BackupModel(&'static str),
     /// Lỗi SQLite.
     #[error("lỗi CSDL: {0}")]
     Db(#[from] rusqlite::Error),
