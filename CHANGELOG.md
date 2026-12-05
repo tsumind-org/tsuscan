@@ -9,7 +9,7 @@ Theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản theo
 - Tên hiển thị "TsuScan" (bỏ dấu cách, `NAMING_CONVENTION.md` mục 3.4) ở giao diện, PDF (`Producer`), ảnh chia sẻ, tài liệu.
 - Định danh app `com.tsumind.tsuscan` (Android, Linux, iOS/macOS) và kênh nền tảng `com.tsumind.tsuscan/system`; chưa phát hành
   nên đổi thẳng, không cầu nối (mục 21.1). Thư mục dữ liệu Linux đổi theo định danh.
-- Website sản phẩm chốt `scan.tsumind.com`; NOTICE, README ghi TsuMIND.
+- Website sản phẩm chốt `scan.tsumind.com`; README ghi TsuMIND.
 - CI chặn tên cũ: `NAMING_LEGACY=full NAMING_STRICT=1 check-naming.sh`; phần giữ lại khai ở `allowlist-legacy.txt`.
 
 ### P7b (02/12/2026) - Chú thích + chữ ký + che thông tin
