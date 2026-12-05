@@ -2,10 +2,10 @@
 """Kiểm conformance/vault-v1.json bằng libsodium CỦA HỆ ĐIỀU HÀNH (cài đặt C độc lập với RustCrypto) + hashlib.
 
 Chạy: python3 -I conformance/verify_libsodium.py conformance/vault-v1.json
-Kiểm: phong bì (XChaCha20-Poly1305 + đệm ISO 7816-4), luồng v1 (nonce tiền tố ‖ chỉ số ‖ cờ cuối, Padmé),
-Argon2id (NFKC), HKDF-SHA256 của KEK khôi phục. BIP39 kiểm bằng vector chính thức trong test Rust.
+Kiểm: phong bì (XChaCha20-Poly1305 + đệm ISO 7816-4), luồng v1 (nonce tiền tố ‖ chỉ số ‖ cờ cuối, Padmé).
+Argon2id + HKDF khôi phục (gói khóa máy chủ) đã gỡ cùng ADR-0015; KDF của `.tsubak` kiểm ở repo tsulink.
 """
-import ctypes, hashlib, hmac, json, sys, unicodedata
+import ctypes, json, sys
 
 L = ctypes.CDLL('libsodium.so.23')
 assert L.sodium_init() >= 0
@@ -75,19 +75,3 @@ for st in v['stream']['streams']:
     want = bytes((13 * i + 7) % 256 for i in range(n))
     assert logical[8:8 + n] == want and not any(logical[8 + n:])
     print('ĐẠT luồng', st['name'], len(chunks), 'khối')
-
-a = v['argon2id']
-pw = unicodedata.normalize('NFKC', a['passwordNfd']).encode()
-assert pw != a['passwordNfd'].encode(), 'vector phải ở dạng NFD'
-outk = ctypes.create_string_buffer(32)
-assert a['p'] == 1  # libsodium chỉ hỗ trợ 1 luồng
-rc = L.crypto_pwhash(outk, ctypes.c_ulonglong(32), pw, ctypes.c_ulonglong(len(pw)), bytes.fromhex(a['saltHex']),
-                     ctypes.c_ulonglong(a['t']), ctypes.c_size_t(a['mKib'] * 1024), ctypes.c_int(2))
-assert rc == 0 and outk.raw.hex() == a['keyHex']
-print('ĐẠT argon2id')
-
-r = v['recovery']
-prk = hmac.new(b'\x00' * 32, bytes.fromhex(r['entropyHex']), hashlib.sha256).digest()
-okm = hmac.new(prk, r['hkdfInfo'].encode() + b'\x01', hashlib.sha256).digest()
-assert okm.hex() == r['keyHex'] and len(r['words'].split()) == 24
-print('ĐẠT HKDF khôi phục')

@@ -5,8 +5,7 @@
 //! <gốc>/files/<2 ký tự>/<id>.tsf  ảnh trang, mỗi tệp một FK, FK bọc bằng DK của tài liệu, DK bọc bằng MK
 //! ```
 //!
-//! MK nằm trong bảng `meta` của CSDL đã mã hóa (dùng ngoại tuyến không cần tài khoản); khi bật đồng bộ, MK được bọc
-//! thêm bằng mật khẩu + 24 từ ([`crate::keys::KeyBackup`]).
+//! MK nằm trong bảng `meta` của CSDL đã mã hóa và không rời thiết bị (ADR-0015); sao lưu/chuyển máy qua `.tsubak`.
 
 pub mod backup;
 pub mod schema;
@@ -232,12 +231,6 @@ impl Vault {
             mk,
             clock: Clock::new(u64::from_le_bytes(node), last),
         })
-    }
-
-    /// Khóa chủ (để tạo [`crate::keys::KeyBackup`] khi bật đồng bộ).
-    #[must_use]
-    pub fn master_key(&self) -> &Key32 {
-        &self.mk
     }
 
     /// Đổi khóa CSDL (xoay khóa trong kho bí mật của thiết bị). Mã hóa lại toàn bộ tệp CSDL.

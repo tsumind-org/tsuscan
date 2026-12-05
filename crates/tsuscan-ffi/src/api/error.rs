@@ -77,9 +77,7 @@ impl From<VaultError> for ApiError {
             VaultError::WrongDbKey => ApiErrorKind::WrongKey,
             VaultError::NotFound(_) => ApiErrorKind::NotFound,
             VaultError::Format("thư mục đã có kho") => ApiErrorKind::AlreadyExists,
-            VaultError::Format(_) | VaultError::WeakPassword(_) | VaultError::RecoveryPhrase => {
-                ApiErrorKind::InvalidInput
-            }
+            VaultError::Format(_) => ApiErrorKind::InvalidInput,
             VaultError::Io(_) | VaultError::Db(_) => ApiErrorKind::Storage,
             VaultError::Backup(b) => backup_kind(b),
             VaultError::BackupModel(_) => ApiErrorKind::BackupCorrupt,

@@ -9,15 +9,6 @@ pub enum VaultError {
     /// Dữ liệu không đúng định dạng (đầu tệp, phiên bản, độ dài, đệm).
     #[error("định dạng không hợp lệ: {0}")]
     Format(&'static str),
-    /// Mật khẩu không đạt yêu cầu tối thiểu.
-    #[error("mật khẩu quá ngắn (cần ít nhất {0} ký tự)")]
-    WeakPassword(usize),
-    /// Tham số Argon2id ngoài khoảng cho phép (có thể do máy chủ độc ép tham số yếu/quá nặng).
-    #[error("tham số dẫn xuất khóa ngoài khoảng cho phép")]
-    KdfParams,
-    /// 24 từ khôi phục sai (từ lạ, sai số từ, sai tổng kiểm).
-    #[error("cụm từ khôi phục không hợp lệ")]
-    RecoveryPhrase,
     /// Dấu thời gian HLC từ thiết bị khác lệch tương lai quá ngưỡng.
     #[error("đồng hồ thiết bị khác lệch quá xa")]
     ClockDrift,

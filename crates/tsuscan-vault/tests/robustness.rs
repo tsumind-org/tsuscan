@@ -83,6 +83,5 @@ fn random_bytes_and_text_do_not_panic() {
         assert!(stream::decrypt(&key, b"", &b[..], &mut out).is_err());
         let s = String::from_utf8_lossy(&b);
         let _ = Hlc::decode(&s);
-        assert!(keys::RecoveryPhrase::parse(&s).is_err());
     }
 }

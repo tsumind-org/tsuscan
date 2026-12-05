@@ -1,6 +1,7 @@
 # ADR-0010: Khung app Flutter, cầu `tsuscan_ffi`, khóa CSDL trong kho bí mật của thiết bị, khóa app bằng PIN
 
 - **Trạng thái**: ĐÃ CHẤP NHẬN
+- **Thay một phần**: câu "khôi phục thật = 24 từ + đồng bộ" ở mục 3 bởi ADR-0015 (05/12/2026) - khôi phục = `.tsubak` hoặc thiết bị đã đồng bộ
 - **Ngày**: 19/11/2026
 - **Người quyết định**: agent-scan
 - **Liên quan**: `crates/tsuscan-ffi`, `apps/app`, ADR-0001, ADR-0006, ADR-0009, `docs/THREAT_MODEL.md`

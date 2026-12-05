@@ -40,9 +40,9 @@
   (6) AP3 (PWA, GĐ2) + AP2 (Apple, GĐ3). AM1 (agent tự merge PR của máy) hiệu lực ngay.
 - [x] S1 - Gia cố ngôn ngữ mạnh 5.2 (04/12/2026, PR #23, #24)
 - [ ] P8 - Sao lưu `.tsubak` (ADR-0013 mục 2.3)
+- [ ] **P11 - Website sản phẩm `scan.tsumind.com`** - KẾ TIẾP sau P8 (chủ dự án duyệt 05/12/2026, ADR-0009 Website trước); lên mạng chờ 👤 token Cloudflare Pages
 - [ ] P9 - Đồng bộ TsuLink trong app (ADR-0013 mục 2.4; chờ màn chung TL3/HD-0005)
 - [ ] P10 - Bản máy tính + máy scan thật
-- [ ] P11 - Website sản phẩm `scan.tsumind.com` (PWA `/app` sang GĐ2)
 - [ ] P12 - Phát hành + kênh cài (cần 👤 khóa ký Android)
 - [ ] P13 - Kiểm định bảo mật + 1.0
 - [ ] P14 - Kiểm thử thật đầu-cuối qua adb + Edge (phiên mới)
@@ -51,9 +51,18 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| P8 `.tsubak` - nhánh `feat/p8-tsubak` (mốc 1-3 xong, còn mốc 4 gỡ KeyBackup/ADR-0015/rà soát + PR) | agent-scan | 05/12/2026 |
+| P8 `.tsubak` - nhánh `feat/p8-tsubak` (mốc 1-4 xong; còn PR + CI; mục bỏ trần RAM chờ XD-0014 ở tsulink) | agent-scan | 05/12/2026 |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 05/12/2026 - P8 mốc 4 (agent-scan, nhánh `feat/p8-tsubak`): ADR-0015 GỠ `KeyBackup`/`RecoveryPhrase`/`password_kek`/`KdfParams`,
+  ngữ cảnh `mk|pw`/`mk|rec`/`ak`, `VaultError::{WeakPassword,KdfParams,RecoveryPhrase}`, `Vault::master_key()`; bỏ phụ thuộc
+  `bip39`/`argon2`/`hkdf`/`sha2` của `tsuscan-vault`. `conformance/vault-v1.json` sinh lại: bỏ `argon2id`/`recovery`, phong bì
+  `key-mk-pw` → `key-sk` (các vector khác giữ nguyên từng byte, không tăng phiên bản); `verify_libsodium.py` ĐẠT. ADR-0014 bảng: bỏ 2
+  hàng KEK, thêm hàng `.tsubak`; ghi "thay một phần" ở ADR-0009/0010, đóng ý ở ADR-0013 2.1. Phiếu rà soát
+  `docs/security-reviews/20261205-p8-tsubak.md` (Đạt); THREAT_MODEL (T4 + MK không rời máy), FEATURES, CHANGELOG.
+  Bước kế: PR P8 → CI xanh → tự duyệt/gộp (`duyet-pr.py`; có tệp mật mã + conformance ⇒ kiểm làn tệp nhạy cảm) → Phase P11 website (chủ dự án duyệt đưa lên trước P9). Mục cuối P8 (bỏ trần
+  `MAX_BACKUP_PLAIN_BYTES`) chờ XD-0014 ở tsulink - không chặn gộp. 👤 chạy thật xuất/nhập trên Android + Windows.
 
 - 05/12/2026 - P8 mốc 3 (agent-scan, nhánh `feat/p8-tsubak`, CHƯA PR): Cài đặt ⇒ mục "Sao lưu" (Xuất/Nhập dữ liệu,
   `features/settings/backup_flow.dart`): mật khẩu ≥ `backupMinPasswordLength` nhập 2 lần, tắt mã hoá qua `confirmDanger` "ai có tệp sẽ
