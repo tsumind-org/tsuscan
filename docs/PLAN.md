@@ -95,7 +95,7 @@ Tiêu chí: 9 đích fuzz chạy 0 lỗi, CI xanh, PR gộp (PR thêm workflow �
 - [x] Mốc 1 - Ghim `tsubak` (git `tsumind-org/tsulink` thẻ `v0.12.0` = `808c630`), `deny.toml` `allow-git` đúng nguồn
 - [x] Mốc 2 - Cầu `tsuscan-ffi`: `backup_inspect`, `backup_export`, `backup_import` (luồng tiến độ, thẻ huỷ, lỗi có mã)
 - [x] Mốc 2 - Đích fuzz `backup_json` (bộ đọc mô hình + kiểm hợp lệ) + ngữ liệu mồi
-- [ ] Mốc 3 - App: Cài đặt ⇒ "Xuất dữ liệu" / "Nhập dữ liệu": bộ chọn tệp HĐH, mật khẩu ≥ 10 ký tự (nhập 2 lần), tắt mã
+- [x] Mốc 3 - App: Cài đặt ⇒ "Xuất dữ liệu" / "Nhập dữ liệu": bộ chọn tệp HĐH, mật khẩu ≥ 10 ký tự (nhập 2 lần), tắt mã
   hoá phải qua hộp xác nhận "ai có tệp sẽ đọc được giấy tờ", tiến độ + huỷ, thông báo lỗi tiếng Việt; test widget
 - [ ] Mốc 4 - Quyết `KeyBackup`/24 từ: GỠ (`.tsubak` có KDF riêng, không máy chủ ⇒ không dùng lại được) cùng vector
   `conformance/` + `verify_libsodium.py` liên quan trong CÙNG PR; ADR-0015; ADR-0014 bảng thuật toán

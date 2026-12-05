@@ -673,5 +673,71 @@
   "docKindContract": "Hợp đồng",
   "docKindBusinessCard": "Danh thiếp",
   "saveToContacts": "Lưu vào danh bạ",
-  "vcardEmpty": "Không tách được tên, số điện thoại hay email từ danh thiếp."
+  "vcardEmpty": "Không tách được tên, số điện thoại hay email từ danh thiếp.",
+  "errorWrongPassword": "Mật khẩu không đúng.",
+  "errorWeakPassword": "Mật khẩu quá ngắn.",
+  "errorCancelled": "Đã hủy.",
+  "errorBackupCorrupt": "Tệp sao lưu bị hỏng, bị sửa hoặc không phải tệp .tsubak.",
+  "errorBackupWrongApp": "Tệp sao lưu này của ứng dụng khác.",
+  "errorBackupNewerVersion": "Tệp được tạo bởi bản TsuScan mới hơn. Cập nhật app rồi thử lại.",
+  "errorBackupTooLarge": "Dữ liệu vượt giới hạn sao lưu của bản này.",
+  "errorBackupClockDrift": "Đồng hồ của máy tạo tệp lệch quá xa. Chỉnh lại giờ trên máy đó rồi xuất lại.",
+  "settingsBackup": "Sao lưu",
+  "backupExport": "Xuất dữ liệu",
+  "backupExportBody": "Lưu toàn bộ thư viện ra một tệp .tsubak",
+  "backupImport": "Nhập dữ liệu",
+  "backupImportBody": "Gộp dữ liệu từ tệp .tsubak vào thư viện",
+  "backupEncrypt": "Mã hóa bằng mật khẩu",
+  "backupEncryptBody": "Không có mật khẩu thì không ai mở được tệp, kể cả TsuScan. Hãy ghi nhớ mật khẩu.",
+  "backupPassword": "Mật khẩu",
+  "backupPasswordRepeat": "Nhập lại mật khẩu",
+  "backupPasswordShow": "Hiện mật khẩu",
+  "backupPasswordHide": "Ẩn mật khẩu",
+  "backupPasswordTooShort": "Mật khẩu cần ít nhất {min} ký tự.",
+  "@backupPasswordTooShort": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "backupPasswordMismatch": "Hai mật khẩu không khớp.",
+  "backupPlainTitle": "Xuất không mã hóa?",
+  "backupPlainBody": "Ai có tệp sẽ đọc được giấy tờ của bạn: căn cước, hợp đồng, hồ sơ… Chỉ chọn khi bạn tự giữ tệp ở nơi an toàn.",
+  "backupPlainConfirm": "Vẫn xuất không mã hóa",
+  "backupPlainWarning": "Tệp sẽ không được mã hóa.",
+  "backupExportAction": "Xuất",
+  "backupImportAction": "Nhập",
+  "backupImportTitle": "Nhập dữ liệu",
+  "backupImportExplain": "Dữ liệu trong tệp được gộp vào thư viện hiện có: mục mới được thêm, mỗi mục giữ bản sửa gần nhất (kể cả khi bản đó là xóa). Mục bạn đã xóa hẳn trên máy này không quay lại.",
+  "backupImportPlain": "Tệp này không được mã hóa.",
+  "backupStageCollect": "Đang đọc thư viện…",
+  "backupStageWrite": "Đang ghi tệp…",
+  "backupStageRead": "Đang kiểm tra tệp…",
+  "backupStageMerge": "Đang gộp dữ liệu…",
+  "backupStageSave": "Đang lưu vào nơi đã chọn…",
+  "backupStageKdf": "Đang xử lý mật khẩu, có thể mất vài giây…",
+  "backupExported": "{count, plural, other{Đã xuất bản sao lưu ({count} tệp)}}",
+  "@backupExported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupImported": "Đã nhập: thêm {added}, cập nhật {updated}, giữ nguyên {kept}",
+  "@backupImported": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "updated": {
+        "type": "int"
+      },
+      "kept": {
+        "type": "int"
+      }
+    }
+  },
+  "backupCancelled": "Đã hủy, thư viện không đổi."
 }

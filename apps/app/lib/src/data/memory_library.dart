@@ -43,6 +43,10 @@ final class MemoryLibraryRepository implements LibraryRepository {
   @override
   final bool persistent;
 
+  /// Bộ nhớ không có sao lưu thật; test gán bản giả.
+  @override
+  LibraryBackup? backup;
+
   @override
   Future<List<FolderDto>> listFolders() async => _folders.values.toList()..sort((a, b) => a.name.compareTo(b.name));
 

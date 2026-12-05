@@ -3,13 +3,44 @@ package com.tsumind.tsuscan
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import android.provider.DocumentsContract
 import android.provider.Settings
+import androidx.activity.result.contract.ActivityResultContracts
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
+import java.io.IOException
+import java.util.concurrent.Executors
 
 // local_auth (sinh trắc học) cần FragmentActivity.
 class MainActivity : FlutterFragmentActivity() {
+    // Sao lưu `.tsubak` (P8): hộp "Lưu thành"/"Mở" của hệ thống (SAF) - không cần quyền bộ nhớ. Lõi Rust chỉ ghi/đọc
+    // đường dẫn thật trong thư mục tạm của app; kênh này chép luồng giữa tệp tạm và tài liệu người dùng chọn.
+    private val io = Executors.newSingleThreadExecutor()
+    private var pendingCreate: MethodChannel.Result? = null
+    private var pendingOpen: Pair<MethodChannel.Result, String>? = null
+
+    private val createDocument =
+        registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+            pendingCreate?.success(uri?.toString())
+            pendingCreate = null
+        }
+
+    private val openDocument =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            val (result, dest) = pendingOpen ?: return@registerForActivityResult
+            pendingOpen = null
+            if (uri == null) {
+                result.success(false)
+            } else {
+                background(result) {
+                    copy(uri, File(dest))
+                    true
+                }
+            }
+        }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         // Kênh hệ thống tối thiểu: chỉ mở trang thông tin app của CHÍNH app này (bật lại quyền camera đã bị từ chối
@@ -32,5 +63,121 @@ class MainActivity : FlutterFragmentActivity() {
                     else -> result.notImplemented()
                 }
             }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.tsumind.tsuscan/backup")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "createDocument" -> {
+                        val name = call.argument<String>("name")
+                        if (name == null || pendingCreate != null || pendingOpen != null) {
+                            result.error("busy", "đang mở hộp chọn tệp khác", null)
+                        } else {
+                            pendingCreate = result
+                            launchOrFail(result) { createDocument.launch(name) }
+                        }
+                    }
+                    "openDocument" -> {
+                        val dest = call.argument<String>("path")
+                        if (dest == null || !inCache(File(dest)) || pendingCreate != null || pendingOpen != null) {
+                            result.error("invalid", "đích không hợp lệ hoặc đang mở hộp chọn tệp khác", null)
+                        } else {
+                            pendingOpen = result to dest
+                            // Đuôi `.tsubak` không có kiểu MIME đăng ký ⇒ không lọc được theo đuôi; lõi kiểm nội dung.
+                            launchOrFail(result) { openDocument.launch(arrayOf("*/*")) }
+                        }
+                    }
+                    "copyToUri" -> {
+                        val src = call.argument<String>("path")?.let(::File)
+                        val uri = call.argument<String>("uri")?.let(Uri::parse)
+                        if (src == null || uri == null || !inCache(src)) {
+                            result.error("invalid", "tham số không hợp lệ", null)
+                        } else {
+                            background(result) {
+                                val out = contentResolver.openOutputStream(uri, "wt") ?: throw IOException("không mở được đích")
+                                out.use { o -> src.inputStream().use { it.copyTo(o) } }
+                                null
+                            }
+                        }
+                    }
+                    "deleteUri" -> {
+                        val uri = call.argument<String>("uri")?.let(Uri::parse)
+                        if (uri == null) {
+                            result.error("invalid", "tham số không hợp lệ", null)
+                        } else {
+                            background(result) {
+                                try {
+                                    DocumentsContract.deleteDocument(contentResolver, uri)
+                                } catch (_: Exception) {
+                                    // Nhà cung cấp không cho xóa: để lại tệp rỗng, không coi là lỗi.
+                                }
+                                null
+                            }
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    override fun onDestroy() {
+        io.shutdown()
+        super.onDestroy()
+    }
+
+    /// Chỉ cho chép vào/ra thư mục bộ nhớ đệm của CHÍNH app.
+    private fun inCache(f: File): Boolean = f.canonicalPath.startsWith(cacheDir.canonicalPath + File.separator)
+
+    private fun copy(uri: Uri, dest: File) {
+        val input = contentResolver.openInputStream(uri) ?: throw IOException("không mở được tệp")
+        input.use { i ->
+            dest.outputStream().use { o ->
+                val buf = ByteArray(64 * 1024)
+                var total = 0L
+                while (true) {
+                    val n = i.read(buf)
+                    if (n < 0) break
+                    total += n
+                    if (total > MAX_IMPORT_BYTES) {
+                        throw TooLarge()
+                    }
+                    o.write(buf, 0, n)
+                }
+            }
+        }
+    }
+
+    private fun launchOrFail(result: MethodChannel.Result, launch: () -> Unit) {
+        try {
+            launch()
+        } catch (_: ActivityNotFoundException) {
+            pendingCreate = null
+            pendingOpen = null
+            result.error("noPicker", "máy không có trình chọn tệp", null)
+        }
+    }
+
+    private fun background(result: MethodChannel.Result, work: () -> Any?) {
+        io.execute {
+            val outcome = runCatching(work)
+            runOnUiThread {
+                outcome.fold(
+                    onSuccess = { result.success(it) },
+                    onFailure = {
+                        if (it is TooLarge) {
+                            result.error("tooLarge", "tệp vượt trần", null)
+                        } else {
+                            result.error("io", "lỗi đọc/ghi tệp", null)
+                        }
+                    },
+                )
+            }
+        }
+    }
+
+    private class TooLarge : IOException()
+
+    private companion object {
+        /// Trần bản sao khi nhập (lõi còn kiểm trần bản rõ 512 MiB).
+        const val MAX_IMPORT_BYTES = 1L shl 30
     }
 }

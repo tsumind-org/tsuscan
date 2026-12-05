@@ -1065,4 +1065,130 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vcardEmpty => 'Could not find a name, phone number or email on this card.';
+
+  @override
+  String get errorWrongPassword => 'Mật khẩu không đúng.';
+
+  @override
+  String get errorWeakPassword => 'Mật khẩu quá ngắn.';
+
+  @override
+  String get errorCancelled => 'Đã hủy.';
+
+  @override
+  String get errorBackupCorrupt => 'Tệp sao lưu bị hỏng, bị sửa hoặc không phải tệp .tsubak.';
+
+  @override
+  String get errorBackupWrongApp => 'Tệp sao lưu này của ứng dụng khác.';
+
+  @override
+  String get errorBackupNewerVersion => 'Tệp được tạo bởi bản TsuScan mới hơn. Cập nhật app rồi thử lại.';
+
+  @override
+  String get errorBackupTooLarge => 'Dữ liệu vượt giới hạn sao lưu của bản này.';
+
+  @override
+  String get errorBackupClockDrift => 'Đồng hồ của máy tạo tệp lệch quá xa. Chỉnh lại giờ trên máy đó rồi xuất lại.';
+
+  @override
+  String get settingsBackup => 'Sao lưu';
+
+  @override
+  String get backupExport => 'Xuất dữ liệu';
+
+  @override
+  String get backupExportBody => 'Lưu toàn bộ thư viện ra một tệp .tsubak';
+
+  @override
+  String get backupImport => 'Nhập dữ liệu';
+
+  @override
+  String get backupImportBody => 'Gộp dữ liệu từ tệp .tsubak vào thư viện';
+
+  @override
+  String get backupEncrypt => 'Mã hóa bằng mật khẩu';
+
+  @override
+  String get backupEncryptBody => 'Không có mật khẩu thì không ai mở được tệp, kể cả TsuScan. Hãy ghi nhớ mật khẩu.';
+
+  @override
+  String get backupPassword => 'Mật khẩu';
+
+  @override
+  String get backupPasswordRepeat => 'Nhập lại mật khẩu';
+
+  @override
+  String get backupPasswordShow => 'Hiện mật khẩu';
+
+  @override
+  String get backupPasswordHide => 'Ẩn mật khẩu';
+
+  @override
+  String backupPasswordTooShort(int min) {
+    return 'Mật khẩu cần ít nhất $min ký tự.';
+  }
+
+  @override
+  String get backupPasswordMismatch => 'Hai mật khẩu không khớp.';
+
+  @override
+  String get backupPlainTitle => 'Xuất không mã hóa?';
+
+  @override
+  String get backupPlainBody =>
+      'Ai có tệp sẽ đọc được giấy tờ của bạn: căn cước, hợp đồng, hồ sơ… Chỉ chọn khi bạn tự giữ tệp ở nơi an toàn.';
+
+  @override
+  String get backupPlainConfirm => 'Vẫn xuất không mã hóa';
+
+  @override
+  String get backupPlainWarning => 'Tệp sẽ không được mã hóa.';
+
+  @override
+  String get backupExportAction => 'Xuất';
+
+  @override
+  String get backupImportAction => 'Nhập';
+
+  @override
+  String get backupImportTitle => 'Nhập dữ liệu';
+
+  @override
+  String get backupImportExplain =>
+      'Dữ liệu trong tệp được gộp vào thư viện hiện có: mục mới được thêm, mỗi mục giữ bản sửa gần nhất (kể cả khi bản đó là xóa). Mục bạn đã xóa hẳn trên máy này không quay lại.';
+
+  @override
+  String get backupImportPlain => 'Tệp này không được mã hóa.';
+
+  @override
+  String get backupStageCollect => 'Đang đọc thư viện…';
+
+  @override
+  String get backupStageWrite => 'Đang ghi tệp…';
+
+  @override
+  String get backupStageRead => 'Đang kiểm tra tệp…';
+
+  @override
+  String get backupStageMerge => 'Đang gộp dữ liệu…';
+
+  @override
+  String get backupStageSave => 'Đang lưu vào nơi đã chọn…';
+
+  @override
+  String get backupStageKdf => 'Đang xử lý mật khẩu, có thể mất vài giây…';
+
+  @override
+  String backupExported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Đã xuất bản sao lưu ($count tệp)');
+    return '$_temp0';
+  }
+
+  @override
+  String backupImported(int added, int updated, int kept) {
+    return 'Đã nhập: thêm $added, cập nhật $updated, giữ nguyên $kept';
+  }
+
+  @override
+  String get backupCancelled => 'Đã hủy, thư viện không đổi.';
 }

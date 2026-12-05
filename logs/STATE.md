@@ -51,9 +51,19 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| P8 `.tsubak` - nhánh `feat/p8-tsubak` (mốc 1-2 xong, còn mốc 3 app + mốc 4 gỡ KeyBackup/ADR-0015/rà soát) | agent-scan | 05/12/2026 |
+| P8 `.tsubak` - nhánh `feat/p8-tsubak` (mốc 1-3 xong, còn mốc 4 gỡ KeyBackup/ADR-0015/rà soát + PR) | agent-scan | 05/12/2026 |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 05/12/2026 - P8 mốc 3 (agent-scan, nhánh `feat/p8-tsubak`, CHƯA PR): Cài đặt ⇒ mục "Sao lưu" (Xuất/Nhập dữ liệu,
+  `features/settings/backup_flow.dart`): mật khẩu ≥ `backupMinPasswordLength` nhập 2 lần, tắt mã hoá qua `confirmDanger` "ai có tệp sẽ
+  đọc được giấy tờ", hộp tiến độ + Hủy (hủy ⇒ bỏ tệp đích), nhập: giải thích LWW, sai mật khẩu hỏi lại. `data/backup.dart`
+  (`LibraryBackup`, `LibraryRepository.backup` - web `null`), `services/backup_files*.dart` (`PlatformBindings.backupFiles`): máy tính
+  `file_selector` `getSaveLocation`/`openFile`; Android kênh `com.tsumind.tsuscan/backup` trong `MainActivity.kt` (SAF
+  `CreateDocument`/`OpenDocument`, chép luồng trên luồng nền, chỉ chép vào/ra `cacheDir`, trần nhập 1 GiB, tệp tạm xoá sau commit/hủy và
+  dọn đầu mỗi lần). 8 thông báo lỗi tiếng Việt mới; chuỗi mới chỉ `vi` (ADR-0021). `test/backup_test.dart` 9 test; `flutter test` 72 đạt.
+  Bước kế (mốc 4): gỡ `KeyBackup`/24 từ + vector conformance cùng PR, ADR-0015, phiếu rà soát bảo mật P8, THREAT_MODEL/FEATURES.
+  👤 chạy thật xuất/nhập trên Android + Windows (cùng P7a/P7b).
 
 - 05/12/2026 - P8 mốc 1-2 (agent-scan, nhánh `feat/p8-tsubak`, CHƯA PR): `tsuscan-vault/src/store/backup.rs` (mô hình JSON mở,
   xuất `tsubak::write_file_with`, nhập gộp LWW-HLC một giao dịch, bia mộ cục bộ không hồi sinh, trần RAM 512 MiB chờ XD-0014),

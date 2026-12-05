@@ -17,6 +17,14 @@ String describeError(AppLocalizations l, Object error) {
       ApiErrorKind.alreadyExists || ApiErrorKind.storage => l.errorStorage,
       ApiErrorKind.modelMissing => l.errorModelMissing,
       ApiErrorKind.modelIntegrity => l.errorModelIntegrity,
+      ApiErrorKind.wrongPassword => l.errorWrongPassword,
+      ApiErrorKind.weakPassword => l.errorWeakPassword,
+      ApiErrorKind.cancelled => l.errorCancelled,
+      ApiErrorKind.backupCorrupt => l.errorBackupCorrupt,
+      ApiErrorKind.backupWrongApp => l.errorBackupWrongApp,
+      ApiErrorKind.backupNewerVersion => l.errorBackupNewerVersion,
+      ApiErrorKind.backupTooLarge => l.errorBackupTooLarge,
+      ApiErrorKind.backupClockDrift => l.errorBackupClockDrift,
       ApiErrorKind.internal => l.errorUnknown,
     };
   }
