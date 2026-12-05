@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 /// Kênh hệ thống tối thiểu (`MainActivity.kt`, `AppDelegate.swift`).
-const _channel = MethodChannel('com.tsudev.tsuscan/system');
+const _channel = MethodChannel('com.tsumind.tsuscan/system');
 
 /// Có mở được trang cài đặt của app trên nền tảng này không (Android, iOS).
 bool get canOpenAppSettings =>

@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.tsudev.tsuscan"
+    namespace = "com.tsumind.tsuscan"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -16,7 +16,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.tsudev.tsuscan"
+        applicationId = "com.tsumind.tsuscan"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         // API 26: mức thấp nhất đã kiểm build chéo SQLite3MC (phiếu 20261119-05) + Keystore AES/GCM của flutter_secure_storage.

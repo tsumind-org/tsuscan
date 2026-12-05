@@ -5,7 +5,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Quét tài liệu bằng camera, ảnh xử lý trên máy / Scan documents with the camera, processed on device</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Mở khóa Tsu Scan bằng Face ID / Unlock Tsu Scan with Face ID</string>
+	<string>Mở khóa TsuScan bằng Face ID / Unlock TsuScan with Face ID</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
@@ -13,7 +13,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Tsu Scan</string>
+	<string>TsuScan</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

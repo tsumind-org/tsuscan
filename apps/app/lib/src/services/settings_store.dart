@@ -48,15 +48,16 @@ class SettingsStore extends ChangeNotifier {
   /// Mốc bộ chọn số bản ghi (`DATA_TABLE.md` mục 2).
   static const pageSizes = [10, 20, 50, 100, 200];
 
-  /// Số bản ghi mỗi trang đã nhớ cho đúng bảng [tableId] (`tsudev.pagesize.<mã-bảng>`); sai mốc ⇒ 10.
+  /// Số bản ghi mỗi trang đã nhớ cho đúng bảng [tableId] (khoá theo `DATA_TABLE.md` mục 5); sai mốc ⇒ 10.
+  // TMNC-EXCEPTION: tên khoá theo hợp đồng chung `DATA_TABLE.md` mục 5 (bộ quy ước còn ghi `tsudev.pagesize`); đổi khi bộ quy ước đổi.
   int pageSize(String tableId) {
-    final v = _prefs.getInt('tsudev.pagesize.$tableId');
+    final v = _prefs.getInt('tsudev.pagesize.$tableId'); // TMNC-EXCEPTION: như trên
     return pageSizes.contains(v) ? v! : 10;
   }
 
   Future<void> setPageSize(String tableId, int v) async {
     if (!pageSizes.contains(v)) return;
-    await _prefs.setInt('tsudev.pagesize.$tableId', v);
+    await _prefs.setInt('tsudev.pagesize.$tableId', v); // TMNC-EXCEPTION: như trên
   }
 
   Future<void> setTheme(ThemeChoice v) async {

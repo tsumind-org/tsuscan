@@ -62,7 +62,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ],
         meta: Metadata {
             title: "Hợp đồng thuê nhà".into(),
-            author: "Tsu Scan thử".into(),
+            author: "TsuScan thử".into(),
             subject: "Mẫu đối chiếu".into(),
             keywords: vec!["hợp đồng".into(), "mẫu".into()],
             created: Some(Timestamp::now(420)),

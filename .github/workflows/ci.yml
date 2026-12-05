@@ -15,7 +15,7 @@ env:
 
 jobs:
   standards:
-    name: Quy ước tsudev
+    name: Quy ước tsudev # TMNC-EXCEPTION: tên check bắt buộc trong ruleset main; đổi cùng lúc với ruleset (việc chủ dự án)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -23,6 +23,8 @@ jobs:
         with: { persist-credentials: false }
       - run: ./scripts/check-standards.sh
       - run: ./scripts/sync-standards.sh --check
+      - name: Không còn tên thương hiệu cũ (NAMING_CONVENTION.md mục 21, phiếu HD-0007)
+        run: NAMING_LEGACY=full NAMING_STRICT=1 .standards/scripts/check-naming.sh
       - name: Tài sản nhận diện khớp ảnh gốc (BRAND_ASSETS.md mục 12, 15)
         run: python3 -I tools/brand/build_brand.py --check
 
@@ -244,10 +246,10 @@ jobs:
           if grep -qiE "Unhandled Exception|failed to load dynamic library|Failed to lookup symbol" "$RUNNER_TEMP/run.log"; then
             echo "::error::App Linux lỗi khi khởi động"; exit 1
           fi
-          test -f "$XDG_DATA_HOME/com.tsudev.tsuscan/library/vault.db" \
+          test -f "$XDG_DATA_HOME/com.tsumind.tsuscan/library/vault.db" \
             || { echo "::error::App không tạo được kho mã hóa"; ls -R "$XDG_DATA_HOME" || true; exit 1; }
           # Kho phải là tệp mã hóa: không có tiêu đề SQLite rõ.
-          if head -c 16 "$XDG_DATA_HOME/com.tsudev.tsuscan/library/vault.db" | grep -q "SQLite format 3"; then
+          if head -c 16 "$XDG_DATA_HOME/com.tsumind.tsuscan/library/vault.db" | grep -q "SQLite format 3"; then
             echo "::error::vault.db không được mã hóa"; exit 1
           fi
       - name: Build Web (xem trước, kho bộ nhớ - lõi WASM ở P11)
@@ -271,7 +273,7 @@ jobs:
           got=$(grep -oE '<uses-permission[^>]*android:name="[^"]+"' "$m" | sed -E 's/.*name="([^"]+)"/\1/' | sort)
           # INTERNET (P7c): chỉ tải mô hình OCR theo manifest nhúng - docs/security-reviews/20261202-p7c-ocr.md.
           want=$(printf '%s\n' android.permission.CAMERA android.permission.INTERNET android.permission.USE_BIOMETRIC \
-            android.permission.USE_FINGERPRINT com.tsudev.tsuscan.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION | sort)
+            android.permission.USE_FINGERPRINT com.tsumind.tsuscan.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION | sort)
           echo "$got"
           if [ "$got" != "$want" ]; then
             echo "::error::Quyền Android lệch danh sách đã rà soát (docs/security-reviews/20261119-p6-camera.md, 20261202-p7c-ocr.md)"

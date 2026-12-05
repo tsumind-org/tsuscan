@@ -1,4 +1,4 @@
-"""Sinh MỌI tài sản nhận diện Tsu Scan từ master (BRAND_ASSETS.md mục 7, 12, 15). Đổi logo = thay ảnh gốc + 2 lệnh.
+"""Sinh MỌI tài sản nhận diện TsuScan từ master (BRAND_ASSETS.md mục 7, 12, 15). Đổi logo = thay ảnh gốc + 2 lệnh.
 
     python -I tools/brand/build_brand.py          # sinh lại (cần Pillow có AVIF/WebP - venv ~/.cache/tsuscan-brand)
     python3 -I tools/brand/build_brand.py --check # CI: chỉ thư viện chuẩn - mọi tệp khớp MANIFEST.json, không thừa/thiếu
@@ -230,7 +230,7 @@ def build() -> int:
     draw = ImageDraw.Draw(og_image)
     title_font = ImageFont.truetype(str(font_dir / 'Inter-Bold.ttf'), 96)
     body_font = ImageFont.truetype(str(font_dir / 'Inter-Medium.ttf'), 34)
-    draw.text((600, 200), 'Tsu Scan', font=title_font, fill=(239, 246, 255))
+    draw.text((600, 200), 'TsuScan', font=title_font, fill=(239, 246, 255))
     for row, line in enumerate(('Quét, nhận dạng chữ tiếng Việt', 'Dữ liệu không rời thiết bị')):
         if draw.textlength(line, font=body_font) + 604 > 1160:
             raise SystemExit(f'LỖI: dòng phụ og-image tràn vùng an toàn (1160px): {line}')

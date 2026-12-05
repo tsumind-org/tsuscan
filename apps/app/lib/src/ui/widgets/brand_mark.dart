@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Dấu hiệu Tsu Scan (cú + tia quét) nền trong suốt, tự chọn bản theo độ sáng giao diện.
+/// Dấu hiệu TsuScan (cú + tia quét) nền trong suốt, tự chọn bản theo độ sáng giao diện.
 ///
 /// Ảnh SINH bởi `tools/brand/build_brand.py` từ `assets/brand/source/original/logo-tsuscan.png` (1x/2x/3x);
 /// bản `-light` đổi lõi trắng của tia quét sang navy để đọc được trên nền Sáng (BRAND_ASSETS.md mục 15.4).

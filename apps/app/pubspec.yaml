@@ -1,5 +1,5 @@
 name: tsuscan
-description: "Tsu Scan - quét tài liệu xử lý trên thiết bị, OCR tiếng Việt, đồng bộ E2EE."
+description: "TsuScan - quét tài liệu xử lý trên thiết bị, OCR tiếng Việt, đồng bộ E2EE."
 publish_to: 'none'
 
 # YY.M.DDNN+mã bản dựng (DESIGN_SYSTEM.md mục 6). Chưa phát hành: 0.x đến P12.
@@ -35,7 +35,7 @@ flutter:
   generate: true
   uses-material-design: true
   assets:
-    # Dấu hiệu Tsu Scan - SINH bởi tools/brand/build_brand.py (KHÔNG sửa tay)
+    # Dấu hiệu TsuScan - SINH bởi tools/brand/build_brand.py (KHÔNG sửa tay)
     - assets/brand/
   fonts:
     - family: Inter

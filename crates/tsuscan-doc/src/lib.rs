@@ -1,4 +1,4 @@
-//! Tầng tài liệu của Tsu Scan (P3).
+//! Tầng tài liệu của TsuScan (P3).
 //!
 //! - [`pdf`]: ghi PDF có lớp chữ OCR ẩn tìm được, PDF/A-2b, mật khẩu AES-256; nhập PDF (vẽ thành ảnh).
 //! - [`compress`]: nén thông minh (JPEG màu/xám, CCITT G4 đen trắng).

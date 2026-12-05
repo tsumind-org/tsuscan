@@ -26,8 +26,9 @@
   Còn mở từ phiếu NB1R: chép mô hình OCR lên GitHub Releases (trước bản phát hành đầu), chế độ máy bay + proxy (P12/P13), `/privacy` (P11).
 - [x] **Phiếu DP-0005** (05/12/2026): bộ quy ước v13.42.0; không khoá ký tự quản nào (chưa phát hành) ⇒ "không áp dụng", đóng; mục
   tuyên bố liên tục khoá ghi vào P12.
-- [ ] **Phiếu HD-0007** (cao, trước tính năng mới): đổi tên TsuDEV ⇒ TsuMIND trong mã/giao diện/tài liệu/định danh, `check-naming.sh`
-  `NAMING_LEGACY=full NAMING_STRICT=1` đạt rồi bật trong CI (sync đã >= 13.27.0). Gộp với TM7/TM7XR/DL1/TMD1 ở phiếu tồn đọng.
+- [x] **Phiếu HD-0007** (05/12/2026, nhánh `refactor/hd-0007-tsumind` xếp trên PR #25): "TsuScan", `com.tsumind.tsuscan`,
+  `scan.tsumind.com`, cổng tên nghiêm ngặt trong CI; gồm TM7/TM7XR/DL1/TMD1. Còn: 👤 đổi tên check bắt buộc "Quy ước tsudev" cùng
+  ruleset; khoá `tsudev.pagesize` chờ phiếu XD-0010 ở bộ quy ước.
 - [ ] **Phiếu HD-0018** (lần phát hành kế; từ nay chuỗi mới chỉ `vi`): gỡ EN, PR riêng `refactor(i18n): chỉ giữ tiếng Việt (ADR-0021)`.
 - [ ] **Phiếu HD-0030** (thấp, cùng P9): `TsuLinkAccessControl` khi nối `tsulink` >= 0.12.0 - không bắt buộc.
 - [ ] **Phiếu tồn đọng** (nhận 02/12/2026, thứ tự đề xuất): (1) SEC3 + GH1 rà soát/dọn repo; (2) TM7 + TM7XR + DL1 + TMD1
@@ -38,7 +39,7 @@
 - [ ] P8 - Sao lưu `.tsubak` (ADR-0013 mục 2.3)
 - [ ] P9 - Đồng bộ TsuLink trong app (ADR-0013 mục 2.4; chờ màn chung TL3/HD-0005)
 - [ ] P10 - Bản máy tính + máy scan thật
-- [ ] P11 - Website sản phẩm `tsuscan.tsumind.com` (PWA `/app` sang GĐ2)
+- [ ] P11 - Website sản phẩm `scan.tsumind.com` (PWA `/app` sang GĐ2)
 - [ ] P12 - Phát hành + kênh cài (cần 👤 khóa ký Android)
 - [ ] P13 - Kiểm định bảo mật + 1.0
 - [ ] P14 - Kiểm thử thật đầu-cuối qua adb + Edge (phiên mới)
@@ -47,9 +48,13 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| (trống - bước kế: phiếu HD-0007 đổi tên TsuMIND (ưu tiên cao, trước tính năng mới); sau đó P8 `.tsubak`) | | |
+| (trống - bước kế: gộp PR #25 rồi PR HD-0007; sau đó P8 `.tsubak`) | | |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 05/12/2026 - Phiếu HD-0007 (agent-scan, nhánh `refactor/hd-0007-tsumind`): đổi tên TsuDEV → TsuMIND, tên hiển thị "TsuScan",
+  định danh `com.tsumind.tsuscan`, host `scan.tsumind.com`, `allowlist-legacy.txt`, cổng `check-naming` nghiêm ngặt trong CI, sinh lại
+  ảnh og. Gửi phiếu XD-0010 (khoá `tsudev.pagesize` trong `DATA_TABLE.md`) tới bộ quy ước - đã nhận.
 
 - 05/12/2026 - Phiếu DP-0005 (agent-scan, nhánh `chore/dp-0005-lien-tuc-khoa-ky`): sync bộ quy ước v13.24.0 → v13.42.0 (cổng đạt, 8
   lưu ý không chặn; token Dart sinh lại không đổi); kiểm kê khoá ký ⇒ không áp dụng; nhận phiếu HD-0007, HD-0018, HD-0030.

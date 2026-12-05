@@ -1,4 +1,4 @@
-# Chính sách bảo mật - Tsu Scan
+# Chính sách bảo mật - TsuScan
 
 ## Báo lỗ hổng
 

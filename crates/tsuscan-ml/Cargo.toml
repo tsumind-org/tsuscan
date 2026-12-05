@@ -1,6 +1,6 @@
 [package]
 name = "tsuscan-ml"
-description = "AI trên thiết bị của Tsu Scan: suy luận ONNX bằng tract, OCR tiếng Việt, hướng trang, làm phẳng, bố cục"
+description = "AI trên thiết bị của TsuScan: suy luận ONNX bằng tract, OCR tiếng Việt, hướng trang, làm phẳng, bố cục"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -1,4 +1,4 @@
-//! AI trên thiết bị của Tsu Scan.
+//! AI trên thiết bị của TsuScan.
 //!
 //! - [`manifest`] - manifest mô hình + nạp tệp có kiểm sha256/chữ ký (tệp mô hình là dữ liệu không tin cậy).
 //! - [`runtime`] - suy luận ONNX bằng tract (Rust thuần, build từ nguồn, chạy được WASM).

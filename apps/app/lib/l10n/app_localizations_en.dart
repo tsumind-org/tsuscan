@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Tsu Scan';
+  String get appTitle => 'TsuScan';
 
   @override
   String get navLibrary => 'Documents';
@@ -300,7 +300,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pinInvalid => 'A PIN must be 4-12 digits';
 
   @override
-  String get lockTitle => 'Tsu Scan is locked';
+  String get lockTitle => 'TsuScan is locked';
 
   @override
   String get lockEnterPin => 'Enter your PIN';
@@ -312,7 +312,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lockUseBiometric => 'Use biometrics';
 
   @override
-  String get lockBiometricReason => 'Unlock Tsu Scan';
+  String get lockBiometricReason => 'Unlock TsuScan';
 
   @override
   String lockWrongPin(int count) {
@@ -421,7 +421,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanPermissionDenied =>
-      'Tsu Scan is not allowed to use the camera. Turn on the Camera permission for Tsu Scan in your device settings and try again, or import existing photos.';
+      'TsuScan is not allowed to use the camera. Turn on the Camera permission for TsuScan in your device settings and try again, or import existing photos.';
 
   @override
   String get scanOpenSettings => 'Open settings';
@@ -930,7 +930,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ocrModelsIntro =>
-      'Tsu Scan recognizes text on this device: images and text are never sent anywhere. Download the models below once; each file is integrity-checked (SHA-256) before use.';
+      'TsuScan recognizes text on this device: images and text are never sent anywhere. Download the models below once; each file is integrity-checked (SHA-256) before use.';
 
   @override
   String ocrModelsTotal(String size) {

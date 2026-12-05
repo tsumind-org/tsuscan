@@ -18,7 +18,7 @@
     <!-- Máy không có camera (máy tính bảng, Chromebook) vẫn cài được và nhập ảnh có sẵn. -->
     <uses-feature android:name="android.hardware.camera.any" android:required="false" tools:replace="android:required" />
     <application
-        android:label="Tsu Scan"
+        android:label="TsuScan"
         android:name="${applicationName}"
         android:allowBackup="false"
         android:fullBackupContent="false"

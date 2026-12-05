@@ -1,11 +1,11 @@
 {
   "sources": {
-    "assets/brand/brand.json": "45f73d1b58914925238ad8d07b5ecfc9ee18fc13191e2845e1e09603cdc7a2a3",
+    "assets/brand/brand.json": "51382b102e94841bbd9b8b535f3c6cb2f6d8b826de99a24c7148e8207a2d2c6c",
     "assets/brand/source/original/logo-tsuscan.png": "74f05f9b7eb1f10f33df623c37b0d37efa4404e11b6bfcad7031b22f73bb8f27",
     "assets/brand/source/master/tsuscan-mark.png": "f1dfe9a987b2d2e79d6fef4c7ad3ce19af24532f3f4340a806e56e4d6862b991",
     "assets/brand/source/master/tsuscan-mark-light.png": "14a7834c8d689076ee0c3dcfecea26177a4e7976b2ce8f7e770aa49ac6e85113",
-    "tools/brand/make_master.py": "c21501f49914ce7f662e97ff5e789594ad743135251cd5ae067e12c14aa15336",
-    "tools/brand/build_brand.py": "9a4c9ca0b80ccd5097fee9658223b36d6f38778d68a8715fa2ac698cb46c136e"
+    "tools/brand/make_master.py": "2ddeca8b066d510193509df050e09805e3027009fe396ad69b4edff280f3eabb",
+    "tools/brand/build_brand.py": "c3ac29c77dbb9a908ecefd0ad861336fb12fdea787ba81c7deb747e1d5f3d84c"
   },
   "outputs": {
     "apps/app/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml": "df5b884a59adebbe04524fe4b89a245927f243c4c6834b71308d7debc838666a",
@@ -120,7 +120,7 @@
     "assets/brand/dist/logo/tsuscan-mark-light-64.png": "328ba6fe11c89a4240d5bab2a69d46fed633e5ec6b4024b3ad42bb4f6055153e",
     "assets/brand/dist/logo/tsuscan-mark-light-64.webp": "4b1bee9e3da394af42ab73208441997cdd221e434d0ef87a32a9c4caae668c6a",
     "assets/brand/dist/social/avatar-500.png": "aa8e9be5ba4d1a0cd8931876e07acc70bd1fa8bf81442980ee42e46ce5cef848",
-    "assets/brand/dist/social/og-image-1200x630.png": "551a0ffafbbfc3f534e9c41d5d511fd19fdc66ce3eb3f58995657812bc4a6767",
-    "assets/brand/dist/social/og-image-1200x630.webp": "db93558a00c37bec7e72a512f3b37d63569f8eda86cefc0362cb351251def8e3"
+    "assets/brand/dist/social/og-image-1200x630.png": "ab008c6c431ec55bceb3b63e65103b4cc09e0a4e7143da46cb205141fd80d798",
+    "assets/brand/dist/social/og-image-1200x630.webp": "6c48cd6e0e208bb28ff8b9dd1b8965fdfa6bd9fb4bbaef35439818d7368c9196"
   }
 }

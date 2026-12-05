@@ -1,6 +1,6 @@
 # tsuscan
 
-Tsu Scan - quét tài liệu xử lý trên thiết bị, OCR tiếng Việt, đồng bộ E2EE.
+TsuScan - quét tài liệu xử lý trên thiết bị, OCR tiếng Việt, đồng bộ E2EE.
 
 ## Getting Started
 

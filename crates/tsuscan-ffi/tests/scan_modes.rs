@@ -102,7 +102,7 @@ fn qr_gray(text: &str, module: u32) -> GrayImage {
 
 #[test]
 fn qr_tren_khung_xem_truoc_co_stride() -> ApiResult<()> {
-    let text = "https://tsuscan.tsudev.com/?thu=1";
+    let text = "https://scan.tsumind.com/?thu=1";
     let (w, h, stride) = (1440u32, 1080u32, 1472u32);
     let mut frame = GrayImage::from_pixel(w, h, Luma([180]));
     image::imageops::overlay(&mut frame, &qr_gray(text, 6), 500, 300);

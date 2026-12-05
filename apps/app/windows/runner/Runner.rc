@@ -90,7 +90,7 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "TsuMIND" "\0"
-            VALUE "FileDescription", "Tsu Scan" "\0"
+            VALUE "FileDescription", "TsuScan" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "tsuscan" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 TsuMIND. AGPL-3.0-only." "\0"

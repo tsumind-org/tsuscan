@@ -196,7 +196,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     applicationName: l.appTitle,
                     applicationVersion: appVersion,
                     applicationIcon: const BrandMark(size: 64),
-                    applicationLegalese: '© TsuDEV · AGPL-3.0-only',
+                    applicationLegalese: '© TsuMIND · AGPL-3.0-only',
                   ),
                 ),
               ],

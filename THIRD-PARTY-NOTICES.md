@@ -1,6 +1,6 @@
 # Thành phần bên thứ ba
 
-Danh sách phụ thuộc **trực tiếp** của mã Tsu Scan. Phụ thuộc bắc cầu được `cargo deny` kiểm giấy phép và nguồn
+Danh sách phụ thuộc **trực tiếp** của mã TsuScan. Phụ thuộc bắc cầu được `cargo deny` kiểm giấy phép và nguồn
 trong CI (danh sách cho phép: `deny.toml`). Cập nhật file này trong cùng PR khi thêm/bỏ phụ thuộc trực tiếp.
 
 ## Rust (`Cargo.toml`)

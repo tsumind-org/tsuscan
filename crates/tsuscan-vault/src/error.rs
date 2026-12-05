@@ -21,7 +21,7 @@ pub enum VaultError {
     /// Dấu thời gian HLC từ thiết bị khác lệch tương lai quá ngưỡng.
     #[error("đồng hồ thiết bị khác lệch quá xa")]
     ClockDrift,
-    /// Khóa CSDL sai hoặc tệp không phải kho Tsu Scan.
+    /// Khóa CSDL sai hoặc tệp không phải kho TsuScan.
     #[error("không mở được kho: sai khóa hoặc tệp hỏng")]
     WrongDbKey,
     /// Không tìm thấy bản ghi.

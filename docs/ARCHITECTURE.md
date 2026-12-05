@@ -1,4 +1,4 @@
-# KIẾN TRÚC - Tsu Scan
+# KIẾN TRÚC - TsuScan
 
 ## 1. Tổng quan
 
@@ -10,7 +10,7 @@
 ┌───────────────▼───────────────────── crates/ (Rust, dùng chung mọi nền tảng) ─────────┐  │ chỉ mạng nội bộ (E4)
 │ tsuscan-imaging  dò mép, phối cảnh, lọc, xoay                                          │  ┌──────▼────────────────┐
 │ tsuscan-ml       suy luận ONNX (tract): phân đoạn, dewarp, ngón tay, OCR, bố cục       │  │ Thiết bị khác đã ghép │
-│ tsuscan-doc      PDF/PDF-A/DOCX/XLSX, nhập PDF/ảnh, che, ký, QR                        │  │ đôi (Tsu Scan đang mở)│
+│ tsuscan-doc      PDF/PDF-A/DOCX/XLSX, nhập PDF/ảnh, che, ký, QR                        │  │ đôi (TsuScan đang mở)│
 │ tsuscan-vault    SQLite mã hóa, FTS5, tệp mã hóa luồng, khóa, HLC, phong bì niêm phong │  │ - KHÔNG có máy chủ    │
 │ tsuscan-scanner  eSCL · SANE · WIA · TWAIN · ICA (chỉ desktop + eSCL Android)          │  └───────────────────────┘
 │ tsuscan_ffi      API ổn định cho Flutter (+ tsulink, tsubak từ P8/P9); tsuscan-cli     │
@@ -89,8 +89,8 @@ dự án chốt lại 02/12/2026 qua `PRODUCT_POLICY.md` v4.0.0 mục 2.1).
 - **Windows: một target `x64`** (ADR-0009 2.2.1, phiếu KN5R). Không thuộc ngoại lệ ARM64 (a)/(b)/(c) - Windows 11 ARM
   chạy bản x64 qua Prism; không có job ARM64.
 - **Khả năng chuyển (điểm 1)**: toàn bộ logic ở `crates/*` không gọi API riêng của hệ điều hành (trừ `tsuscan-scanner`
-  backend phần cứng, tách theo `cfg`); định danh chốt sẵn cho mọi nền tảng (`com.tsudev.tsuscan` - đổi sang
-  `com.tsumind.*` chỉ theo `TSUMIND_MIGRATION.md` 0.5.1, không tự đổi).
+  backend phần cứng, tách theo `cfg`); định danh chốt sẵn cho mọi nền tảng: `com.tsumind.tsuscan` (đổi định danh cũ ngày 05/12/2026 khi chưa phát hành,
+  `NAMING_CONVENTION.md` mục 21.1, phiếu HD-0007).
 - **Cổng sang GĐ kế (điểm 2)**: GĐ1 có bản chính thức trên Google Play + winget/Microsoft Store; 0 lỗi mức cao đang mở;
   đạt ngân sách tốc độ `LANGUAGE_SELECTION.md` 5.1 và chỉ tiêu `docs/PLAN.md`; đạt cổng `APP_INTEGRITY.md`;
   `docs/THREAT_MODEL.md` đã rà cho nền tảng mới (GĐ2: SANE/libsecret, WASM + IndexedDB; GĐ3: Keychain, ICA).
@@ -104,7 +104,7 @@ Chưa phát hành bản nào ⇒ không có dữ liệu cũ phải chép (mục 
 
 | Nền tảng | Chương trình | Dữ liệu người dùng | Bộ đệm / nhật ký | Đóng gói |
 | --- | --- | --- | --- | --- |
-| Windows (x64) | theo bộ cài theo người dùng (`%LOCALAPPDATA%\Programs\TsuMIND\TsuScan`), chọn công cụ ở P12 | `%APPDATA%\TsuMIND\TsuScan\library` (kho mã hoá), `...\models` (mô hình OCR tải theo manifest) - từ `Runner.rc` `CompanyName=TsuMIND`, `ProductName=TsuScan` (sửa 04/12/2026, trước đây `TsuDEV\Tsu Scan`) | `%TEMP%` (tệp tạm xuất/chia sẻ), không ghi nhật ký ra tệp | P12: winget `Scope: user` + Scoop; không MSI theo máy |
+| Windows (x64) | theo bộ cài theo người dùng (`%LOCALAPPDATA%\Programs\TsuMIND\TsuScan`), chọn công cụ ở P12 | `%APPDATA%\TsuMIND\TsuScan\library` (kho mã hoá), `...\models` (mô hình OCR tải theo manifest) - từ `Runner.rc` `CompanyName=TsuMIND`, `ProductName=TsuScan` (sửa 04/12/2026) | `%TEMP%` (tệp tạm xuất/chia sẻ), không ghi nhật ký ra tệp | P12: winget `Scope: user` + Scoop; không MSI theo máy |
 | Android | hộp cát | `getFilesDir()/library`, `/models` | `getCacheDir()` | Google Play |
 
 - Mô hình OCR (~48 MB) đang ở thư mục dữ liệu roaming; chuyển sang `%LOCALAPPDATA%\TsuMIND\TsuScan\Data` (MAY - dữ liệu lớn
@@ -114,7 +114,7 @@ Chưa phát hành bản nào ⇒ không có dữ liệu cũ phải chép (mục 
 
 ## 8. Website sản phẩm (`PRODUCT_POLICY.md` 5.1)
 
-- **Host**: `tsuscan.tsumind.com` (`tsuscan.tsudev.com` cũ chỉ chuyển hướng 301), mã ở `apps/site` (Astro tĩnh,
+- **Host**: `scan.tsumind.com` (tên miền chuẩn `NAMING_CONVENTION.md` mục 3.4), mã ở `apps/site` (Astro tĩnh,
   Cloudflare Pages, token theo ADR-0003 bộ quy ước). **Chưa dựng** - Phase P11 trong `docs/PLAN.md`.
 - **Kiểu hero: bản chạy thử tương tác "trước / sau"** - một ảnh mẫu chụp nghiêng (giấy tờ giả, tự tạo) có thanh trượt kéo
   ngang: bên trái ảnh gốc kèm khung dò mép, bên phải trang đã nắn phẳng + lọc, rê chuột lên chữ thấy lớp chữ OCR tiếng

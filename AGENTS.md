@@ -1,4 +1,4 @@
-# AGENTS.md - tsuscan (Tsu Scan)
+# AGENTS.md - tsuscan (TsuScan)
 
 > **ĐỌC FILE NÀY ĐẦU TIÊN trong mọi phiên làm việc mới.**
 
@@ -20,7 +20,7 @@ Bản quy ước repo này đang dùng: xem [`.standards-version`](.standards-ve
 | Giao diện và token | `.standards/docs/DESIGN_SYSTEM.md` |
 | Bảng bản ghi, bộ chọn số bản ghi | `.standards/docs/DATA_TABLE.md` |
 | Logo, favicon, icon ứng dụng | `.standards/docs/BRAND_ASSETS.md` |
-| tsudev.com, ảnh đại diện, trang hồ sơ | `.standards/docs/ECOSYSTEM_IDENTITY.md` |
+| tsumind.com, ảnh đại diện, trang hồ sơ | `.standards/docs/ECOSYSTEM_IDENTITY.md` |
 | Cấu trúc thư mục | `.standards/docs/PROJECT_STRUCTURE.md` |
 | Chọn ngôn ngữ, framework | `.standards/docs/LANGUAGE_SELECTION.md` |
 | Hạ tầng 0 đồng | `.standards/docs/FREE_TIER_STACK.md` |
@@ -30,25 +30,25 @@ Bản quy ước repo này đang dùng: xem [`.standards-version`](.standards-ve
 | Khả năng truy cập | `.standards/docs/ACCESSIBILITY.md` |
 
 `MUST NOT` sửa bất kỳ file nào trong `.standards/`. Cần đổi quy ước thì mở đề
-xuất tại repo `tsudev-standards` theo `.standards/docs/SYNC.md` mục 1.
+xuất tại repo `tsumind-standards` theo `.standards/docs/SYNC.md` mục 1.
 
 ## Phần B - Riêng của repo này
 
 ### B.1. Repo này là gì
 
 - **Loại**: app di động + desktop + web app + website + dịch vụ (monorepo, hình trạng B của `PROJECT_STRUCTURE.md`)
-- **Sản phẩm**: Tsu Scan - quét tài liệu xử lý trên thiết bị, OCR tiếng Việt, dữ liệu chỉ ở thiết bị (đồng bộ TsuLink nội bộ + `.tsubak`). Repo `tsumind-org/tsuscan`.
+- **Sản phẩm**: TsuScan - quét tài liệu xử lý trên thiết bị, OCR tiếng Việt, dữ liệu chỉ ở thiết bị (đồng bộ TsuLink nội bộ + `.tsubak`). Repo `tsumind-org/tsuscan`.
 - **Stack**: Rust (`crates/*`, lõi dùng chung; `tsulink`/`tsubak` từ P8/P9), Flutter (`apps/app`) qua `flutter_rust_bridge`,
   Astro (`apps/site`). Không máy chủ (ADR-0013 bỏ `services/sync-api`). Lý do: `docs/adr/0001-*`, `0013-*`.
 - **Hạng xác thực**: không tài khoản (bộ quy ước ADR-0008); chỉ khóa app cục bộ PIN/sinh trắc. Mạng chỉ E1-E5 khai ở
   `network-egress.json` (cổng 5f). ADR-0013 thay ADR-0003.
 - **Nền tảng theo giai đoạn** (`LANGUAGE_SELECTION.md` 5.3): website → Windows (x64) → Android; Linux/macOS/iOS
   DỪNG (bộ quy ước ADR-0009, ADR-0012 repo); đang ở GĐ1 (chưa phát hành). Chi tiết + cổng chuyển: `docs/ARCHITECTURE.md` mục 7
-- **Website sản phẩm** (`PRODUCT_POLICY.md` 5.1): `tsuscan.tsumind.com` (chưa dựng - P11); bố cục khai ở
+- **Website sản phẩm** (`PRODUCT_POLICY.md` 5.1): `scan.tsumind.com` (chưa dựng - P11); bố cục khai ở
   `docs/ARCHITECTURE.md` mục 8
 - **Mức phân loại dữ liệu cao nhất**: **D3** (giấy tờ tùy thân, hợp đồng, hồ sơ) - mọi thay đổi đụng mã hóa/đồng
   bộ/xác thực/bộ đọc dữ liệu không tin cậy `MUST` có phiếu rà soát theo `.standards/docs/templates/SECURITY_REVIEW.md`.
-- **Người liên hệ khi có sự cố**: chủ dự án tsudev (GitHub `tsudev-tsudev`).
+- **Người liên hệ khi có sự cố**: chủ dự án TsuMIND (GitHub `tsumind-tsudev`). <!-- TMNC-EXCEPTION: tên tài khoản GitHub -->
 - **Agent chính**: agent-scan. Kế hoạch theo phase: `docs/PLAN.md`. Tính năng: `docs/FEATURES.md`.
 
 ### B.2. Chạy trong 5 phút
@@ -76,7 +76,7 @@ cd apps/app && flutter test && flutter run -d linux
 
 | Lệch ở đâu | Vì sao | Kế hoạch |
 | --- | --- | --- |
-| Tên repo `tsuscan` thay vì `tsudev-scan` (`ECOSYSTEM_IDENTITY.md` mục 3) | Theo cách đặt tên mới của hệ (tsufiles, tsucontact, tsuswico), chủ dự án chốt 18/11/2026 | Đề xuất cập nhật quy ước ở tsudev-standards |
+| Tên repo `tsuscan` thay vì dạng có tiền tố hệ (`ECOSYSTEM_IDENTITY.md` mục 3) | Theo cách đặt tên mới của hệ (tsufiles, tsucontact, tsuswico), chủ dự án chốt 18/11/2026; `NAMING_CONVENTION.md` mục 3.4 nay đã ghi `tsuscan` | Không cần đề xuất thêm |
 | Logo riêng (cú + tia quét) từ 04/12/2026, chưa có SVG | Chủ dự án giao ảnh raster; vector hoá tự động mất quầng sáng (`assets/brand/README.md` mục 2) | Có tệp vector gốc ⇒ thêm `mark.svg`; đổi logo = thay `assets/brand/source/original/` + `tools/brand/*` |
 | iOS/macOS: giữ mã `ios/`, `macos/` (không dựng), job CI Apple đã gỡ 04/12/2026 | Thứ tự nền tảng tuyệt đối (bộ quy ước ADR-0009 2.4, phiếu UT1/KN5R): Linux, macOS, iOS dừng; Windows chỉ x64 | Không việc iOS/macOS mới; tới GĐ3 hỏi chủ dự án ngày, khôi phục job theo `docs/adr/0012-*.md` mục 3 |
 | Giấy phép AGPL-3.0 | Dữ liệu D3, bản phái sinh phải công khai mã | ADR-0004 |
@@ -90,5 +90,5 @@ cd apps/app && flutter test && flutter run -d linux
 - Mô hình AI không vào git: chỉ sửa `models/manifest.toml`.
 - `.gitignore` chuẩn có mẫu `*secret*`, `*password*`, `*.key`: đặt tên file mã nguồn tránh các từ này hoặc thêm ngoại lệ
   có lý do; luôn chạy `git check-ignore -v <file>` khi file mới "biến mất".
-- gh: chạy `gh api user -q .login` trước gh/push (phải là `tsudev-tsudev`); không `gh auth switch`.
+- gh: chạy `gh api user -q .login` trước gh/push (phải là `tsumind-tsudev`); không `gh auth switch`. <!-- TMNC-EXCEPTION: tên tài khoản GitHub -->
 - KHÔNG tạo/đổi tên repo thành các tên cũ bị cấm trong `~/.claude/CLAUDE.md`.

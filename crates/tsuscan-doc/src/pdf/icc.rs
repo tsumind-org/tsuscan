@@ -63,7 +63,7 @@ pub fn srgb_profile() -> Vec<u8> {
     let trc = srgb_curve();
     // (thẻ, dữ liệu); ba TRC dùng chung một vùng dữ liệu.
     let elements: Vec<(&[u8; 4], Vec<u8>)> = vec![
-        (b"desc", desc("sRGB IEC61966-2.1 (Tsu Scan)")),
+        (b"desc", desc("sRGB IEC61966-2.1 (TsuScan)")),
         (b"cprt", text("No copyright, use freely")),
         (b"wtpt", xyz(0.9505, 1.0, 1.0891)),
         (b"rXYZ", xyz(0.436_07, 0.222_49, 0.013_92)),

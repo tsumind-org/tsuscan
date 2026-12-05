@@ -1,0 +1,13 @@
+# Tên cũ TsuDEV/tsudev được GIỮ có lý do (NAMING_CONVENTION.md mục 21.2). Mỗi dòng: biểu thức GNU grep BRE khớp đầu "<tệp>:<dòng>:".
+# Lịch sử: nhật ký, phiếu, CHANGELOG, ADR và phiếu rà soát bảo mật đã chấp nhận - là hồ sơ đúng tại thời điểm ghi.
+logs/
+CHANGELOG.md:
+docs/adr/
+docs/security-reviews/
+# Bản sao đồng bộ nguyên văn từ bộ quy ước (scripts/sync-standards.sh) - sửa ở tsumind-standards, không sửa ở đây.
+scripts/check-standards.sh:
+scripts/sync-standards.sh:
+# Dữ liệu đo OCR: dòng chữ đã in trong ảnh mẫu testdata/ocr-vi (đổi chữ ⇒ lệch ảnh, sai CER). Tên miền giả, không phải liên kết.
+testdata/ocr-vi/corpus.txt:
+# NOTICE: dòng bản quyền/nhãn hiệu là phần của chủ dự án (ADR-0023 bộ quy ước) - đổi sang TsuMIND ở PR riêng chờ chủ dự án duyệt; gỡ dòng này cùng PR đó.
+NOTICE:

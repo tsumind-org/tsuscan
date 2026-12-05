@@ -1,6 +1,6 @@
 [package]
 name = "tsuscan-cli"
-description = "CLI dev của Tsu Scan: dò mép, quét, OCR, PDF/xuất/nhập, sinh ảnh mẫu"
+description = "CLI dev của TsuScan: dò mép, quét, OCR, PDF/xuất/nhập, sinh ảnh mẫu"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

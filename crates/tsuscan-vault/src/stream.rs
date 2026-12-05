@@ -138,7 +138,7 @@ pub fn decrypt<R: Read, W: Write>(key: &Key32, context: &[u8], mut reader: R, mu
         .read_exact(&mut header)
         .map_err(|_| VaultError::Format("tệp mã hóa quá ngắn"))?;
     if header[..2] != MAGIC || header[3] != KIND_STREAM {
-        return Err(VaultError::Format("không phải tệp mã hóa Tsu Scan"));
+        return Err(VaultError::Format("không phải tệp mã hóa TsuScan"));
     }
     if header[2] != VERSION || header[HEADER_LEN - 1] != CHUNK_LOG2 {
         return Err(VaultError::Format("phiên bản tệp mã hóa không hỗ trợ"));
