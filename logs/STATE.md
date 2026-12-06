@@ -54,7 +54,7 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| P8 `.tsubak` - nhánh `feat/p8-tsubak` (mốc 1-4 xong; còn PR + CI; mục bỏ trần RAM chờ XD-0014 ở tsulink) | agent-scan | 05/12/2026 |
+| P8 `.tsubak` - PR #29 xanh mọi check bắt buộc; CHỜ đóng báo nhầm GitGuardian 42747097 (phiếu XD-0018 ở bộ quy ước - máy không có quyền GitGuardian; 👤 có thể tự đánh dấu "False positive") rồi `duyet-pr.py --gop`; bỏ trần RAM chờ tsubak 0.13.0 | agent-scan | 05/12/2026 |
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
