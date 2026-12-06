@@ -43,6 +43,9 @@
 - [ ] **Phiếu HD-0048** (06/12/2026, ADR-0024 bộ quy ước): sync `v13.47.0` (PR riêng); gỡ ghi chú "chờ chủ dự án"; gộp PR #27 (`NOTICE`) làn C
   `duyet-pr.py --da-ra --ra-doc-lap`; đổi check "Quy ước tsudev" → "Quy ước TsuMIND" đúng thứ tự (PR → 👤 [OWNER] `ruleset-mau.py --doi-check` → gộp);
   đổi dòng bản quyền `tsudev` → `TsuMIND`. Làm ngay sau khi gộp PR #29 (P8), trước P11.
+- [ ] **Phiếu DP-0010.tsuscan** (06/12/2026, hạn ghi Phase trước 25/12/2026): sync `v13.50.0` (gộp chung lần sync của HD-0048); thêm Phase
+  `⏰ Play Console (sau 25/12/2026)` vào PLAN; cập nhật `docs/store/google-play.md` khớp bản sẽ gửi (ADR-0008: không tài khoản, An toàn dữ
+  liệu, quyền riêng tư); KHÔNG gửi/sửa Play Console trước 26/12/2026.
 - [ ] **P11 - Website sản phẩm `scan.tsumind.com`** - KẾ TIẾP sau P8 (chủ dự án duyệt 05/12/2026, ADR-0009 Website trước); lên mạng chờ 👤 token Cloudflare Pages
 - [ ] P9 - Đồng bộ TsuLink trong app (ADR-0013 mục 2.4; chờ màn chung TL3/HD-0005)
 - [ ] P10 - Bản máy tính + máy scan thật
