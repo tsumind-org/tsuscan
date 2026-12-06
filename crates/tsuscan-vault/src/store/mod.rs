@@ -5,9 +5,9 @@
 //! <gốc>/files/<2 ký tự>/<id>.tsf  ảnh trang, mỗi tệp một FK, FK bọc bằng DK của tài liệu, DK bọc bằng MK
 //! ```
 //!
-//! MK nằm trong bảng `meta` của CSDL đã mã hóa (dùng ngoại tuyến không cần tài khoản); khi bật đồng bộ, MK được bọc
-//! thêm bằng mật khẩu + 24 từ ([`crate::keys::KeyBackup`]).
+//! MK nằm trong bảng `meta` của CSDL đã mã hóa và không rời thiết bị (ADR-0015); sao lưu/chuyển máy qua `.tsubak`.
 
+pub mod backup;
 pub mod schema;
 mod search;
 
@@ -231,12 +231,6 @@ impl Vault {
             mk,
             clock: Clock::new(u64::from_le_bytes(node), last),
         })
-    }
-
-    /// Khóa chủ (để tạo [`crate::keys::KeyBackup`] khi bật đồng bộ).
-    #[must_use]
-    pub fn master_key(&self) -> &Key32 {
-        &self.mk
     }
 
     /// Đổi khóa CSDL (xoay khóa trong kho bí mật của thiết bị). Mã hóa lại toàn bộ tệp CSDL.
@@ -1083,11 +1077,7 @@ impl Vault {
     }
 
     fn file_path(&self, file_id: &str) -> PathBuf {
-        let shard = file_id.get(..2).unwrap_or("00");
-        self.root
-            .join(FILES_DIR)
-            .join(shard)
-            .join(format!("{file_id}.tsf"))
+        file_path_in(&self.root, file_id)
     }
 }
 
@@ -1375,29 +1365,8 @@ impl Vault {
 
     /// Như [`Self::write_file`] nhưng chọn ngữ cảnh bọc khóa/luồng (`ctx(id)`) - tệp chữ ký dùng `sk|<id>` + MK.
     fn write_file_ctx(&self, kek: &Key32, data: &[u8], ctx: fn(&str) -> String) -> Result<(String, Vec<u8>)> {
-        if data.len() as u64 > MAX_FILE_BYTES {
-            return Err(VaultError::Format("ảnh trang quá lớn"));
-        }
         let id = new_id()?;
-        let fk = Key32::random()?;
-        let path = self.file_path(&id);
-        if let Some(dir) = path.parent() {
-            fs::create_dir_all(dir)?;
-        }
-        let tmp = path.with_extension("tmp");
-        let res = (|| -> Result<()> {
-            let mut f = fs::File::create(&tmp)?;
-            stream::encrypt(&fk, ctx(&id).as_bytes(), data.len() as u64, data, &mut f)?;
-            f.flush()?;
-            f.sync_all()?;
-            fs::rename(&tmp, &path)?;
-            Ok(())
-        })();
-        if let Err(e) = res {
-            let _ = fs::remove_file(&tmp);
-            return Err(e);
-        }
-        let wrapped = keys::wrap(kek, &ctx(&id), &fk)?;
+        let wrapped = write_file_at(&self.root, kek, &id, data, ctx)?;
         Ok((id, wrapped))
     }
 
@@ -1439,6 +1408,45 @@ impl Vault {
         }
         Ok(out)
     }
+}
+
+/// Ghi tệp mã hóa id `id` dưới gốc kho `root` (tạm + `fsync` + đổi tên ⇒ không để lại tệp ghi dở). Trả FK đã bọc bằng
+/// `kek` trong ngữ cảnh `ctx(id)`.
+fn write_file_at(
+    root: &Path,
+    kek: &Key32,
+    id: &str,
+    data: &[u8],
+    ctx: fn(&str) -> String,
+) -> Result<Vec<u8>> {
+    if data.len() as u64 > MAX_FILE_BYTES {
+        return Err(VaultError::Format("ảnh trang quá lớn"));
+    }
+    let fk = Key32::random()?;
+    let path = file_path_in(root, id);
+    if let Some(dir) = path.parent() {
+        fs::create_dir_all(dir)?;
+    }
+    let tmp = path.with_extension("tmp");
+    let res = (|| -> Result<()> {
+        let mut f = fs::File::create(&tmp)?;
+        stream::encrypt(&fk, ctx(id).as_bytes(), data.len() as u64, data, &mut f)?;
+        f.flush()?;
+        f.sync_all()?;
+        fs::rename(&tmp, &path)?;
+        Ok(())
+    })();
+    if let Err(e) = res {
+        let _ = fs::remove_file(&tmp);
+        return Err(e);
+    }
+    keys::wrap(kek, &ctx(id), &fk)
+}
+
+/// Đường dẫn tệp mã hóa `file_id` dưới gốc kho `root` (chia thư mục theo 2 ký tự đầu).
+fn file_path_in(root: &Path, file_id: &str) -> PathBuf {
+    let shard = file_id.get(..2).unwrap_or("00");
+    root.join(FILES_DIR).join(shard).join(format!("{file_id}.tsf"))
 }
 
 fn remove_if_exists(path: &Path) -> Result<()> {

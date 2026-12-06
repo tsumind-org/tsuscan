@@ -4,6 +4,7 @@
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
 import '../frb_generated.dart';
+import 'backup.dart';
 import 'error.dart';
 import 'ocr.dart';
 
@@ -43,6 +44,20 @@ abstract class LibraryHandle implements RustOpaqueInterface {
   /// # Errors
   /// `InvalidInput` (tên rỗng/quá dài, ảnh trống, đã đủ 50 chữ ký), `UnsupportedImage`, `Storage`.
   Future<String> addSignature({required String name, required List<int> png});
+
+  /// Xuất toàn kho ra `path` (ghi nguyên tử). `password = None` ⇒ KHÔNG mã hóa - Dart chỉ truyền `None` sau hộp xác
+  /// nhận "ai có tệp sẽ đọc được giấy tờ".
+  ///
+  /// # Errors
+  /// Qua luồng: `WeakPassword`, `Cancelled`, `BackupTooLarge`, `Storage`.
+  Stream<BackupEvent> backupExport({required String path, String? password, required BackupCancelHandle cancel});
+
+  /// Nhập `path` và gộp vào kho (bản HLC lớn hơn thắng; đã xóa hẳn trên máy thì không hồi sinh). Lỗi ⇒ kho không đổi.
+  ///
+  /// # Errors
+  /// Qua luồng: `WrongPassword`, `BackupCorrupt`, `BackupWrongApp`, `BackupNewerVersion`, `BackupTooLarge`,
+  /// `BackupClockDrift`, `Cancelled`, `Storage`.
+  Stream<BackupEvent> backupImport({required String path, String? password, required BackupCancelHandle cancel});
 
   /// Tạo kho mới (lần chạy đầu). Không bao giờ ghi đè kho có sẵn.
   ///

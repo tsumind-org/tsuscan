@@ -3,6 +3,7 @@
 #![deny(unsafe_code)]
 
 pub mod annotate;
+pub mod backup;
 pub mod error;
 pub mod library;
 pub mod ocr;

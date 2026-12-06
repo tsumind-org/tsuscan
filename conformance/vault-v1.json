@@ -1,12 +1,4 @@
 {
-  "argon2id": {
-    "keyHex": "5292c12318cb54fb16c42a70ea19f1a9cf12c701bcd82faab4cb4b0f0c4051c2",
-    "mKib": 19456,
-    "p": 1,
-    "passwordNfd": "Mật khẩu thử: Đắk Lắk 2026",
-    "saltHex": "101112131415161718191a1b1c1d1e1f",
-    "t": 2
-  },
   "envelopes": [
     {
       "context": "rec|doc",
@@ -45,23 +37,17 @@
       "sealedHex": "54530102a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b742e01b0bac7d81864e5b14b73278ee926cf6fe4ac176bfa362c40269743b63945187aa2f46467ccca5eb6e569b34af2eb5b87502c89fe8cbec588629bcdc9d1e"
     },
     {
-      "context": "mk|pw",
+      "context": "sk|00112233445566778899aabbccddeeff",
       "kind": 2,
-      "name": "key-mk-pw",
+      "name": "key-sk",
       "nonceHex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7",
       "padBlock": 16,
       "plaintextHex": "07121d28333e49545f6a75808b96a1acb7c2cdd8e3eef9040f1a25303b46515c",
-      "sealedHex": "54530102a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b742fe17358463edf83e055809faa6026c8c6852f449e833dd125aaed7dce5af6a5187aa2f46467ccca5eb6e569b34af2e2c8499346b9760e54aa23aca787d9379"
+      "sealedHex": "54530102a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b742fe17358463edf83e055809faa6026c8c6852f449e833dd125aaed7dce5af6a5187aa2f46467ccca5eb6e569b34af2e18399dbdd3c15e337887cb806ff511f7"
     }
   ],
   "format": "tsuscan-vault conformance v1 (ADR-0009)",
   "keyHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
-  "recovery": {
-    "entropyHex": "030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dc",
-    "hkdfInfo": "tsuscan/recovery/v1",
-    "keyHex": "fe91b7664f2f335fefbc659c50a7a12fb5f772690f2453316941fbab49c47366",
-    "words": "adapt explain ecology dinner glare old unfair empty expect road off suggest dash dolphin captain version oval census uncover inform arrest trash first nice"
-  },
   "stream": {
     "chunk": 65536,
     "prefixHex": "505152535455565758595a5b5c5d5e5f606162",

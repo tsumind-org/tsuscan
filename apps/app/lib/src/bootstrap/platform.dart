@@ -2,6 +2,7 @@ import '../data/library_repository.dart';
 import '../data/ocr.dart';
 import '../data/scan_engine.dart';
 import '../services/app_lock.dart';
+import '../services/backup_files.dart';
 import '../services/key_storage.dart';
 import 'platform_native.dart' if (dart.library.js_interop) 'platform_web.dart' as impl;
 
@@ -37,6 +38,9 @@ abstract interface class PlatformBindings {
 
   /// Nhận dạng chữ trên máy + quản lý mô hình (web: không hỗ trợ).
   OcrBackend get ocr;
+
+  /// Hộp chọn tệp của hệ điều hành cho xuất/nhập `.tsubak`.
+  BackupFiles get backupFiles;
 
   /// Mở kho có sẵn hoặc tạo kho mới ở lần chạy đầu.
   Future<LibraryOpenResult> openLibrary();

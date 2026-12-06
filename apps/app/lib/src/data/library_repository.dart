@@ -6,12 +6,14 @@ import '../bridge/generated/api/library.dart' as ffi;
 import '../bridge/generated/api/library.dart' show FolderDto, SearchHitDto, TagDto;
 import '../bridge/generated/api/ocr.dart' as ffi_ocr;
 import '../bridge/generated/api/text.dart';
+import 'backup.dart';
 import 'ocr.dart';
 import 'scan_engine.dart';
 
 export '../bridge/generated/api/error.dart' show ApiError, ApiErrorKind;
 export '../bridge/generated/api/library.dart' show FolderDto, SearchHitDto, TagDto;
 export '../bridge/generated/api/text.dart' show HighlightRange;
+export 'backup.dart';
 
 /// Tài liệu. Mốc thời gian là ms Unix (DTO cầu nối dùng i64 ⇒ `BigInt` trên web, nên giao diện dùng kiểu này).
 final class Document {
@@ -122,6 +124,9 @@ abstract interface class LibraryRepository {
   /// Dữ liệu có lưu bền và mã hóa trên máy không (web xem trước: không).
   bool get persistent;
 
+  /// Xuất/nhập `.tsubak` (P8); `null` khi không hỗ trợ (web xem trước).
+  LibraryBackup? get backup;
+
   Future<List<FolderDto>> listFolders();
   Future<String> createFolder(String name, {String? parentId});
   Future<void> renameFolder(String id, String name);
@@ -220,6 +225,9 @@ final class RustLibraryRepository implements LibraryRepository {
 
   @override
   bool get persistent => true;
+
+  @override
+  late final LibraryBackup backup = RustLibraryBackup(_h);
 
   @override
   Future<List<FolderDto>> listFolders() => _h.listFolders();

@@ -31,7 +31,7 @@ khoản/đăng nhập; mạng chỉ được dùng theo danh sách đóng E1-E5.
 - 24 từ khôi phục và mật khẩu mã hóa *để lấy khóa từ máy chủ*: không còn máy chủ ⇒ không còn luồng này. Khôi phục khi
   mất máy = tệp `.tsubak` người dùng tự giữ (mục 2.3) hoặc thiết bị khác đã đồng bộ (mục 2.4). Mã `KeyBackup`/
   `RecoveryPhrase` của `tsuscan-vault` không gọi từ app; P8 quyết gỡ hay giữ (giữ chỉ khi `.tsubak` dùng lại được),
-  gỡ thì gỡ cùng vector `conformance/` liên quan trong CÙNG PR (AGENTS B.3).
+  gỡ thì gỡ cùng vector `conformance/` liên quan trong CÙNG PR (AGENTS B.3). **Đã gỡ - ADR-0015 (05/12/2026).**
 
 ### 2.2. Đường mạng của sản phẩm (khai ở `network-egress.json`, cổng `check-network-egress.sh`)
 
