@@ -39,7 +39,7 @@
   0.5.1); (3) LG4 + PRO3 + QR1 + MH1 khi làm tài khoản/Pro (sau SYN1); (4) SEC2 + UI2 + TK1 cùng P11 website; (5) INT1 cùng P12;
   (6) AP3 (PWA, GĐ2) + AP2 (Apple, GĐ3). AM1 (agent tự merge PR của máy) hiệu lực ngay.
 - [x] S1 - Gia cố ngôn ngữ mạnh 5.2 (04/12/2026, PR #23, #24)
-- [ ] P8 - Sao lưu `.tsubak` (ADR-0013 mục 2.3)
+- [ ] P8 - Sao lưu `.tsubak` (ADR-0013 mục 2.3) - PR #29 ĐÃ GỘP (`601b147`); còn mục bỏ trần RAM (chờ tsulink `v0.13.0`)
 - [ ] **Phiếu HD-0048** (06/12/2026, ADR-0024 bộ quy ước): sync `v13.47.0` (PR riêng); gỡ ghi chú "chờ chủ dự án"; gộp PR #27 (`NOTICE`) làn C
   `duyet-pr.py --da-ra --ra-doc-lap`; đổi check "Quy ước tsudev" → "Quy ước TsuMIND" đúng thứ tự (PR → 👤 [OWNER] `ruleset-mau.py --doi-check` → gộp);
   đổi dòng bản quyền `tsudev` → `TsuMIND`. Làm ngay sau khi gộp PR #29 (P8), trước P11.
@@ -57,9 +57,14 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| P8 `.tsubak` - PR #29 xanh mọi check bắt buộc; CHỜ đóng báo nhầm GitGuardian 42747097 (phiếu XD-0018 ở bộ quy ước - máy không có quyền GitGuardian; 👤 có thể tự đánh dấu "False positive") rồi `duyet-pr.py --gop`; bỏ trần RAM chờ tsubak 0.13.0 | agent-scan | 05/12/2026 |
+| Sync bộ quy ước `v13.50.0` + phiếu HD-0048 + DP-0010 (nhánh `chore/sync-v13-50-0`); P8 còn mục bỏ trần RAM chờ thẻ tsulink `v0.13.0` | agent-scan | 06/12/2026 |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 06/12/2026 - P8: PR #29 gộp squash `601b147` qua `duyet-pr.py` làn C (rà độc lập Opus ĐẠT bản sửa `f0fecf9`). Job Flutter đỏ do lỗi mạng
+  Gradle Plugin Portal ⇒ chạy lại xanh. GitGuardian 42747097: chủ dự án mở trình duyệt, agent đánh dấu "Not a secret (false positive)"
+  (giá trị là mật khẩu test giả), Re-run check ⇒ xanh. Rà độc lập nêu 2 việc nên sửa sau (ghi PLAN P8): trần xuất chưa tính JSON +
+  khung ⇒ kho sát 512 MiB xuất được mà không nhập lại được; tệp mã hoá cũ mồ côi khi xoá lỗi sau commit (cần dọn khi mở kho).
 
 - 06/12/2026 - P8 sửa theo CI + rà độc lập Opus (PR #29): cổng độ phủ `tsuscan_ffi` 84,11% → 89,10% (test cầu sao lưu, tách
   `export_with`/`import_with`); GitGuardian báo nhầm hằng mật khẩu giả trong test Dart (đổi sang `kTestBackupPhrase`; sự cố cũ ở commit

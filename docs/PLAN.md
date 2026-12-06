@@ -108,6 +108,8 @@ Tiêu chí: 9 đích fuzz chạy 0 lỗi, CI xanh, PR gộp (PR thêm workflow �
   tạm `MAX_BACKUP_PLAIN_BYTES` (bản đầu nạp ảnh vào RAM, không ghi bản rõ tạm ra đĩa)
   - 06/12/2026: tsulink đã gộp XD-0014 (`69b5530`, PR #55), chờ thẻ `v0.13.0`. PR riêng: ghim thẻ, nhập qua
     `read_file_into` + `Sink` cộng dồn `EntryInfo.size` trong `begin` ⇒ chặn bom nén trước byte đầu; xuất qua `write_file_from` + `Input`
+- [ ] Theo rà độc lập PR #29: trần xuất tính cả JSON mô hình + khung `.tsubak` (khớp trần nhập, kho sát 512 MiB phải nhập lại được)
+- [ ] Theo rà độc lập PR #29: dọn tệp mã hoá mồ côi (xoá lỗi sau commit) khi mở kho; báo số thư mục bị phá vòng trong `MergeReport`
 
 Tiêu chí: `cargo test --workspace`, `clippy -D warnings`, `cargo deny`, `flutter analyze --fatal-infos`, `flutter test`,
 fuzz `backup_json` 0 lỗi, cổng quy ước đạt, phiếu rà soát bảo mật, PR gộp.
