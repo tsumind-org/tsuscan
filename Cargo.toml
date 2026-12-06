@@ -51,9 +51,12 @@ many_single_char_names = "allow"
 # Thuật toán ảnh chạy rất chậm ở opt-level 0 ⇒ test/llvm-cov vẫn đủ nhanh.
 [profile.dev]
 opt-level = 1
+# Giới hạn thông tin gỡ lỗi: target/debug từng phình 60 GB (phiếu XD-0019, DISK_AND_WSL_SAFETY.md mục 6.3).
+debug = "line-tables-only"
 
 [profile.dev.package."*"]
 opt-level = 3
+debug = false
 
 # Test đo chất lượng sinh và dò hàng trăm ảnh: lõi ảnh cần tối ưu đầy đủ ngay cả khi test/llvm-cov.
 [profile.dev.package.tsuscan-imaging]
