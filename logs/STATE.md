@@ -39,7 +39,7 @@
   0.5.1); (3) LG4 + PRO3 + QR1 + MH1 khi làm tài khoản/Pro (sau SYN1); (4) SEC2 + UI2 + TK1 cùng P11 website; (5) INT1 cùng P12;
   (6) AP3 (PWA, GĐ2) + AP2 (Apple, GĐ3). AM1 (agent tự merge PR của máy) hiệu lực ngay.
 - [x] S1 - Gia cố ngôn ngữ mạnh 5.2 (04/12/2026, PR #23, #24)
-- [ ] P8 - Sao lưu `.tsubak` (ADR-0013 mục 2.3) - PR #29 ĐÃ GỘP (`601b147`); còn mục bỏ trần RAM (chờ tsulink `v0.13.0`)
+- [ ] P8 - Sao lưu `.tsubak` (ADR-0013 mục 2.3) - PR #29 ĐÃ GỘP (`601b147`); còn mục bỏ trần RAM - tsulink `v0.13.0` ĐÃ CÓ (`af85e4c`), làm KẾ TIẾP ở nhánh riêng từ `main`
 - [ ] **Phiếu HD-0048** (06/12/2026, ADR-0024 bộ quy ước): sync `v13.47.0` (PR riêng); gỡ ghi chú "chờ chủ dự án"; gộp PR #27 (`NOTICE`) làn C
   `duyet-pr.py --da-ra --ra-doc-lap`; đổi check "Quy ước tsudev" → "Quy ước TsuMIND" đúng thứ tự (PR → 👤 [OWNER] `ruleset-mau.py --doi-check` → gộp);
   đổi dòng bản quyền `tsudev` → `TsuMIND`. Làm ngay sau khi gộp PR #29 (P8), trước P11.
@@ -57,7 +57,7 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| Sync bộ quy ước `v13.50.0` + phiếu HD-0048 + DP-0010 (nhánh `chore/sync-v13-50-0`); P8 còn mục bỏ trần RAM chờ thẻ tsulink `v0.13.0` | agent-scan | 06/12/2026 |
+| Sync bộ quy ước `v13.50.0` + phiếu HD-0048 + DP-0010 (nhánh `chore/sync-v13-50-0`); P8 còn mục bỏ trần RAM (tsulink `v0.13.0` đã có); XD-0019 dọn build xong, PR #30 giới hạn debug chờ CI | agent-scan | 06/12/2026 |
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
