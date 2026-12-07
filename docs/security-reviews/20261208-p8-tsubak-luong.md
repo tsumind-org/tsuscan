@@ -67,3 +67,7 @@ Subagent Opus 08/12/2026, lượt 1: KHÔNG ĐẠT - 2 trung bình + 3 thấp, �
 
 Đã kiểm đạt (theo rà): `tsubak` chỉ gọi `begin` sau khi kiểm bản kê, chặn `size` vượt trước `data`, không gọi `end` khi lỗi, từ chối trùng đường
 dẫn; `refused` map đúng loại lỗi; không đường nào ghi bản rõ ra đĩa; `Drop` xóa thư mục tạm; `clock` chỉ cập nhật sau commit; tất định từng byte giữ nguyên.
+
+Lượt 2 (cùng ngày, commit `ca4712d`): ĐẠT - 5 phát hiện đã sửa đúng, không lỗi mới mức trung bình/cao. Thấp: (1) kho cũ có tên > 4096 B không
+xuất được tới khi rút tên - chấp nhận (chưa phát hành, lỗi `BackupModel` nêu lý do); (2) Android `copy()` không xóa bản sao dở khi vượt
+trần/lỗi - đã sửa (xóa `dest` trong `cacheDir` rồi ném lại lỗi).

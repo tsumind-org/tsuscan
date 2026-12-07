@@ -128,6 +128,16 @@ class MainActivity : FlutterFragmentActivity() {
     private fun inCache(f: File): Boolean = f.canonicalPath.startsWith(cacheDir.canonicalPath + File.separator)
 
     private fun copy(uri: Uri, dest: File) {
+        try {
+            copyOnce(uri, dest)
+        } catch (e: Exception) {
+            // Không để sót bản sao dở (tới MAX_IMPORT_BYTES) trong bộ nhớ đệm khi vượt trần/lỗi đọc.
+            if (inCache(dest)) dest.delete()
+            throw e
+        }
+    }
+
+    private fun copyOnce(uri: Uri, dest: File) {
         val input = contentResolver.openInputStream(uri) ?: throw IOException("không mở được tệp")
         input.use { i ->
             dest.outputStream().use { o ->
