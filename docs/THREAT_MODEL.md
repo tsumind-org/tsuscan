@@ -1,6 +1,7 @@
 # Mô hình đe dọa - TsuScan
 
-> Cập nhật: 04/12/2026 (SYN1: bỏ máy chủ + tài khoản, ADR-0013 thay ADR-0003). Sao lưu `.tsubak` (P8) và đồng bộ
+> Cập nhật: 05/12/2026 (P8: sao lưu `.tsubak`, gỡ gói khóa máy chủ/24 từ - ADR-0015; phiếu
+> `security-reviews/20261205-p8-tsubak.md`). 04/12/2026 SYN1: bỏ máy chủ + tài khoản, ADR-0013 thay ADR-0003. Đồng bộ
 > TsuLink (P9) bổ sung biện pháp + kiểm chứng khi làm. Quyết định liên quan: ADR-0002 (xử lý trên máy), ADR-0009 (kho
 > + định dạng), ADR-0013 (dữ liệu chỉ ở thiết bị). Dữ liệu cao nhất: **D3**. Không có máy chủ giữ dữ liệu người dùng.
 
@@ -10,7 +11,7 @@
 | --- | --- | --- |
 | Ảnh trang (CCCD, hộ chiếu, hợp đồng, hồ sơ y tế) | D3 | Tệp `files/**/*.tsf` mã hóa luồng; RAM khi hiển thị |
 | Chữ OCR, tiêu đề, chỉ mục tìm kiếm | D3 | CSDL SQLite3MC (mã hóa toàn trang, gồm WAL); RAM |
-| MK, DK, FK, AK | D3 | MK trong CSDL đã mã hóa; DK/FK bọc; bản rõ chỉ trong RAM (tự xóa khi hủy) |
+| MK, DK, FK, SK | D3 | MK trong CSDL đã mã hóa, không bao giờ rời thiết bị (kể cả trong `.tsubak`, ADR-0015); DK/FK/SK bọc; bản rõ chỉ trong RAM (tự xóa khi hủy) |
 | Khóa CSDL | D3 | Keystore/Keychain/DPAPI/libsecret (app, P5) |
 | Mật khẩu tệp `.tsubak` (P8) | D3 | Chỉ trong đầu người dùng; RAM khi nhập |
 | Tệp `.tsubak` người dùng xuất (P8) | D3 (bản mã khi bật mã hóa - mặc định) | Nơi người dùng chọn |
@@ -37,11 +38,11 @@
 | T1 đọc tệp trang | XChaCha20-Poly1305 luồng, mỗi tệp một FK, FK bọc DK, DK bọc MK | Như trên + vector `conformance/` |
 | T1 lấy khóa CSDL | Khóa trong kho bí mật phần cứng của thiết bị (P5); không có khóa ⇒ CSDL vô dụng | P5/P13 |
 | T1/T3 sửa, tráo, cắt, đảo khối tệp | AEAD + AAD buộc ngữ cảnh (`fk|<id>`), nonce chứa chỉ số khối + cờ cuối, kiểm độ dài khai báo | `stream::tests`, `tests/store.rs::tampered_or_swapped...`, `tests/robustness.rs` |
-| T3 tráo khóa bọc giữa tài liệu/vai trò | Ngữ cảnh `mk|pw`, `mk|rec`, `dk|<id>`, `fk|<id>`, `ak` trong AAD | `keys::tests::*context*` |
-| T3 ép Argon2id yếu / quá nặng | Sàn 2 lượt/19 MiB, trần 10 lượt/1 GiB/4 luồng, kiểm TRƯỚC khi dẫn xuất | `keys::tests::backup_unlock_paths...` |
+| T3 tráo khóa bọc giữa tài liệu/vai trò | Ngữ cảnh `dk|<id>`, `fk|<id>`, `sk|<id>` trong AAD | `keys::tests::*context*` |
 | T3 lệch đồng hồ để thắng mọi xung đột | HLC từ chối dấu tương lai > 5 phút, không kéo đồng hồ | `hlc::tests` |
-| T4 dò mật khẩu `.tsubak` | Argon2id ≥ 64 MiB/3 lượt (khuôn `TS 01` của `tsubak`); mật khẩu ≥ 10 ký tự; mã hóa mặc định bật | P8 (vector chéo của `tsubak`) |
-| T4 tệp `.tsubak` độc khi nhập | AEAD secretstream, bộ đọc giới hạn kích thước/số mục, nhập trong một giao dịch | P8 (test + fuzz) |
+| T4 dò mật khẩu `.tsubak` | Argon2id13 ≥ 64 MiB/3 lượt (khuôn `TS 01` của `tsubak`, tham số trong tệp kiểm sàn/trần trước khi dẫn xuất); mật khẩu ≥ 10 ký tự nhập 2 lần; mã hóa mặc định bật, tắt phải qua hộp xác nhận | Vector chéo của `tsubak` (repo tsulink); `test/backup_test.dart` |
+| T4 tệp `.tsubak` độc khi nhập | AEAD secretstream; trần 1 GiB (Android), 512 MiB bản rõ, 100 000 mục, 1 000 000 dòng/bảng; `deny_unknown_fields` + kiểm tham chiếu/HLC/chu trình; gộp trong MỘT giao dịch, tệp mới xóa nếu lỗi; bia mộ cục bộ không hồi sinh; app khác ⇒ từ chối | `tests/backup.rs` (6 test), fuzz `backup_json` |
+| T4 lấy MK qua tệp sao lưu | Tệp không chứa khóa CSDL/MK/DK/FK; kho đích tự bọc lại; không API nào trả MK ra ngoài crate | ADR-0015; `store/backup.rs` |
 | T3 nghe lén/đứng giữa/máy lạ | mTLS 1.3 ghim vân tay đã ghép đôi, ghép đôi QR 120 s/so 6 số có cam kết nonce, chỉ địa chỉ nội bộ, chỉ nghe khi mở màn (`LOCAL_SYNC.md`) | P9 (test mục 10 `LOCAL_SYNC.md`) |
 | T2 | Kho nằm trong thư mục riêng của app (P5); không ghi tệp rõ ra ngoài; xóa tài liệu xóa hẳn tệp ảnh + chữ OCR + chỉ mục | `tests/store.rs::delete_removes_files_text_and_index` |
 | T5 | Bộ đọc Rust an toàn bộ nhớ, giới hạn kích thước, fuzz | P1-P3; 9 đích `fuzz/`, chạy hằng tuần bằng `.github/workflows/fuzz.yml` |

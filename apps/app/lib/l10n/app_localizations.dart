@@ -1891,6 +1891,240 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Không tách được tên, số điện thoại hay email từ danh thiếp.'**
   String get vcardEmpty;
+
+  /// No description provided for @errorWrongPassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu không đúng.'**
+  String get errorWrongPassword;
+
+  /// No description provided for @errorWeakPassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu quá ngắn.'**
+  String get errorWeakPassword;
+
+  /// No description provided for @errorCancelled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hủy.'**
+  String get errorCancelled;
+
+  /// No description provided for @errorBackupCorrupt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp sao lưu bị hỏng, bị sửa hoặc không phải tệp .tsubak.'**
+  String get errorBackupCorrupt;
+
+  /// No description provided for @errorBackupWrongApp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp sao lưu này của ứng dụng khác.'**
+  String get errorBackupWrongApp;
+
+  /// No description provided for @errorBackupNewerVersion.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp được tạo bởi bản TsuScan mới hơn. Cập nhật app rồi thử lại.'**
+  String get errorBackupNewerVersion;
+
+  /// No description provided for @errorBackupTooLarge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu vượt giới hạn sao lưu của bản này.'**
+  String get errorBackupTooLarge;
+
+  /// No description provided for @errorBackupClockDrift.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng hồ của máy tạo tệp lệch quá xa. Chỉnh lại giờ trên máy đó rồi xuất lại.'**
+  String get errorBackupClockDrift;
+
+  /// No description provided for @settingsBackup.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao lưu'**
+  String get settingsBackup;
+
+  /// No description provided for @backupExport.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất dữ liệu'**
+  String get backupExport;
+
+  /// No description provided for @backupExportBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu toàn bộ thư viện ra một tệp .tsubak'**
+  String get backupExportBody;
+
+  /// No description provided for @backupImport.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập dữ liệu'**
+  String get backupImport;
+
+  /// No description provided for @backupImportBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gộp dữ liệu từ tệp .tsubak vào thư viện'**
+  String get backupImportBody;
+
+  /// No description provided for @backupEncrypt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã hóa bằng mật khẩu'**
+  String get backupEncrypt;
+
+  /// No description provided for @backupEncryptBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có mật khẩu thì không ai mở được tệp, kể cả TsuScan. Hãy ghi nhớ mật khẩu.'**
+  String get backupEncryptBody;
+
+  /// No description provided for @backupPassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu'**
+  String get backupPassword;
+
+  /// No description provided for @backupPasswordRepeat.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập lại mật khẩu'**
+  String get backupPasswordRepeat;
+
+  /// No description provided for @backupPasswordShow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện mật khẩu'**
+  String get backupPasswordShow;
+
+  /// No description provided for @backupPasswordHide.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn mật khẩu'**
+  String get backupPasswordHide;
+
+  /// No description provided for @backupPasswordTooShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu cần ít nhất {min} ký tự.'**
+  String backupPasswordTooShort(int min);
+
+  /// No description provided for @backupPasswordMismatch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hai mật khẩu không khớp.'**
+  String get backupPasswordMismatch;
+
+  /// No description provided for @backupPlainTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất không mã hóa?'**
+  String get backupPlainTitle;
+
+  /// No description provided for @backupPlainBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ai có tệp sẽ đọc được giấy tờ của bạn: căn cước, hợp đồng, hồ sơ… Chỉ chọn khi bạn tự giữ tệp ở nơi an toàn.'**
+  String get backupPlainBody;
+
+  /// No description provided for @backupPlainConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vẫn xuất không mã hóa'**
+  String get backupPlainConfirm;
+
+  /// No description provided for @backupPlainWarning.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp sẽ không được mã hóa.'**
+  String get backupPlainWarning;
+
+  /// No description provided for @backupExportAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất'**
+  String get backupExportAction;
+
+  /// No description provided for @backupImportAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập'**
+  String get backupImportAction;
+
+  /// No description provided for @backupImportTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập dữ liệu'**
+  String get backupImportTitle;
+
+  /// No description provided for @backupImportExplain.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu trong tệp được gộp vào thư viện hiện có: mục mới được thêm, mỗi mục giữ bản sửa gần nhất (kể cả khi bản đó là xóa). Mục bạn đã xóa hẳn trên máy này không quay lại.'**
+  String get backupImportExplain;
+
+  /// No description provided for @backupImportPlain.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp này không được mã hóa.'**
+  String get backupImportPlain;
+
+  /// No description provided for @backupStageCollect.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang đọc thư viện…'**
+  String get backupStageCollect;
+
+  /// No description provided for @backupStageWrite.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang ghi tệp…'**
+  String get backupStageWrite;
+
+  /// No description provided for @backupStageRead.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang kiểm tra tệp…'**
+  String get backupStageRead;
+
+  /// No description provided for @backupStageMerge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang gộp dữ liệu…'**
+  String get backupStageMerge;
+
+  /// No description provided for @backupStageSave.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang lưu vào nơi đã chọn…'**
+  String get backupStageSave;
+
+  /// No description provided for @backupStageKdf.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang xử lý mật khẩu, có thể mất vài giây…'**
+  String get backupStageKdf;
+
+  /// No description provided for @backupExported.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count, plural, other{Đã xuất bản sao lưu ({count} tệp)}}'**
+  String backupExported(int count);
+
+  /// No description provided for @backupImported.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã nhập: thêm {added}, cập nhật {updated}, giữ nguyên {kept}'**
+  String backupImported(int added, int updated, int kept);
+
+  /// No description provided for @backupCancelled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hủy, thư viện không đổi.'**
+  String get backupCancelled;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

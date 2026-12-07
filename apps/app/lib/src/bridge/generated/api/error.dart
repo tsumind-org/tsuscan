@@ -7,7 +7,7 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `new`
+// These functions are ignored because they are not marked as `pub`: `backup_kind`, `new`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `eq`, `fmt`, `fmt`, `fmt`, `from`, `from`
 
 /// Lỗi trả về Dart.
@@ -57,6 +57,30 @@ enum ApiErrorKind {
 
   /// Tệp mô hình sai kích thước/sha256/chữ ký (tải hỏng hoặc bị thay) - tải lại.
   modelIntegrity,
+
+  /// Mật khẩu sao lưu sai (hoặc thiếu khi tệp có mã hóa).
+  wrongPassword,
+
+  /// Mật khẩu sao lưu quá ngắn.
+  weakPassword,
+
+  /// Người dùng đã hủy thao tác.
+  cancelled,
+
+  /// Tệp sao lưu hỏng, bị sửa hoặc không hợp lệ.
+  backupCorrupt,
+
+  /// Tệp sao lưu của ứng dụng khác.
+  backupWrongApp,
+
+  /// Tệp sao lưu của bản app mới hơn - cần cập nhật app.
+  backupNewerVersion,
+
+  /// Kho/tệp sao lưu vượt trần của bản này.
+  backupTooLarge,
+
+  /// Đồng hồ của máy tạo tệp lệch tương lai quá xa - chỉnh giờ rồi thử lại.
+  backupClockDrift,
 
   /// Lỗi khác (lỗi lập trình) - ghi nhận để sửa.
   internal,

@@ -2,6 +2,7 @@
 
 use tsuscan_imaging::ImagingError;
 use tsuscan_vault::VaultError;
+use tsuscan_vault::store::backup::{Fault, TsubakError};
 
 /// Loại lỗi (Dart ánh xạ sang thông báo đã dịch).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -24,6 +25,22 @@ pub enum ApiErrorKind {
     ModelMissing,
     /// Tệp mô hình sai kích thước/sha256/chữ ký (tải hỏng hoặc bị thay) - tải lại.
     ModelIntegrity,
+    /// Mật khẩu sao lưu sai (hoặc thiếu khi tệp có mã hóa).
+    WrongPassword,
+    /// Mật khẩu sao lưu quá ngắn.
+    WeakPassword,
+    /// Người dùng đã hủy thao tác.
+    Cancelled,
+    /// Tệp sao lưu hỏng, bị sửa hoặc không hợp lệ.
+    BackupCorrupt,
+    /// Tệp sao lưu của ứng dụng khác.
+    BackupWrongApp,
+    /// Tệp sao lưu của bản app mới hơn - cần cập nhật app.
+    BackupNewerVersion,
+    /// Kho/tệp sao lưu vượt trần của bản này.
+    BackupTooLarge,
+    /// Đồng hồ của máy tạo tệp lệch tương lai quá xa - chỉnh giờ rồi thử lại.
+    BackupClockDrift,
     /// Lỗi khác (lỗi lập trình) - ghi nhận để sửa.
     Internal,
 }
@@ -60,10 +77,11 @@ impl From<VaultError> for ApiError {
             VaultError::WrongDbKey => ApiErrorKind::WrongKey,
             VaultError::NotFound(_) => ApiErrorKind::NotFound,
             VaultError::Format("thư mục đã có kho") => ApiErrorKind::AlreadyExists,
-            VaultError::Format(_) | VaultError::WeakPassword(_) | VaultError::RecoveryPhrase => {
-                ApiErrorKind::InvalidInput
-            }
+            VaultError::Format(_) => ApiErrorKind::InvalidInput,
             VaultError::Io(_) | VaultError::Db(_) => ApiErrorKind::Storage,
+            VaultError::Backup(b) => backup_kind(b),
+            VaultError::BackupModel(_) => ApiErrorKind::BackupCorrupt,
+            VaultError::ClockDrift => ApiErrorKind::BackupClockDrift,
             _ => ApiErrorKind::Internal,
         };
         // Lỗi SQLite/vào-ra có thể kèm đường dẫn ⇒ chỉ giữ loại lỗi.
@@ -73,6 +91,21 @@ impl From<VaultError> for ApiError {
             other => other.to_string(),
         };
         Self { kind, detail }
+    }
+}
+
+fn backup_kind(e: &TsubakError) -> ApiErrorKind {
+    use TsubakError as E;
+    match e {
+        E::WrongPassword => ApiErrorKind::WrongPassword,
+        E::WeakPassword => ApiErrorKind::WeakPassword,
+        E::Cancelled => ApiErrorKind::Cancelled,
+        E::Io(_) | E::Backup(Fault::Destination) => ApiErrorKind::Storage,
+        E::Backup(Fault::WrongApp) => ApiErrorKind::BackupWrongApp,
+        E::Backup(Fault::UnsupportedVersion) => ApiErrorKind::BackupNewerVersion,
+        E::Backup(Fault::TooLarge) => ApiErrorKind::BackupTooLarge,
+        E::Backup(_) => ApiErrorKind::BackupCorrupt,
+        _ => ApiErrorKind::Internal,
     }
 }
 

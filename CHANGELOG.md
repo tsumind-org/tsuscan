@@ -4,6 +4,14 @@ Theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản theo
 
 ## [Chưa phát hành]
 
+### P8 (05/12/2026) - Sao lưu `.tsubak`
+
+- Cài đặt ⇒ "Xuất dữ liệu" / "Nhập dữ liệu": tệp `.tsubak` (khuôn chung TsuMIND), mã hóa mặc định bằng mật khẩu ≥ 10 ký tự;
+  tắt mã hóa phải xác nhận. Nhập gộp theo thời điểm sửa (HLC), không hồi sinh giấy tờ đã xóa; lỗi/hủy ⇒ kho không đổi.
+- Android dùng hộp "Lưu thành"/"Mở" của hệ thống (không xin quyền bộ nhớ); máy tính dùng hộp chọn tệp của HĐH.
+- Gỡ gói khóa máy chủ và 24 từ khôi phục (ADR-0015): không còn máy chủ giữ khóa; khôi phục = `.tsubak` hoặc máy đã đồng bộ.
+  Vector `conformance/vault-v1.json` bỏ phần Argon2id/khôi phục, phong bì `key-mk-pw` thay bằng `key-sk`.
+
 ### HD-0007 (05/12/2026) - Đổi tên sang TsuMIND
 
 - Tên hiển thị "TsuScan" (bỏ dấu cách, `NAMING_CONVENTION.md` mục 3.4) ở giao diện, PDF (`Producer`), ảnh chia sẻ, tài liệu.

@@ -3,6 +3,7 @@
 - **Trạng thái**: ĐÃ CHẤP NHẬN (bổ sung ADR-0009, không thay thế)
 - **Ngày**: 04/12/2026
 - **Người quyết định**: agent-scan
+- **Sửa đổi**: 05/12/2026 - bỏ hàng KEK mật khẩu/KEK khôi phục, thêm hàng `.tsubak` (ADR-0015)
 - **Liên quan**: `.standards/docs/LANGUAGE_SELECTION.md` 5.2 điểm 6, ADR-0009, ADR-0010, ADR-0011, ADR-0013, `docs/THREAT_MODEL.md`
 
 ## 1. Bối cảnh
@@ -21,8 +22,7 @@ cũ. Các định dạng của Tsu Scan đã có số phiên bản, nhưng khôn
 | CSDL kho | `PRAGMA cipher` = `chacha20`; lược đồ ở `user_version` | SQLite3MC ChaCha20-Poly1305, khóa 32 byte ngẫu nhiên | `tsuscan-vault/src/store` |
 | Phong bì (bản ghi, khóa bọc) | `'T' 'S' 01`, loại `01`/`02` | XChaCha20-Poly1305, đệm ISO/IEC 7816-4 | `tsuscan-vault/src/envelope.rs` |
 | Tệp trang (luồng) | `'T' 'S' 01`, loại `03` | XChaCha20-Poly1305 kiểu STREAM, khối 64 KiB, đệm Padmé | `tsuscan-vault/src/stream.rs` |
-| KEK mật khẩu | Tham số lưu kèm, kiểm sàn/trần trước khi dẫn xuất | Argon2id (mặc định 64 MiB, 3 lượt) | `tsuscan-vault/src/keys.rs` |
-| KEK khôi phục | `tsuscan/recovery/v1` | HKDF-SHA256 trên entropy 24 từ BIP39 | `tsuscan-vault/src/keys.rs` |
+| Tệp sao lưu `.tsubak` (P8) | Khuôn `tsubak` v1 (tsulink `v0.12.0`); mô hình JSON `data/tsuscan.json` mang `"v":1` | Argon2id13 ≥ 3 lượt/64 MiB + `crypto_kdf` + XChaCha20-Poly1305 (khuôn chung, vector ở repo tsulink) | `tsuscan-vault/src/store/backup.rs` |
 | Bộ kiểm PIN | `pin1$` | Argon2id 19 MiB, 2 lượt, muối 16 byte | `tsuscan-ffi/src/api/pin.rs` |
 | Lớp chú thích | `"v":1` | JSON; niêm phong bằng phong bì v1 | `tsuscan-ffi/src/api/annotate.rs` |
 | Blob OCR | `"v":1` + `engine` | JSON; niêm phong bằng phong bì v1 | `tsuscan-ffi/src/api/ocr.rs` |

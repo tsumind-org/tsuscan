@@ -8,6 +8,7 @@ import '../../ui/widgets/feedback.dart';
 import '../annotate/signatures_page.dart';
 import '../lock/pin_setup.dart';
 import '../ocr/ocr_models_page.dart';
+import 'backup_flow.dart';
 
 /// Phiên bản app hiển thị (khớp pubspec `version`).
 const appVersion = '26.11.1901';
@@ -158,6 +159,21 @@ class _SettingsPageState extends State<SettingsPage> {
                         Expanded(child: Text(l.settingsStorageNote, style: t.bodySmall)),
                       ],
                     ),
+                  ),
+                ],
+                if (app.repository.backup != null) ...[
+                  section(l.settingsBackup),
+                  ListTile(
+                    leading: const Icon(Icons.upload_file_outlined),
+                    title: Text(l.backupExport),
+                    subtitle: Text(l.backupExportBody),
+                    onTap: () => exportBackup(context),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.download_outlined),
+                    title: Text(l.backupImport),
+                    subtitle: Text(l.backupImportBody),
+                    onTap: () => importBackup(context),
                   ),
                 ],
                 if (app.platform.ocr.supported) ...[

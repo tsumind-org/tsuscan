@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tsuscan/src/bootstrap/platform.dart';
 import 'package:tsuscan/src/data/library_repository.dart';
@@ -5,6 +7,7 @@ import 'package:tsuscan/src/data/memory_library.dart';
 import 'package:tsuscan/src/data/ocr.dart';
 import 'package:tsuscan/src/data/scan_engine.dart';
 import 'package:tsuscan/src/services/app_lock.dart';
+import 'package:tsuscan/src/services/backup_files.dart';
 import 'package:tsuscan/src/services/key_storage.dart';
 import 'package:tsuscan/src/services/settings_store.dart';
 
@@ -47,6 +50,8 @@ final class FakePlatform implements PlatformBindings {
   ScanEngine scan = const MemoryScanEngine();
   @override
   FakeOcrBackend ocr = FakeOcrBackend();
+  @override
+  FakeBackupFiles backupFiles = FakeBackupFiles();
   LibraryOpenResult result = const LibraryKeyMissing();
   bool useResult = false;
   int resets = 0;
@@ -128,4 +133,94 @@ final class FakeOcrBackend implements OcrBackend {
 Future<SettingsStore> freshSettings([Map<String, Object> values = const {}]) async {
   SharedPreferences.setMockInitialValues(values);
   return SettingsStore(await SharedPreferences.getInstance());
+}
+
+final class FakeBackupCancel implements BackupCancel {
+  final _done = Completer<void>();
+  bool get cancelled => _done.isCompleted;
+  Future<void> get onCancel => _done.future;
+  @override
+  void cancel() {
+    if (!_done.isCompleted) _done.complete();
+  }
+}
+
+/// Cụm mở tệp sao lưu GIẢ dùng trong test (không phải bí mật thật).
+const kTestBackupPhrase = 'test-only-not-real-01';
+
+/// Sao lưu giả: ghi lại lời gọi; [password] đúng mới nhập được tệp mã hóa (logic thật test trong crate Rust).
+final class FakeBackup implements LibraryBackup {
+  @override
+  int minPasswordLength = 10;
+  bool encrypted = true;
+  String password = kTestBackupPhrase;
+  bool blockUntilCancel = false;
+  ApiError? failWith;
+  final exports = <(String, String?)>[];
+  final imports = <(String, String?)>[];
+
+  @override
+  BackupCancel newCancel() => FakeBackupCancel();
+
+  @override
+  Future<bool> isEncrypted(String path) async => encrypted;
+
+  Future<void> _maybeFail(BackupCancel cancel) async {
+    if (blockUntilCancel) {
+      await (cancel as FakeBackupCancel).onCancel;
+      throw const ApiError(kind: ApiErrorKind.cancelled, detail: 'hủy');
+    }
+    if (failWith != null) throw failWith!;
+  }
+
+  @override
+  Stream<BackupProgress> exportTo(String path, {required String? password, required BackupCancel cancel}) async* {
+    exports.add((path, password));
+    yield const BackupProgress(phase: BackupPhase.collect, done: 1, total: 2);
+    await _maybeFail(cancel);
+    yield const BackupProgress(phase: BackupPhase.write, done: 10, total: 10);
+    yield const BackupProgress(phase: BackupPhase.write, done: 1, total: 1, finished: true, files: 7);
+  }
+
+  @override
+  Stream<BackupProgress> importFrom(String path, {required String? password, required BackupCancel cancel}) async* {
+    imports.add((path, password));
+    yield const BackupProgress(phase: BackupPhase.read, done: 5, total: 10);
+    if (encrypted && password != this.password) {
+      throw const ApiError(kind: ApiErrorKind.wrongPassword, detail: 'sai');
+    }
+    await _maybeFail(cancel);
+    yield const BackupProgress(phase: BackupPhase.merge, done: 3, total: 6);
+    yield const BackupProgress(
+      phase: BackupPhase.merge,
+      done: 1,
+      total: 1,
+      finished: true,
+      merge: BackupMergeResult(added: 2, updated: 1, kept: 3),
+    );
+  }
+}
+
+/// Bộ chọn tệp giả: `null` ⇒ người dùng hủy hộp chọn.
+final class FakeBackupFiles implements BackupFiles {
+  String? exportPath = '/giả/sao-luu.tsubak';
+  String? importPath = '/giả/nhap.tsubak';
+  final suggested = <String>[];
+  int commits = 0;
+  int discards = 0;
+  int releases = 0;
+
+  @override
+  Future<ExportTarget?> chooseExport(String suggestedName) async {
+    suggested.add(suggestedName);
+    final p = exportPath;
+    if (p == null) return null;
+    return ExportTarget(path: p, commit: () async => commits++, discard: () async => discards++);
+  }
+
+  @override
+  Future<ImportSource?> chooseImport() async {
+    final p = importPath;
+    return p == null ? null : ImportSource(path: p, release: () async => releases++);
+  }
 }

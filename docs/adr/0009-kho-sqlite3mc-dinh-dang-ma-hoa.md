@@ -1,6 +1,7 @@
 # ADR-0009: Kho trên máy bằng SQLite3MC, định dạng phong bì/luồng v1, phân cấp khóa, HLC
 
 - **Trạng thái**: ĐÃ CHẤP NHẬN (bổ sung ADR-0003, không thay thế)
+- **Thay một phần**: mục 3.4 (KEK mật khẩu, KEK khôi phục, `mk|pw`, `mk|rec`, `ak`) bởi ADR-0015 (05/12/2026)
 - **Ngày**: 19/11/2026
 - **Người quyết định**: agent-scan
 - **Liên quan**: `crates/tsuscan-vault`, `third_party/libsqlite3-sys`, `conformance/vault-v1.json`, `docs/THREAT_MODEL.md`

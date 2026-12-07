@@ -2,6 +2,7 @@ import '../data/memory_library.dart';
 import '../data/ocr.dart';
 import '../data/scan_engine.dart';
 import '../services/app_lock.dart';
+import '../services/backup_files.dart';
 import '../services/key_storage.dart';
 import 'platform.dart';
 
@@ -21,6 +22,8 @@ final class _WebBindings implements PlatformBindings {
   final ScanEngine scan = const MemoryScanEngine();
   @override
   final OcrBackend ocr = const UnsupportedOcrBackend();
+  @override
+  final BackupFiles backupFiles = const _NoBackupFiles();
 
   @override
   Future<LibraryOpenResult> openLibrary() async => LibraryReady(MemoryLibraryRepository());
@@ -45,4 +48,13 @@ final class _NoBiometric implements BiometricAuth {
   Future<bool> available() async => false;
   @override
   Future<bool> authenticate(String reason) async => false;
+}
+
+/// Web xem trước không có sao lưu (kho bộ nhớ, `repository.backup == null`).
+final class _NoBackupFiles implements BackupFiles {
+  const _NoBackupFiles();
+  @override
+  Future<ExportTarget?> chooseExport(String suggestedName) async => null;
+  @override
+  Future<ImportSource?> chooseImport() async => null;
 }

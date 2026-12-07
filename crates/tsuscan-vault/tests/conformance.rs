@@ -4,7 +4,6 @@
 
 use serde_json::Value;
 use tsuscan_vault::envelope::{self, Kind};
-use tsuscan_vault::keys::{self, KdfParams, RecoveryPhrase};
 use tsuscan_vault::{Key32, stream};
 
 fn unhex(s: &str) -> Vec<u8> {
@@ -67,27 +66,4 @@ fn streams_decrypt_and_reencrypt_byte_exact() {
         stream::encrypt_with_prefix(&key, ctx, n as u64, &pt[..], &mut again, &prefix).unwrap();
         assert_eq!(again, ct, "{}", st["name"]);
     }
-}
-
-#[test]
-fn argon2id_and_recovery_kdf() {
-    let v = load();
-    let a = &v["argon2id"];
-    let params = KdfParams {
-        m_kib: u32::try_from(a["mKib"].as_u64().unwrap()).unwrap(),
-        t: u32::try_from(a["t"].as_u64().unwrap()).unwrap(),
-        p: u32::try_from(a["p"].as_u64().unwrap()).unwrap(),
-    };
-    let salt: [u8; 16] = unhex(s(a, "saltHex")).try_into().unwrap();
-    let kek = keys::password_kek(s(a, "passwordNfd"), &salt, params).unwrap();
-    assert_eq!(kek.as_bytes().to_vec(), unhex(s(a, "keyHex")));
-
-    let r = &v["recovery"];
-    let phrase = RecoveryPhrase::parse(s(r, "words")).unwrap();
-    assert_eq!(phrase.kek().unwrap().as_bytes().to_vec(), unhex(s(r, "keyHex")));
-    let entropy: [u8; 32] = unhex(s(r, "entropyHex")).try_into().unwrap();
-    assert_eq!(
-        RecoveryPhrase::from_entropy(&entropy).unwrap().as_str(),
-        s(r, "words")
-    );
 }

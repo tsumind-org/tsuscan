@@ -26,9 +26,12 @@
   Còn mở từ phiếu NB1R: chép mô hình OCR lên GitHub Releases (trước bản phát hành đầu), chế độ máy bay + proxy (P12/P13), `/privacy` (P11).
 - [x] **Phiếu DP-0005** (05/12/2026): bộ quy ước v13.42.0; không khoá ký tự quản nào (chưa phát hành) ⇒ "không áp dụng", đóng; mục
   tuyên bố liên tục khoá ghi vào P12.
-- [x] **Phiếu HD-0007** (05/12/2026, nhánh `refactor/hd-0007-tsumind` xếp trên PR #25): "TsuScan", `com.tsumind.tsuscan`,
-  `scan.tsumind.com`, cổng tên nghiêm ngặt trong CI; gồm TM7/TM7XR/DL1/TMD1. Còn: 👤 đổi tên check bắt buộc "Quy ước tsudev" cùng
-  ruleset; khoá `tsudev.pagesize` chờ phiếu XD-0010 ở bộ quy ước.
+- [x] **Phiếu HD-0007** (05/12/2026, PR #26 squash `1d69430`): "TsuScan", `com.tsumind.tsuscan`, `scan.tsumind.com`, cổng tên nghiêm ngặt
+  trong CI; gồm TM7/TM7XR/DL1/TMD1. Còn: 👤 duyệt PR #27 (`NOTICE` - dòng bản quyền, ADR-0023 chờ chủ dự án); 👤 đổi tên check bắt buộc
+  "Quy ước tsudev" cùng ruleset; khoá `tsudev.pagesize` chờ phiếu XD-0010 ở bộ quy ước.
+- [ ] **👤/điều phối - 2 cảnh báo Scorecard THẬT** (#33 Branch-Protection, #36 Code-Review): ruleset `main` chưa bắt buộc người duyệt,
+  chưa áp cho admin, chưa bỏ duyệt cũ khi có commit mới. Sửa ruleset là hạ tầng nhạy (phiên điều phối) - KHÔNG bỏ qua cảnh báo. Từ
+  05/12 mọi PR đều có lượt Approve qua `duyet-pr.py` nên Code-Review sẽ tự lên điểm.
 - [ ] **Phiếu HD-0018** (lần phát hành kế; từ nay chuỗi mới chỉ `vi`): gỡ EN, PR riêng `refactor(i18n): chỉ giữ tiếng Việt (ADR-0021)`.
 - [ ] **Phiếu HD-0030** (thấp, cùng P9): `TsuLinkAccessControl` khi nối `tsulink` >= 0.12.0 - không bắt buộc.
 - [ ] **Phiếu tồn đọng** (nhận 02/12/2026, thứ tự đề xuất): (1) SEC3 + GH1 rà soát/dọn repo; (2) TM7 + TM7XR + DL1 + TMD1
@@ -37,9 +40,15 @@
   (6) AP3 (PWA, GĐ2) + AP2 (Apple, GĐ3). AM1 (agent tự merge PR của máy) hiệu lực ngay.
 - [x] S1 - Gia cố ngôn ngữ mạnh 5.2 (04/12/2026, PR #23, #24)
 - [ ] P8 - Sao lưu `.tsubak` (ADR-0013 mục 2.3)
+- [ ] **Phiếu HD-0048** (06/12/2026, ADR-0024 bộ quy ước): sync `v13.47.0` (PR riêng); gỡ ghi chú "chờ chủ dự án"; gộp PR #27 (`NOTICE`) làn C
+  `duyet-pr.py --da-ra --ra-doc-lap`; đổi check "Quy ước tsudev" → "Quy ước TsuMIND" đúng thứ tự (PR → 👤 [OWNER] `ruleset-mau.py --doi-check` → gộp);
+  đổi dòng bản quyền `tsudev` → `TsuMIND`. Làm ngay sau khi gộp PR #29 (P8), trước P11.
+- [ ] **Phiếu DP-0010.tsuscan** (06/12/2026, hạn ghi Phase trước 25/12/2026): sync `v13.50.0` (gộp chung lần sync của HD-0048); thêm Phase
+  `⏰ Play Console (sau 25/12/2026)` vào PLAN; cập nhật `docs/store/google-play.md` khớp bản sẽ gửi (ADR-0008: không tài khoản, An toàn dữ
+  liệu, quyền riêng tư); KHÔNG gửi/sửa Play Console trước 26/12/2026.
+- [ ] **P11 - Website sản phẩm `scan.tsumind.com`** - KẾ TIẾP sau P8 (chủ dự án duyệt 05/12/2026, ADR-0009 Website trước); lên mạng chờ 👤 token Cloudflare Pages
 - [ ] P9 - Đồng bộ TsuLink trong app (ADR-0013 mục 2.4; chờ màn chung TL3/HD-0005)
 - [ ] P10 - Bản máy tính + máy scan thật
-- [ ] P11 - Website sản phẩm `scan.tsumind.com` (PWA `/app` sang GĐ2)
 - [ ] P12 - Phát hành + kênh cài (cần 👤 khóa ký Android)
 - [ ] P13 - Kiểm định bảo mật + 1.0
 - [ ] P14 - Kiểm thử thật đầu-cuối qua adb + Edge (phiên mới)
@@ -48,9 +57,47 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| (trống - bước kế: gộp PR #25 rồi PR HD-0007; sau đó P8 `.tsubak`) | | |
+| P8 `.tsubak` - PR #29 xanh mọi check bắt buộc; CHỜ đóng báo nhầm GitGuardian 42747097 (phiếu XD-0018 ở bộ quy ước - máy không có quyền GitGuardian; 👤 có thể tự đánh dấu "False positive") rồi `duyet-pr.py --gop`; bỏ trần RAM chờ tsubak 0.13.0 | agent-scan | 05/12/2026 |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 06/12/2026 - P8 sửa theo CI + rà độc lập Opus (PR #29): cổng độ phủ `tsuscan_ffi` 84,11% → 89,10% (test cầu sao lưu, tách
+  `export_with`/`import_with`); GitGuardian báo nhầm hằng mật khẩu giả trong test Dart (đổi sang `kTestBackupPhrase`; sự cố cũ ở commit
+  `5c1ef45` cần 👤 đánh dấu "False positive" trên GitGuardian - check này không bắt buộc). Rà độc lập: dò vòng thư mục O(n) + phá vòng
+  thay vì từ chối, chặn tệp > 512 MiB trước khi đọc, `COALESCE` từng `SUM`, bỏ qua lỗi xoá tệp cũ sau commit, xuất không sao chép bộ
+  đệm; 3 test mới. Còn: Activity Android bị tạo lại khi đang mở hộp chọn tệp ⇒ Future Dart treo (sửa khi chạy thật Android).
+
+- 05/12/2026 - P8 mốc 4 (agent-scan, nhánh `feat/p8-tsubak`): ADR-0015 GỠ `KeyBackup`/`RecoveryPhrase`/`password_kek`/`KdfParams`,
+  ngữ cảnh `mk|pw`/`mk|rec`/`ak`, `VaultError::{WeakPassword,KdfParams,RecoveryPhrase}`, `Vault::master_key()`; bỏ phụ thuộc
+  `bip39`/`argon2`/`hkdf`/`sha2` của `tsuscan-vault`. `conformance/vault-v1.json` sinh lại: bỏ `argon2id`/`recovery`, phong bì
+  `key-mk-pw` → `key-sk` (các vector khác giữ nguyên từng byte, không tăng phiên bản); `verify_libsodium.py` ĐẠT. ADR-0014 bảng: bỏ 2
+  hàng KEK, thêm hàng `.tsubak`; ghi "thay một phần" ở ADR-0009/0010, đóng ý ở ADR-0013 2.1. Phiếu rà soát
+  `docs/security-reviews/20261205-p8-tsubak.md` (Đạt); THREAT_MODEL (T4 + MK không rời máy), FEATURES, CHANGELOG.
+  Bước kế: PR P8 → CI xanh → tự duyệt/gộp (`duyet-pr.py`; có tệp mật mã + conformance ⇒ kiểm làn tệp nhạy cảm) → Phase P11 website (chủ dự án duyệt đưa lên trước P9). Mục cuối P8 (bỏ trần
+  `MAX_BACKUP_PLAIN_BYTES`) + chặn bom nén khi nhập chờ XD-0014 (PHẢI xong trước P12) ở tsulink - không chặn gộp. 👤 chạy thật xuất/nhập trên Android + Windows.
+
+- 05/12/2026 - P8 mốc 3 (agent-scan, nhánh `feat/p8-tsubak`, CHƯA PR): Cài đặt ⇒ mục "Sao lưu" (Xuất/Nhập dữ liệu,
+  `features/settings/backup_flow.dart`): mật khẩu ≥ `backupMinPasswordLength` nhập 2 lần, tắt mã hoá qua `confirmDanger` "ai có tệp sẽ
+  đọc được giấy tờ", hộp tiến độ + Hủy (hủy ⇒ bỏ tệp đích), nhập: giải thích LWW, sai mật khẩu hỏi lại. `data/backup.dart`
+  (`LibraryBackup`, `LibraryRepository.backup` - web `null`), `services/backup_files*.dart` (`PlatformBindings.backupFiles`): máy tính
+  `file_selector` `getSaveLocation`/`openFile`; Android kênh `com.tsumind.tsuscan/backup` trong `MainActivity.kt` (SAF
+  `CreateDocument`/`OpenDocument`, chép luồng trên luồng nền, chỉ chép vào/ra `cacheDir`, trần nhập 1 GiB, tệp tạm xoá sau commit/hủy và
+  dọn đầu mỗi lần). 8 thông báo lỗi tiếng Việt mới; chuỗi mới chỉ `vi` (ADR-0021). `test/backup_test.dart` 9 test; `flutter test` 72 đạt.
+  Bước kế (mốc 4): gỡ `KeyBackup`/24 từ + vector conformance cùng PR, ADR-0015, phiếu rà soát bảo mật P8, THREAT_MODEL/FEATURES.
+  👤 chạy thật xuất/nhập trên Android + Windows (cùng P7a/P7b).
+
+- 05/12/2026 - P8 mốc 1-2 (agent-scan, nhánh `feat/p8-tsubak`, CHƯA PR): `tsuscan-vault/src/store/backup.rs` (mô hình JSON mở,
+  xuất `tsubak::write_file_with`, nhập gộp LWW-HLC một giao dịch, bia mộ cục bộ không hồi sinh, trần RAM 512 MiB chờ XD-0014),
+  `tests/backup.rs` 6 test; cầu `tsuscan-ffi/src/api/backup.rs` (`backupExport/Import` trả `Stream<BackupEvent>`,
+  `BackupCancelHandle`, `backupInspect`, 8 loại lỗi mới trong `ApiErrorKind`), đích fuzz `backup_json` + `fuzz/seeds/backup_json`.
+  Ghi chú quy tắc: bia mộ TRANG có HLC mới hơn thắng cả khi tài liệu ở máy kia được đổi tên sau (LWW từng bản ghi, ADR-0013 2.4).
+  Bước kế (mốc 3): Android không có hộp "Lưu thành" trong `file_selector` ⇒ cần `ACTION_CREATE_DOCUMENT` (kênh nền tảng, ghi
+  `.tsubak` vào thư mục tạm của app rồi chép luồng sang URI - tệp tạm đã mã hoá; nếu tắt mã hoá thì xoá ngay sau khi chép) hoặc gói
+  có `saveFile` theo luồng; Windows dùng `getSaveLocation`. Nhập: `openFile` (Android trả đường dẫn bộ nhớ đệm).
+
+- 05/12/2026 - Ủy quyền tự duyệt/gộp (agent-scan): chủ dự án nhắc lại ủy quyền toàn quyền duyệt/gộp. Máy đã khớp mẫu quyền
+  (`ap-mau-quyen.py --kiem` thoát 0; XD-0008 `13.41.0`, XD-0009 `13.43.0` - phương án B). Tự duyệt + gộp qua `duyet-pr.py`: PR #25
+  (DP-0005), PR #26 (HD-0007). PR #27 (`NOTICE`) thoát làn bản quyền ⇒ chờ chủ dự án. Dependabot 0, secret 0, code scanning 2 (Scorecard, thật).
 
 - 05/12/2026 - Phiếu HD-0007 (agent-scan, nhánh `refactor/hd-0007-tsumind`): đổi tên TsuDEV → TsuMIND, tên hiển thị "TsuScan",
   định danh `com.tsumind.tsuscan`, host `scan.tsumind.com`, `allowlist-legacy.txt`, cổng `check-naming` nghiêm ngặt trong CI, sinh lại

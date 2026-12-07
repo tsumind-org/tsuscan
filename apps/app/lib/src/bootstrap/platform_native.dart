@@ -15,6 +15,8 @@ import '../data/ocr.dart';
 import '../data/rust_ocr_backend.dart';
 import '../data/scan_engine.dart';
 import '../services/app_lock.dart';
+import '../services/backup_files.dart';
+import '../services/backup_files_system.dart';
 import '../services/key_storage.dart';
 import 'platform.dart';
 
@@ -45,6 +47,8 @@ final class _NativeBindings implements PlatformBindings {
   final ScanEngine scan = const RustScanEngine();
   @override
   final OcrBackend ocr;
+  @override
+  final BackupFiles backupFiles = const SystemBackupFiles();
 
   @override
   Future<LibraryOpenResult> openLibrary() async {

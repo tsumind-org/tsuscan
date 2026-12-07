@@ -87,3 +87,10 @@ path = "fuzz_targets/model_manifest.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "backup_json"
+path = "fuzz_targets/backup_json.rs"
+test = false
+doc = false
+bench = false
