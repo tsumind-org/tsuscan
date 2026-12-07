@@ -114,6 +114,36 @@ Tiêu chí: 9 đích fuzz chạy 0 lỗi, CI xanh, PR gộp (PR thêm workflow �
 Tiêu chí: `cargo test --workspace`, `clippy -D warnings`, `cargo deny`, `flutter analyze --fatal-infos`, `flutter test`,
 fuzz `backup_json` 0 lỗi, cổng quy ước đạt, phiếu rà soát bảo mật, PR gộp.
 
+## Phase ⏰ Play Console (sau 25/12/2026) - phiếu `DP-0010.tsuscan`
+
+Lần nộp đầu `com.tsumind.tsuscan` (chưa có app trên Play). KHÔNG gửi/tạo/sửa gì trên Play Console trước 26/12/2026; bản Android sẵn sàng
+sớm ⇒ GitHub Releases. Mở Phase khi P11 + P12 xong và chủ dự án cho ngày (`STORE_SUBMISSION.md` 4.1.1).
+
+- [x] Hồ sơ `docs/store/IDENTITY.md` + `docs/store/google-play.md` theo hành vi thật (không tài khoản, không thu thập dữ liệu) - 08/12/2026
+- [ ] Báo trước 👤 (app, thẻ, danh sách thay đổi, thời lượng) và chờ xác nhận
+- [ ] Đối chiếu lại hồ sơ với manifest gộp của AAB release + trang trợ giúp Google (ghi ngày đối chiếu từng mục)
+- [ ] Điền theo bảng; trước "Gửi để xem xét" tóm tắt cho 👤 và chờ đồng ý; ghi `logs/store/google-play.md` + STATE
+
+Tiêu chí: hồ sơ khớp bản gửi, thử nghiệm kín đủ người/ngày theo quy định hiện hành, bản được duyệt.
+
+## Kế hoạch huy hiệu
+
+Theo `CERTIFICATION.md` mục 3 (phiếu HH1). App Android + Windows + website ⇒ C1-C9; C10/C11 không áp dụng.
+
+| Mã | Huy hiệu | Trạng thái | Hồ sơ | Hạn | Người làm |
+| --- | --- | --- | --- | --- | --- |
+| C1 | OpenSSF Best Practices | chưa - soạn hồ sơ, đạt mọi MUST rồi mới nộp | `docs/certification/openssf-best-practices.md` | trước P12 | agent, 👤 đăng nhập |
+| C2 | OpenSSF Scorecard | đang chạy (`scorecard.yml`); 2 cảnh báo ruleset thật chờ phiên điều phối | `.github/workflows/scorecard.yml` | liên tục | agent |
+| C3 | Chữ ký + chứng thực bản phát hành | chưa (chưa có Release) | `docs/PLAN.md` P12 | P12 | agent (CI) |
+| C4 | Microsoft Store | chưa (chỉ đường miễn phí) | `docs/certification/microsoft-store.md` | sau P12 | 👤 + agent |
+| C5 | winget / Scoop | chưa | P12 | P12 | agent (CI) |
+| C6 | Ký mã Windows (SignPath Foundation) | chưa - khi đủ điều kiện | - | sau 1.0 | 👤 |
+| C7 | Microsoft WDSI báo nhầm | khi bị gắn cờ | - | - | agent, 👤 đăng nhập |
+| C8 | Google Play Console | chưa - Phase ⏰ Play Console | `docs/store/google-play.md` | sau 25/12/2026 | 👤 + agent |
+| C9 | Search Console + Bing (Domain `tsumind.com`) | chưa - website P11 có sitemap/robots/JSON-LD | `apps/site` | khi ra mắt website | phiên điều phối + agent |
+| C10 | Nhãn hiệu | không áp dụng: có phí (nguyên tắc chi phí 0) | - | - | - |
+| C11 | Quyền tác giả | không áp dụng: có phí (nguyên tắc chi phí 0) | - | - | - |
+
 ## Chỉ tiêu chất lượng (đo bằng CI, không ước lượng)
 
 | Chỉ tiêu | Ngưỡng |

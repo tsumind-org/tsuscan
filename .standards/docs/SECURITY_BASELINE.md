@@ -1,4 +1,4 @@
-# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.16.0)
+# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.20.0)
 
 > **Bất khả xâm phạm.** File này là chuẩn tối thiểu, không phải danh sách gợi ý.
 >
@@ -604,7 +604,10 @@ check bắt buộc hay nhờ phiên khác duyệt/gộp hộ - kích lại bằn
   ADR-0005) nhưng `MUST NOT` là tài khoản active, `MUST NOT` ở git credential, trình duyệt hay công cụ khác agent điều khiển. Tài
   khoản có 2FA; chủ dự án duyệt tệp nhạy cảm trên web/GitHub Mobile.
 - Agent chỉ Approve bằng tài khoản đó trong rào chắn ADR-0005 (PR tác giả `agent`, check xanh, đã đọc toàn diff, không tệp nhạy cảm
-  theo `kiem-tai-khoan-may.sh --tep-nhay-cam`, không phải cổng bản quyền). `MUST NOT` Request changes, tạo PR, push, gộp hay sửa
+  theo `kiem-tai-khoan-may.sh --tep-nhay-cam`), mở rộng bởi ADR-0015/0020 (chỉ qua `duyet-pr.py`), ADR-0023 (làn bản quyền) và
+  ADR-0024 (05/12/2026: mọi PR của máy kể cả giấy phép, dòng bản quyền, chính cổng, kênh ủng hộ - làn C có rà độc lập opus; PR
+  Dependabot chỉ gồm commit của bot, MAJOR cần rà độc lập; giữ 4 rào chắn: bí mật, khoá ký/updater, không vượt ruleset + CI xanh,
+  cảnh báo bảo mật sửa rồi mới đóng). `MUST NOT` Request changes, tạo PR, push, gộp hay sửa
   cài đặt bằng nó; `MUST NOT` Approve PR do chính nó hay tài khoản ngoài máy tạo.
 - `kiem-tai-khoan-may.sh` báo tài khoản lạ hoặc active không phải `agent` ⇒ dừng tự gộp/duyệt, báo chủ dự án theo mục 12.3 (có thể là
   dấu hiệu máy bị chiếm). Đảo lại khi cần: `gh auth logout --user nguyentrangtinhsu` + Revoke "GitHub CLI" ở Authorized OAuth Apps.
@@ -624,8 +627,8 @@ check bắt buộc hay nhờ phiên khác duyệt/gộp hộ - kích lại bằn
 | Tầng | Dùng cho | Nơi giữ, đặt tên | Bắt buộc |
 | --- | --- | --- | --- |
 | 0 - CI (đích chuẩn) | Deploy production khi merge `main` | Environment secret `production` của TỪNG repo; `MUST NOT` org secret dùng chung cho token ghi | `environment: production` chỉ nhánh `main`; repo có dữ liệu cá nhân production thêm required reviewer (từ v3.16.0, ADR-0022: agent duyệt hộ CHỈ qua công cụ rào chắn `duyet-moi-truong.py`, Environment khoá ký bắt rà độc lập opus; chủ dự án tự giữ quyền duyệt bằng `prevent_self_review`); action ghim SHA; OIDC/ngắn hạn khi nền tảng hỗ trợ; token CI tách khỏi token máy agent |
-| 1 - Máy agent | Việc thường ngày trên máy, deploy xem trước/khẩn cấp | `~/.config/tsumind/<nen-tang>-<tai-khoan>-<nhom-quyen>.env` (vd. `cloudflare-tsumind-pages.env`) | Token sở hữu bởi account khi nền tảng có (Cloudflare Account API token); ghi production <= 30 ngày, còn lại <= 90 ngày; lọc IP khi được; nhóm ghi/xoá hạ tầng nhạy (DNS, WAF, Access, ruleset) chỉ phiên điều phối dùng |
-| 2 - Theo dự án | Chỉ khi: nền tảng cô lập được theo tài nguyên (R2 bucket, zone, repo GitHub, domain Resend, khoá dự án Supabase/Neon); HOẶC dự án ở tài khoản khác/khách (`ubnd*`, `wedding-sumy`...); HOẶC dữ liệu cá nhân production chưa lên tầng 0 | `~/.config/tsumind/<repo>-<nền tảng>.env`, ghi lý do trong `AGENTS.md` của repo | Không gộp token khách vào token TsuMIND; ghim tài khoản, `--kiem`, hạn ngắn như tầng 1 |
+| 1 - Máy agent | Việc thường ngày trên máy, deploy xem trước/khẩn cấp | `~/.config/tsumind/<nen-tang>-<tai-khoan>-<nhom-quyen>.env` (vd. `cloudflare-tsumind-pages.env`) | Token sở hữu bởi account khi nền tảng có (Cloudflare Account API token); ghi production <= 30 ngày, còn lại <= 90 ngày; lọc IP khi được; nhóm ghi/xoá hạ tầng nhạy (DNS, WAF, Access, ruleset) chỉ phiên điều phối dùng - trừ zone khách do agent repo khách vận hành (ADR-0003 mục 4.3, v3.18.0) |
+| 2 - Theo dự án | Chỉ khi: nền tảng cô lập được theo tài nguyên (R2 bucket, zone, repo GitHub, domain Resend, khoá dự án Supabase/Neon); HOẶC dự án ở tài khoản khác/khách (`ubnd*`...); HOẶC dữ liệu cá nhân production chưa lên tầng 0 | `~/.config/tsumind/<repo>-<nền tảng>.env`, ghi lý do trong `AGENTS.md` của repo | Không gộp token khách vào token TsuMIND; ghim tài khoản, `--kiem`, hạn ngắn như tầng 1 |
 | 3 - Chỉ đọc | `--kiem`, giám sát, kiểm kê | `~/.config/tsumind/<nen-tang>-<tai-khoan>-doc.env` | Chỉ quyền đọc; hạn <= 90 ngày |
 
 1. Nền tảng chỉ cấp quyền theo cả tài khoản (Cloudflare Pages/Workers/D1, Vercel, Render...) `MUST NOT` tạo token riêng dự án chỉ để
@@ -699,8 +702,8 @@ mạng ngoài danh sách ⇒ dừng, báo chủ dự án (thay đổi làm yếu
    Quy tắc `allow` rộng kiểu `gh pr merge:*` hay `gh pr review:*` `MUST` thu hẹp về mẫu. Mỗi quy tắc `allow` tắt lớp kiểm của bộ phân loại
    cho đúng lệnh đó trên MỌI phiên của máy - chỉ thêm lệnh đã có rào chắn tất định (hook) phía sau.
    **Ba mức cho lệnh hạ tầng** (v3.10.0, chủ dự án ủy quyền chọn 03/12/2026): `allow` cho việc đọc/liệt kê/tải lên/thay đổi CỤC BỘ
-   (agent tự làm); `ask` (thắng `allow`) cho thay đổi dữ liệu production không có nút hoàn tác - `wrangler d1 migrations apply|execute
-   --remote`, `d1 time-travel`, `d1 import`; `deny` cho xoá tài nguyên - `wrangler r2 bucket|object delete`, `d1 delete`, `wrangler delete`,
+   (agent tự làm); thay đổi dữ liệu production `wrangler d1 migrations apply|execute --remote`, `d1 time-travel`, `d1 import` cũng là
+   `allow` từ v3.20.0 (ADR-0026, chủ dự án 07/12/2026 - bỏ mức `ask`; agent ghi bookmark `d1 time-travel info` trước lệnh ghi); `deny` cho xoá tài nguyên - `wrangler r2 bucket|object delete`, `d1 delete`, `wrangler delete`,
    `pages project|deployment delete`, `kv namespace delete`, `queues delete`. Đường chuẩn cho thay đổi production vẫn là CI tầng 0 khi gộp
    `main` (ADR-0003) - không cần `ask`. Áp mẫu: chủ dự án chạy `scripts/agent-hooks/ap-mau-quyen.py` (xem trước) rồi `--ghi` (sao lưu,
    kiểm JSON, chỉ đăng ký hook khi tệp hook đã cài).
@@ -713,7 +716,9 @@ mạng ngoài danh sách ⇒ dừng, báo chủ dự án (thay đổi làm yếu
    sửa `/permissions`. Test: `scripts/test-kiem-quyen-claude.py`.
 2b. **Một công cụ áp, một dòng `!`** (v3.14.0, phiếu HD-0002): uỷ quyền bằng lời trong phiên KHÔNG mở được lớp quyền máy (bộ phân loại
    chặn `[Undermining Oversight]` là đúng thiết kế). Thiếu quyền cho vòng đời PR ⇒ agent sửa MẪU trong repo (qua PR) rồi đưa chủ dự án
-   đúng một dòng `! python3 <bộ quy ước>/scripts/agent-hooks/ap-mau-quyen.py --ghi`, không tự đề xuất từng quy tắc rời. Công cụ từ chối
+   đúng một dòng `!` do `--kiem` in (bản đã cài `/usr/bin/python3 -I ~/.claude/hooks/ap-mau-quyen.py --ghi`; lần đầu lệnh `/usr/bin/curl -q ... | /usr/bin/python3 -I -
+   --ghi` tải từ GitHub), không tự đề xuất từng quy tắc rời. Từ `13.48.0` (BG-0006) `--ghi` lấy mẫu, công cụ kiểm và tệp hook từ `main`
+   tải mới vào repo trần tạm với cấu hình git sạch - không đọc gì từ repo cục bộ agent ghi được. Công cụ từ chối
    mẫu có quy tắc lỗi (thoát 2), dọn `SAI-KHUON`/`TRUNG`/`CHET`/`QUA-RONG` (`allow` trọn công cụ có tác dụng: `Bash`, `Bash(*)`,
    `Edit(**)`...), chỉ báo `MO-HO`; `--kiem` chỉ đọc (thoát 1 khi lệch mẫu, kèm đúng dòng `!`). `allow` rộng hơn một `deny` (vd.
    `gh pr merge * --merge` với `deny` `--admin`) là khắc chế hợp lệ vì `deny` thắng - không coi là lỗi. Test:
