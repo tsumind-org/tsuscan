@@ -31,6 +31,8 @@ use crate::stream;
 pub const DB_FILE: &str = "vault.db";
 /// Thư mục tệp trang.
 pub const FILES_DIR: &str = "files";
+/// Tuổi tối thiểu của tệp mồ côi trước khi [`Vault::sweep_orphans`] xóa lúc mở kho (lớn hơn mọi giao dịch ghi).
+pub const ORPHAN_MIN_AGE: std::time::Duration = std::time::Duration::from_hours(24);
 /// Giới hạn kích thước một ảnh trang đưa vào kho (200 MiB) - chặn lỗi gọi nhầm làm đầy bộ nhớ.
 pub const MAX_FILE_BYTES: u64 = 200 * 1024 * 1024;
 /// Giới hạn lớp chú thích của một trang (bản rõ, 4 MiB).
@@ -39,6 +41,28 @@ pub const MAX_ANNOTATION_BYTES: usize = 4 * 1024 * 1024;
 pub const MAX_SIGNATURE_BYTES: usize = 8 * 1024 * 1024;
 /// Số chữ ký lưu sẵn tối đa.
 pub const MAX_SIGNATURES: i64 = 50;
+/// Trần độ dài tên thư mục/nhãn/chữ ký và tiêu đề tài liệu (byte UTF-8) - cùng trần khi nhập `.tsubak`.
+pub const MAX_NAME_BYTES: usize = 4096;
+/// Trần chữ OCR thuần của một trang - cùng trần khi nhập `.tsubak`.
+pub const MAX_OCR_TEXT_BYTES: usize = 4 * 1024 * 1024;
+/// Trần kết quả OCR đầy đủ (đã tuần tự hóa) của một trang - cùng trần khi nhập `.tsubak`.
+pub const MAX_OCR_BLOB_BYTES: usize = 32 * 1024 * 1024;
+
+/// Từ chối kết quả OCR vượt [`MAX_OCR_TEXT_BYTES`]/[`MAX_OCR_BLOB_BYTES`] (cùng trần khi nhập `.tsubak`).
+fn check_ocr_len(text: &str, blob: Option<&[u8]>) -> Result<()> {
+    if text.len() > MAX_OCR_TEXT_BYTES || blob.is_some_and(|b| b.len() > MAX_OCR_BLOB_BYTES) {
+        return Err(VaultError::Format("kết quả OCR quá lớn"));
+    }
+    Ok(())
+}
+
+/// Từ chối tên/tiêu đề vượt [`MAX_NAME_BYTES`] (giữ "kho xuất được thì nhập lại được").
+fn check_name_len(name: &str) -> Result<()> {
+    if name.trim().len() > MAX_NAME_BYTES {
+        return Err(VaultError::Format("tên quá dài"));
+    }
+    Ok(())
+}
 
 /// Chữ ký lưu sẵn.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -225,12 +249,82 @@ impl Vault {
             .and_then(|v| String::from_utf8(v).ok())
             .and_then(|s| Hlc::decode(&s).ok());
         fs::create_dir_all(root.join(FILES_DIR))?;
-        Ok(Self {
+        let vault = Self {
             conn,
             root: root.to_owned(),
             mk,
             clock: Clock::new(u64::from_le_bytes(node), last),
-        })
+        };
+        // Dọn rác của lần chạy bị cắt ngang; không bao giờ làm hỏng việc mở kho.
+        let _ = vault.sweep_orphans(ORPHAN_MIN_AGE);
+        Ok(vault)
+    }
+
+    /// Xóa tệp mã hóa không còn bản ghi nào trỏ tới (xóa lỗi/bị cắt sau commit, `.tmp` dở) và thư mục tạm của lần nhập
+    /// `.tsubak` bị cắt ngang, chỉ khi cũ hơn `min_age` (tránh đụng tệp vừa ghi mà giao dịch chưa commit). Mọi tệp ở đây
+    /// đều là bản mã ⇒ chỉ thu hồi dung lượng. Trả số mục đã xóa.
+    ///
+    /// # Errors
+    /// Lỗi SQLite khi đọc danh sách tệp đang dùng (lỗi xóa từng tệp bị bỏ qua).
+    pub fn sweep_orphans(&self, min_age: std::time::Duration) -> Result<u64> {
+        let live: std::collections::HashSet<String> = {
+            let mut st = self.conn.prepare(
+                "SELECT id FROM files UNION SELECT id FROM signatures WHERE wrapped_fk IS NOT NULL",
+            )?;
+            st.query_map([], |r| r.get(0))?
+                .collect::<std::result::Result<_, _>>()?
+        };
+        let old_enough = |p: &Path| {
+            fs::symlink_metadata(p)
+                .and_then(|m| m.modified())
+                .ok()
+                .and_then(|t| t.elapsed().ok())
+                .is_some_and(|age| age >= min_age)
+        };
+        let mut removed = 0u64;
+        let shards = fs::read_dir(self.root.join(FILES_DIR))
+            .into_iter()
+            .flatten()
+            .flatten();
+        for shard in shards {
+            if !shard.file_type().is_ok_and(|t| t.is_dir()) {
+                continue;
+            }
+            for f in fs::read_dir(shard.path()).into_iter().flatten().flatten() {
+                let path = f.path();
+                if !f.file_type().is_ok_and(|t| t.is_file()) {
+                    continue;
+                }
+                let ext = path.extension().and_then(|e| e.to_str());
+                let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or_default();
+                let orphan = match ext {
+                    Some("tmp") => true,
+                    Some("tsf") => !live.contains(stem),
+                    _ => false,
+                };
+                if orphan && old_enough(&path) && fs::remove_file(&path).is_ok() {
+                    removed += 1;
+                }
+            }
+        }
+        let staging = self.root.join(backup::STAGING_DIR);
+        // Không đi theo liên kết tượng trưng: chỉ quét khi `staging` là thư mục thật trong kho.
+        let real_dir = fs::symlink_metadata(&staging).is_ok_and(|m| m.is_dir());
+        let entries = if real_dir {
+            fs::read_dir(&staging).ok()
+        } else {
+            None
+        };
+        for d in entries.into_iter().flatten().flatten() {
+            let path = d.path();
+            if d.file_type().is_ok_and(|t| t.is_dir())
+                && old_enough(&path)
+                && fs::remove_dir_all(&path).is_ok()
+            {
+                removed += 1;
+            }
+        }
+        Ok(removed)
     }
 
     /// Đổi khóa CSDL (xoay khóa trong kho bí mật của thiết bị). Mã hóa lại toàn bộ tệp CSDL.
@@ -263,6 +357,7 @@ impl Vault {
     /// # Errors
     /// [`VaultError::NotFound`] khi thư mục cha không tồn tại; lỗi SQLite.
     pub fn create_folder(&mut self, name: &str, parent_id: Option<&str>) -> Result<String> {
+        check_name_len(name)?;
         if let Some(p) = parent_id {
             self.require("folders", p, "thư mục")?;
         }
@@ -280,6 +375,7 @@ impl Vault {
     /// # Errors
     /// [`VaultError::NotFound`]; lỗi SQLite.
     pub fn rename_folder(&mut self, id: &str, name: &str) -> Result<()> {
+        check_name_len(name)?;
         self.require("folders", id, "thư mục")?;
         let hlc = self.tick()?;
         self.conn.execute(
@@ -340,6 +436,7 @@ impl Vault {
     /// # Errors
     /// Lỗi SQLite.
     pub fn create_tag(&mut self, name: &str) -> Result<String> {
+        check_name_len(name)?;
         let name = name.trim();
         let key = crate::normalize::vi_fold_case(name);
         for t in self.list_tags()? {
@@ -434,6 +531,7 @@ impl Vault {
     /// # Errors
     /// [`VaultError::NotFound`] khi thư mục không tồn tại; lỗi SQLite.
     pub fn create_document(&mut self, title: &str, folder_id: Option<&str>) -> Result<String> {
+        check_name_len(title)?;
         if let Some(f) = folder_id {
             self.require("folders", f, "thư mục")?;
         }
@@ -464,6 +562,9 @@ impl Vault {
         folder_id: Option<Option<&str>>,
     ) -> Result<()> {
         self.require("documents", id, "tài liệu")?;
+        if let Some(t) = title {
+            check_name_len(t)?;
+        }
         if let Some(Some(f)) = folder_id {
             self.require("folders", f, "thư mục")?;
         }
@@ -594,6 +695,7 @@ impl Vault {
     /// # Errors
     /// [`VaultError::NotFound`]; [`VaultError::Format`] khi ảnh quá lớn; lỗi vào/ra, SQLite.
     pub fn add_page(&mut self, document_id: &str, page: NewPage<'_>) -> Result<String> {
+        check_ocr_len(page.ocr_text, page.ocr_blob)?;
         let dk = self.document_key(document_id)?;
         let (file_id, fk_wrapped) = self.write_file(&dk, page.image)?;
         let page_id = new_id()?;
@@ -694,6 +796,7 @@ impl Vault {
     /// # Errors
     /// [`VaultError::NotFound`]; lỗi SQLite.
     pub fn set_page_ocr(&mut self, page_id: &str, text: &str, blob: Option<&[u8]>) -> Result<()> {
+        check_ocr_len(text, blob)?;
         let doc = self.page_document(page_id)?;
         let hlc = self.tick()?;
         let tx = self.conn.transaction()?;
@@ -1171,6 +1274,7 @@ impl Vault {
         if name.is_empty() {
             return Err(VaultError::Format("tên chữ ký rỗng"));
         }
+        check_name_len(name)?;
         if png.is_empty() || png.len() > MAX_SIGNATURE_BYTES || width == 0 || height == 0 {
             return Err(VaultError::Format("ảnh chữ ký không hợp lệ"));
         }
@@ -1243,6 +1347,7 @@ impl Vault {
         if name.is_empty() {
             return Err(VaultError::Format("tên chữ ký rỗng"));
         }
+        check_name_len(name)?;
         self.require("signatures", id, "chữ ký")?;
         let hlc = self.tick()?;
         self.conn.execute(

@@ -177,7 +177,8 @@ class MainActivity : FlutterFragmentActivity() {
     private class TooLarge : IOException()
 
     private companion object {
-        /// Trần bản sao khi nhập (lõi còn kiểm trần bản rõ 512 MiB).
-        const val MAX_IMPORT_BYTES = 1L shl 30
+        /// Trần bản sao khi nhập: ≥ cỡ tệp `.tsubak` lớn nhất lõi xuất được (2 GiB bản rõ + mã hóa, khung zip, bản kê)
+        /// ⇒ tệp xuất trên máy nào cũng nhập được ở đây; lõi tự kiểm trần chi tiết theo từng mục.
+        const val MAX_IMPORT_BYTES = 3L shl 30
     }
 }

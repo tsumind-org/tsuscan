@@ -99,7 +99,9 @@ Future<void> importBackup(BuildContext context) async {
         case (error: null, last: final last):
           scope.changes.bump();
           final m = last?.merge ?? const BackupMergeResult(added: 0, updated: 0, kept: 0);
-          showInfo(context, AppLocalizations.of(context).backupImported(m.added, m.updated, m.kept));
+          final l = AppLocalizations.of(context);
+          final summary = l.backupImported(m.added, m.updated, m.kept);
+          showInfo(context, m.cyclesBroken > 0 ? '$summary. ${l.backupImportedCycles(m.cyclesBroken)}' : summary);
       }
       return;
     }

@@ -17,14 +17,20 @@
 //! thì giữ bản HLC lớn hơn; bia mộ cục bộ không bao giờ bị hồi sinh. Tệp mã hóa mới ghi TRƯỚC khi commit và bị xóa nếu
 //! lỗi; tệp cũ chỉ xóa SAU commit ⇒ sai mật khẩu, tệp hỏng, tham chiếu hỏng, hủy giữa chừng ⇒ kho không đổi.
 //!
-//! Bản đầu nạp ảnh bản rõ vào RAM (không ghi bản rõ tạm ra đĩa) nên có trần [`MAX_BACKUP_PLAIN_BYTES`]; bỏ trần khi
-//! `tsubak` có nguồn/đích theo hàm (phiếu XD-0014 ở tsulink).
+//! Bộ nhớ không tỉ lệ kích thước kho (phiếu XD-0014, `tsubak` >= 0.13.0): xuất qua [`tsubak::write_file_from`], mỗi
+//! nguồn giải mã đúng MỘT tệp của kho khi được mở; nhập qua [`tsubak::read_file_into`], đích nhận từng tệp, kiểm kích
+//! thước khai trong bản kê theo loại tệp NGAY ở `begin` (chặn bom nén trước byte đầu) rồi ghi tệp tạm đã mã hóa bằng khóa
+//! ngẫu nhiên chỉ sống trong RAM của lần nhập (`staging/`, ngữ cảnh `st|`) - bản rõ không bao giờ ra đĩa. Đỉnh RAM ≈ mô
+//! hình JSON (≤ [`MAX_MODEL_BYTES`]) + một tệp (≤ trần theo loại, ảnh trang ≤ `MAX_FILE_BYTES`). Trần tổng và số tệp là
+//! của `tsubak` ([`tsubak::MAX_TOTAL_BYTES`], [`tsubak::MAX_ENTRIES`]) - áp cả khi xuất lẫn khi nhập, nên kho xuất được
+//! thì nhập lại được.
 
 // Bảng băm chỉ dùng nội bộ một lần nhập; tổng quát hóa theo bộ băm không có lợi.
 #![allow(clippy::implicit_hasher)]
 
 use std::collections::{BTreeSet, HashMap, HashSet};
-use std::path::Path;
+use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
 
 use rusqlite::{OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};
@@ -34,14 +40,15 @@ use zeroize::{Zeroize, Zeroizing};
 pub use tsubak::{CancelToken, Error as TsubakError, Fault, Info, MIN_PASSWORD_LENGTH};
 
 use super::{
-    MAX_ANNOTATION_BYTES, MAX_FILE_BYTES, MAX_SIGNATURE_BYTES, Vault, insert_file_row, new_id,
-    remove_if_exists, search, write_file_at,
+    MAX_ANNOTATION_BYTES, MAX_FILE_BYTES, MAX_NAME_BYTES, MAX_OCR_BLOB_BYTES, MAX_OCR_TEXT_BYTES,
+    MAX_SIGNATURE_BYTES, Vault, insert_file_row, new_id, remove_if_exists, search, write_file_at,
 };
 use crate::envelope::{self, Kind};
 use crate::error::{Result, VaultError};
 use crate::hlc::{Clock, Hlc, wall_now_ms};
 use crate::key::Key32;
 use crate::keys::{self, context};
+use crate::stream;
 
 /// Mã sản phẩm ghi trong `.tsubak` (tệp của app khác bị từ chối).
 pub const APP: &str = "tsuscan";
@@ -51,17 +58,13 @@ pub const MODEL_FORMAT: &str = "tsuscan-backup";
 pub const MODEL_VERSION: u32 = 1;
 /// Đường dẫn mô hình trong `.tsubak`.
 pub const DATA_PATH: &str = "data/tsuscan.json";
-/// Trần bản rõ của một lần xuất/nhập ở bản đầu (512 MiB) - xem ghi chú đầu mô-đun.
-pub const MAX_BACKUP_PLAIN_BYTES: u64 = 512 * 1024 * 1024;
+/// Trần `data/tsuscan.json` (nằm trọn trong RAM khi đọc/ghi). Áp cả khi xuất ⇒ tệp xuất ra luôn nhập lại được.
+pub const MAX_MODEL_BYTES: u64 = 256 * 1024 * 1024;
+/// Thư mục tệp tạm đã mã hóa của lần nhập đang chạy (trong thư mục kho, cùng ổ ⇒ không chép qua ổ khác).
+pub const STAGING_DIR: &str = "staging";
 
 /// Trần số dòng mỗi bảng khi nhập (chống tệp độc làm đầy bộ nhớ/CSDL).
 const MAX_ROWS: usize = 1_000_000;
-/// Trần độ dài tiêu đề/tên (byte UTF-8).
-const MAX_NAME_BYTES: usize = 4096;
-/// Trần chữ OCR thuần của một trang.
-const MAX_OCR_TEXT_BYTES: usize = 4 * 1024 * 1024;
-/// Trần kết quả OCR đầy đủ của một trang.
-const MAX_OCR_BLOB_BYTES: usize = 32 * 1024 * 1024;
 
 // ---------------------------------------------------------------- mô hình
 
@@ -308,15 +311,7 @@ impl Model {
         if self.format != MODEL_FORMAT || self.v != MODEL_VERSION {
             return Err(bad("phiên bản mô hình không hỗ trợ"));
         }
-        let counts = [
-            self.folders.len(),
-            self.documents.len(),
-            self.pages.len(),
-            self.tags.len(),
-            self.document_tags.len(),
-            self.signatures.len(),
-        ];
-        if counts.iter().any(|&n| n > MAX_ROWS) {
+        if self.counts().iter().any(|&n| n > MAX_ROWS) {
             return Err(bad("quá nhiều bản ghi"));
         }
         let folders = unique(self.folders.iter().map(|f| f.id.as_str()), self.folders.len())?;
@@ -451,6 +446,18 @@ impl Model {
         Ok(max)
     }
 
+    /// Số dòng từng bảng.
+    fn counts(&self) -> [usize; 6] {
+        [
+            self.folders.len(),
+            self.documents.len(),
+            self.pages.len(),
+            self.tags.len(),
+            self.document_tags.len(),
+            self.signatures.len(),
+        ]
+    }
+
     fn row_count(&self) -> u64 {
         (self.folders.len()
             + self.documents.len()
@@ -545,6 +552,8 @@ pub struct MergeReport {
     pub updated: u64,
     /// Giữ nguyên.
     pub kept: u64,
+    /// Số thư mục bị tách lên gốc để phá chu trình cha-con sau gộp (dấu HLC mới, đồng bộ lần sau sẽ lan đi).
+    pub cycles_broken: u64,
 }
 
 /// Đọc phần công khai của `.tsubak` (có mã hóa không) để biết có cần hỏi mật khẩu.
@@ -561,66 +570,193 @@ pub fn inspect(path: &Path) -> Result<Info> {
 
 // ---------------------------------------------------------------- xuất
 
-type Files = Vec<(String, Zeroizing<Vec<u8>>)>;
+/// Nguồn một tệp khi xuất: nội dung chỉ được giải mã khi `tsubak` mở nguồn (mỗi lượt ghi một lần) và chỉ giữ MỘT tệp.
+enum Blob {
+    /// Ảnh trang trong kho (FK bọc bằng DK).
+    Page { dk: Key32, file_id: String, len: u64 },
+    /// Kết quả OCR đầy đủ (cột `ocr_blob`, đọc lại từ CSDL khi mở).
+    Ocr { page_id: String, len: u64 },
+    /// Lớp chú thích (cột `annotations`, niêm phong bằng DK).
+    Annotations { dk: Key32, page_id: String, len: u64 },
+    /// Ảnh chữ ký (FK bọc bằng MK).
+    Signature { id: String, wrapped: Vec<u8>, len: i64 },
+}
+
+/// Một nguồn [`tsubak::Input`] gắn với kho đang xuất.
+struct VaultInput<'v> {
+    vault: &'v Vault,
+    blob: Blob,
+    /// Trần bản rõ của loại tệp ([`entry_cap`]) - kiểm lại trên nội dung thật mỗi lần mở.
+    cap: u64,
+}
+
+/// Bộ đọc trên bản rõ của một tệp; xóa bộ đệm khi bỏ.
+struct PlainReader {
+    data: Zeroizing<Vec<u8>>,
+    pos: usize,
+}
+
+impl Read for PlainReader {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        let rest = self.data.get(self.pos..).unwrap_or_default();
+        let n = rest.len().min(buf.len());
+        buf[..n].copy_from_slice(&rest[..n]);
+        self.pos += n;
+        Ok(n)
+    }
+}
+
+fn io_invalid(e: &VaultError) -> std::io::Error {
+    match e {
+        VaultError::Io(e) => std::io::Error::from(e.kind()),
+        _ => std::io::Error::from(std::io::ErrorKind::InvalidData),
+    }
+}
+
+impl VaultInput<'_> {
+    fn plain(&self) -> Result<Zeroizing<Vec<u8>>> {
+        let v = self.vault;
+        match &self.blob {
+            Blob::Page { dk, file_id, .. } => v.read_file(dk, file_id),
+            Blob::Ocr { page_id, .. } => {
+                let b: Option<Vec<u8>> =
+                    v.conn
+                        .query_row("SELECT ocr_blob FROM pages WHERE id = ?1", [page_id], |r| {
+                            r.get(0)
+                        })?;
+                Ok(Zeroizing::new(b.unwrap_or_default()))
+            }
+            Blob::Annotations { dk, page_id, .. } => {
+                let s: Option<Vec<u8>> =
+                    v.conn
+                        .query_row("SELECT annotations FROM pages WHERE id = ?1", [page_id], |r| {
+                            r.get(0)
+                        })?;
+                match s {
+                    Some(s) => envelope::open(dk, Kind::Record, context::annotations(page_id).as_bytes(), &s),
+                    None => Ok(Zeroizing::new(Vec::new())),
+                }
+            }
+            Blob::Signature { id, wrapped, len } => {
+                v.read_file_ctx(&v.mk, id, wrapped, *len, context::signature)
+            }
+        }
+    }
+}
+
+/// Cỡ bản rõ của nguồn (đã biết khi lập kế hoạch xuất).
+fn blob_len(b: &Blob) -> u64 {
+    match b {
+        Blob::Page { len, .. } | Blob::Ocr { len, .. } | Blob::Annotations { len, .. } => *len,
+        Blob::Signature { len, .. } => u64::try_from(*len).unwrap_or(u64::MAX),
+    }
+}
+
+impl tsubak::Input for VaultInput<'_> {
+    fn open(&self) -> std::io::Result<Box<dyn Read + '_>> {
+        let data = self.plain().map_err(|e| io_invalid(&e))?;
+        if data.len() as u64 > self.cap {
+            return Err(std::io::Error::from(std::io::ErrorKind::FileTooLarge));
+        }
+        Ok(Box::new(PlainReader { data, pos: 0 }))
+    }
+
+    fn len_hint(&self) -> u64 {
+        blob_len(&self.blob)
+    }
+}
+
+/// Bộ ghi chỉ giữ vài byte đầu rồi dừng giải mã (đủ để nhận dạng định dạng ảnh, không giải mã cả tệp).
+struct Head(Vec<u8>);
+
+/// Số byte đầu cần để nhận dạng định dạng ảnh ([`image_ext`]).
+const HEAD_BYTES: usize = 16;
+
+impl Write for Head {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        if self.0.len() >= HEAD_BYTES {
+            return Err(std::io::Error::from(std::io::ErrorKind::WriteZero));
+        }
+        let n = buf.len().min(HEAD_BYTES - self.0.len());
+        self.0.extend_from_slice(&buf[..n]);
+        Ok(n)
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
 
 impl Vault {
     /// Xuất toàn kho ra `.tsubak` tại `out` (ghi nguyên tử). `password = None` ⇒ không mã hóa (chỉ khi người dùng đã
-    /// xác nhận tắt). Trả bản kê (đường dẫn, kích thước, SHA-256 từng tệp).
+    /// xác nhận tắt). Trả bản kê (đường dẫn, kích thước, SHA-256 từng tệp). Bộ nhớ: mô hình JSON + một tệp.
     ///
     /// # Errors
-    /// [`VaultError::Backup`] (mật khẩu yếu, hủy, lỗi ghi; [`Fault::TooLarge`] khi vượt [`MAX_BACKUP_PLAIN_BYTES`]);
-    /// lỗi giải mã/CSDL của kho.
+    /// [`VaultError::Backup`] (mật khẩu yếu, hủy, lỗi ghi; [`Fault::TooLarge`] khi vượt trần của `tsubak` hoặc mô hình
+    /// vượt [`MAX_MODEL_BYTES`]/trần số bản ghi - tức tệp sẽ không nhập lại được); lỗi giải mã/CSDL của kho.
     pub fn export_backup(
         &self,
         out: &Path,
         password: Option<&str>,
         opts: &mut Options<'_>,
     ) -> Result<tsubak::Manifest> {
-        // Kiểm mật khẩu trước khi giải mã cả kho (cùng quy tắc `tsubak`: đếm ký tự sau NFKC).
+        // Kiểm mật khẩu trước khi đọc kho (cùng quy tắc `tsubak`: đếm ký tự sau NFKC).
         if password.is_some_and(|pw| pw.nfkc().count() < MIN_PASSWORD_LENGTH) {
             return Err(VaultError::Backup(tsubak::Error::WeakPassword));
         }
-        if self.backup_plain_bytes()? > MAX_BACKUP_PLAIN_BYTES {
-            return Err(VaultError::Backup(tsubak::Error::Backup(Fault::TooLarge)));
+        let (model, blobs) = self.backup_plan(opts)?;
+        let too_large = || VaultError::Backup(tsubak::Error::Backup(Fault::TooLarge));
+        if model.counts().iter().any(|&n| n > MAX_ROWS) || blobs.len() >= tsubak::MAX_ENTRIES {
+            return Err(too_large());
         }
-        let (model, files) = self.backup_snapshot(opts)?;
-        let json = serde_json::to_vec_pretty(&model).map_err(|_| bad("không tuần tự hóa được mô hình"))?;
-        let mut sources: Vec<(String, tsubak::Source)> = Vec::with_capacity(files.len() + 1);
-        sources.push((DATA_PATH.to_owned(), tsubak::Source::Bytes(json)));
-        for (p, mut d) in files {
-            // Chuyển bộ đệm (không sao chép) ⇒ đỉnh RAM không gấp đôi; bản trong `sources` được xóa sau khi ghi.
-            sources.push((p, tsubak::Source::Bytes(std::mem::take(&mut *d))));
+        // Kiểm y như khi nhập (trần từng trường/tệp, tham chiếu) ⇒ không bao giờ tạo tệp sao lưu không khôi phục được.
+        let sizes: HashMap<String, usize> = blobs
+            .iter()
+            .map(|(p, b)| (p.clone(), usize::try_from(blob_len(b)).unwrap_or(usize::MAX)))
+            .collect();
+        model.validate(&sizes)?;
+        let mut json =
+            serde_json::to_vec_pretty(&model).map_err(|_| bad("không tuần tự hóa được mô hình"))?;
+        // Khi nhập, `tsubak` tính cả bản kê vào trần tổng: chừa lề ước lượng bản kê (đường dẫn + kích thước + SHA-256).
+        let manifest = blobs.iter().map(|(p, _)| p.len() as u64 + 160).sum::<u64>() + 1024;
+        let total = sizes.values().map(|&n| n as u64).sum::<u64>() + json.len() as u64 + manifest;
+        if json.len() as u64 > MAX_MODEL_BYTES || total > tsubak::MAX_TOTAL_BYTES {
+            json.zeroize();
+            return Err(too_large());
+        }
+        let json_src = tsubak::Source::Bytes(json);
+        let inputs: Vec<(String, VaultInput<'_>)> = blobs
+            .into_iter()
+            .map(|(p, blob)| {
+                let cap = entry_cap(&p).unwrap_or(0);
+                (
+                    p,
+                    VaultInput {
+                        vault: self,
+                        blob,
+                        cap,
+                    },
+                )
+            })
+            .collect();
+        let mut sources: Vec<(String, &dyn tsubak::Input)> = Vec::with_capacity(inputs.len() + 1);
+        sources.push((DATA_PATH.to_owned(), &json_src));
+        for (p, i) in &inputs {
+            sources.push((p.clone(), i));
         }
         let now = wall_now_ms() / 1000;
         let res = opts.with_control(Stage::Write, |ctl| {
-            tsubak::write_file_with(out, APP, MODEL_VERSION, &sources, password, now, ctl)
+            tsubak::write_file_from(out, APP, MODEL_VERSION, &sources, password, now, ctl)
         });
-        for (_, s) in &mut sources {
-            if let tsubak::Source::Bytes(b) = s {
-                b.zeroize();
-            }
+        drop(sources);
+        if let tsubak::Source::Bytes(mut b) = json_src {
+            b.zeroize();
         }
         Ok(res?)
     }
 
-    /// Tổng bản rõ sẽ nạp vào RAM khi xuất (ảnh trang, chữ ký, OCR, chú thích của bản ghi còn sống).
-    fn backup_plain_bytes(&self) -> Result<u64> {
-        let n: i64 = self.conn.query_row(
-            "SELECT
-               (SELECT COALESCE(SUM(f.plain_len), 0) FROM pages p JOIN files f ON f.id = p.file_id WHERE p.deleted = 0)
-             + (SELECT COALESCE(SUM(plain_len), 0) FROM signatures WHERE deleted = 0)
-             + (SELECT COALESCE(SUM(LENGTH(ocr_blob)), 0) + COALESCE(SUM(LENGTH(annotations)), 0) FROM pages WHERE deleted = 0)",
-            [],
-            |r| r.get(0),
-        )?;
-        Ok(u64::try_from(n).unwrap_or(0))
-    }
-
-    /// Đọc toàn kho thành mô hình + tệp bản rõ (xếp theo đường dẫn).
-    ///
-    /// # Errors
-    /// [`VaultError::Decrypt`] khi tệp trong kho bị sửa; hủy; lỗi CSDL/vào ra.
-    pub fn backup_snapshot(&self, opts: &mut Options<'_>) -> Result<(Model, Files)> {
+    /// Đọc toàn kho thành mô hình + danh sách nguồn tệp (xếp theo đường dẫn). Chỉ giải mã vài byte đầu của ảnh trang.
+    fn backup_plan(&self, opts: &mut Options<'_>) -> Result<(Model, Vec<(String, Blob)>)> {
         let mut model = Model {
             format: MODEL_FORMAT.to_owned(),
             v: MODEL_VERSION,
@@ -631,11 +767,11 @@ impl Vault {
             document_tags: self.rows_document_tags()?,
             signatures: Vec::new(),
         };
-        let mut files: Files = Vec::new();
-        model.pages = self.rows_pages(&mut files, opts)?;
-        model.signatures = self.rows_signatures(&mut files, opts)?;
-        files.sort_by(|a, b| a.0.cmp(&b.0));
-        Ok((model, files))
+        let mut blobs = Vec::new();
+        model.pages = self.rows_pages(&mut blobs, opts)?;
+        model.signatures = self.rows_signatures(&mut blobs, opts)?;
+        blobs.sort_by(|a, b| a.0.cmp(&b.0));
+        Ok((model, blobs))
     }
 
     fn rows_folders(&self) -> Result<Vec<FolderRow>> {
@@ -703,12 +839,40 @@ impl Vault {
         Ok(rows.collect::<std::result::Result<_, _>>()?)
     }
 
-    fn rows_pages(&self, files: &mut Files, opts: &mut Options<'_>) -> Result<Vec<PageRow>> {
-        type Raw = (PageRow, Option<String>, Option<Vec<u8>>, Option<Vec<u8>>);
+    /// Vài byte đầu (bản rõ) + kích thước của tệp `file_id` - giải mã đúng khối đầu (đã xác thực) rồi dừng.
+    fn file_head(&self, dk: &Key32, file_id: &str) -> Result<(Vec<u8>, u64)> {
+        let (wrapped, plain_len): (Vec<u8>, i64) = self
+            .conn
+            .query_row(
+                "SELECT wrapped_fk, plain_len FROM files WHERE id = ?1",
+                [file_id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()?
+            .ok_or(VaultError::NotFound("tệp"))?;
+        let fk = keys::unwrap(dk, &context::file(file_id), &wrapped)?;
+        let f = std::fs::File::open(self.file_path(file_id))?;
+        let mut head = Head(Vec::with_capacity(HEAD_BYTES));
+        match stream::decrypt(
+            &fk,
+            context::file(file_id).as_bytes(),
+            std::io::BufReader::new(f),
+            &mut head,
+        ) {
+            Ok(_) => {}
+            Err(VaultError::Io(e))
+                if e.kind() == std::io::ErrorKind::WriteZero && head.0.len() == HEAD_BYTES => {}
+            Err(e) => return Err(e),
+        }
+        Ok((head.0, u64::try_from(plain_len).unwrap_or(0)))
+    }
+
+    fn rows_pages(&self, blobs: &mut Vec<(String, Blob)>, opts: &mut Options<'_>) -> Result<Vec<PageRow>> {
+        type Raw = (PageRow, Option<String>, Option<i64>, Option<Vec<u8>>);
         let raw: Vec<Raw> = {
             let mut st = self.conn.prepare(
-                "SELECT id, document_id, position, width, height, dpi, ocr_text, hlc, deleted, file_id, ocr_blob,
-                        annotations
+                "SELECT id, document_id, position, width, height, dpi, ocr_text, hlc, deleted, file_id,
+                        LENGTH(ocr_blob), annotations
                  FROM pages ORDER BY id",
             )?;
             st.query_map([], |r| {
@@ -733,7 +897,7 @@ impl Vault {
         let total = raw.len() as u64;
         let mut dks: HashMap<String, Key32> = HashMap::new();
         let mut out = Vec::with_capacity(raw.len());
-        for (i, (mut row, file_id, ocr_blob, sealed)) in raw.into_iter().enumerate() {
+        for (i, (mut row, file_id, ocr_len, sealed)) in raw.into_iter().enumerate() {
             opts.check()?;
             opts.report(Stage::Collect, i as u64, total);
             if !row.deleted {
@@ -745,22 +909,43 @@ impl Vault {
                     .get(&row.document_id)
                     .ok_or(VaultError::NotFound("tài liệu"))?;
                 if let Some(f) = file_id {
-                    let img = self.read_file(dk, &f)?;
-                    let p = page_image_path(&row.id, &img);
+                    let (head, len) = self.file_head(dk, &f)?;
+                    let p = page_image_path(&row.id, &head);
                     row.image = Some(p.clone());
-                    files.push((p, img));
+                    blobs.push((
+                        p,
+                        Blob::Page {
+                            dk: dk.clone(),
+                            file_id: f,
+                            len,
+                        },
+                    ));
                 }
-                if let Some(b) = ocr_blob {
+                if let Some(n) = ocr_len {
                     let p = ocr_path(&row.id);
                     row.ocr = Some(p.clone());
-                    files.push((p, Zeroizing::new(b)));
+                    blobs.push((
+                        p,
+                        Blob::Ocr {
+                            page_id: row.id.clone(),
+                            len: u64::try_from(n).unwrap_or(0),
+                        },
+                    ));
                 }
                 if let Some(s) = sealed {
-                    let plain =
-                        envelope::open(dk, Kind::Record, context::annotations(&row.id).as_bytes(), &s)?;
+                    // Mở một lần để biết cỡ bản rõ thật (≤ 4 MiB, xóa ngay) - cần cho kiểm trần trước khi ghi.
+                    let len =
+                        envelope::open(dk, Kind::Record, context::annotations(&row.id).as_bytes(), &s)?.len();
                     let p = annotations_path(&row.id);
                     row.annotations = Some(p.clone());
-                    files.push((p, plain));
+                    blobs.push((
+                        p,
+                        Blob::Annotations {
+                            dk: dk.clone(),
+                            page_id: row.id.clone(),
+                            len: len as u64,
+                        },
+                    ));
                 }
             }
             out.push(row);
@@ -769,7 +954,11 @@ impl Vault {
         Ok(out)
     }
 
-    fn rows_signatures(&self, files: &mut Files, opts: &mut Options<'_>) -> Result<Vec<SignatureRow>> {
+    fn rows_signatures(
+        &self,
+        blobs: &mut Vec<(String, Blob)>,
+        opts: &mut Options<'_>,
+    ) -> Result<Vec<SignatureRow>> {
         type Raw = (SignatureRow, Option<Vec<u8>>, i64);
         let raw: Vec<Raw> = {
             let mut st = self.conn.prepare(
@@ -792,13 +981,19 @@ impl Vault {
             .collect::<std::result::Result<_, _>>()?
         };
         let mut out = Vec::with_capacity(raw.len());
-        for (mut row, wrapped, plain_len) in raw {
+        for (mut row, wrapped, len) in raw {
             opts.check()?;
-            if let (false, Some(w)) = (row.deleted, wrapped) {
-                let png = self.read_file_ctx(&self.mk, &row.id, &w, plain_len, context::signature)?;
+            if let (false, Some(wrapped)) = (row.deleted, wrapped) {
                 let p = signature_path(&row.id);
                 row.image = Some(p.clone());
-                files.push((p, png));
+                blobs.push((
+                    p,
+                    Blob::Signature {
+                        id: row.id.clone(),
+                        wrapped,
+                        len,
+                    },
+                ));
             }
             out.push(row);
         }
@@ -818,7 +1013,7 @@ fn wins(remote: &str, local: &str) -> Result<bool> {
 struct Merge<'m> {
     root: &'m Path,
     mk: &'m Key32,
-    files: &'m HashMap<String, Zeroizing<Vec<u8>>>,
+    files: &'m dyn Blobs,
     new_files: Vec<String>,
     old_files: Vec<String>,
     touched: BTreeSet<String>,
@@ -828,15 +1023,10 @@ struct Merge<'m> {
     total: u64,
 }
 
-impl<'m> Merge<'m> {
-    fn file(&self, path: Option<&str>) -> Result<Option<&'m [u8]>> {
-        let files: &'m HashMap<String, Zeroizing<Vec<u8>>> = self.files;
-        match path {
-            None => Ok(None),
-            Some(p) => Ok(Some(
-                files.get(p).ok_or(bad("thiếu tệp được tham chiếu"))?.as_slice(),
-            )),
-        }
+impl Merge<'_> {
+    /// Nạp bản rõ của MỘT tệp được tham chiếu (bỏ ngay sau khi ghi vào kho).
+    fn file(&self, path: Option<&str>) -> Result<Option<Zeroizing<Vec<u8>>>> {
+        path.map(|p| self.files.load(p)).transpose()
     }
 
     fn step(&mut self, opts: &mut Options<'_>) -> Result<()> {
@@ -1015,7 +1205,7 @@ impl<'m> Merge<'m> {
         let file_id = match self.file(r.image.as_deref())? {
             Some(img) => {
                 let id = new_id()?;
-                let wrapped = write_file_at(self.root, dk, &id, img, context::file)?;
+                let wrapped = write_file_at(self.root, dk, &id, &img, context::file)?;
                 self.new_files.push(id.clone());
                 insert_file_row(tx, &id, &r.document_id, &wrapped, img.len())?;
                 Some(id)
@@ -1027,7 +1217,7 @@ impl<'m> Merge<'m> {
                 dk,
                 Kind::Record,
                 context::annotations(&r.id).as_bytes(),
-                a,
+                &a,
             )?),
             _ => None,
         };
@@ -1066,7 +1256,7 @@ impl<'m> Merge<'m> {
             let (file_id, sealed, ocr) = match &dk {
                 Some(k) => {
                     let (f, s) = self.page_blobs(tx, r, k)?;
-                    (f, s, self.file(r.ocr.as_deref())?.map(<[u8]>::to_vec))
+                    (f, s, self.file(r.ocr.as_deref())?)
                 }
                 None => (None, None, None),
             };
@@ -1081,7 +1271,7 @@ impl<'m> Merge<'m> {
                     ocr_text = excluded.ocr_text, ocr_blob = excluded.ocr_blob, annotations = excluded.annotations,
                     hlc = excluded.hlc, deleted = excluded.deleted",
                 params![
-                    r.id, r.document_id, r.position, file_id, r.width, r.height, r.dpi, text, ocr, sealed, r.hlc, !live
+                    r.id, r.document_id, r.position, file_id, r.width, r.height, r.dpi, text, ocr.as_ref().map(|b| b.as_slice()), sealed, r.hlc, !live
                 ],
             )?;
             self.touched.insert(r.document_id.clone());
@@ -1161,7 +1351,7 @@ impl<'m> Merge<'m> {
                 None => {
                     let (wrapped, len) = match self.file(r.image.as_deref())? {
                         Some(png) if !r.deleted => {
-                            let w = write_file_at(self.root, self.mk, &r.id, png, context::signature)?;
+                            let w = write_file_at(self.root, self.mk, &r.id, &png, context::signature)?;
                             self.new_files.push(r.id.clone());
                             (Some(w), png.len() as i64)
                         }
@@ -1205,7 +1395,7 @@ impl<'m> Merge<'m> {
         tx: &Transaction<'_>,
         clock: &mut Clock,
         opts: &mut Options<'_>,
-    ) -> Result<Option<Hlc>> {
+    ) -> Result<(Option<Hlc>, u64)> {
         let rows: Vec<(String, Option<String>, String)> = {
             let mut st =
                 tx.prepare("SELECT id, parent_id, hlc FROM folders WHERE deleted = 0 ORDER BY id")?;
@@ -1264,12 +1454,18 @@ impl<'m> Merge<'m> {
             )?;
             last = Some(h);
         }
-        Ok(last)
+        Ok((last, broken.len() as u64))
     }
 
     /// Sau gộp: tài liệu/thư mục con của thư mục đã xóa lên gốc, phá chu trình thư mục, đánh lại thứ tự trang liên
     /// tục (không đổi HLC - thứ tự là dữ liệu suy ra) và lập lại chỉ mục tìm kiếm của tài liệu bị đụng tới.
-    fn finish(&self, tx: &Transaction<'_>, clock: &mut Clock, opts: &mut Options<'_>) -> Result<Option<Hlc>> {
+    /// Trả (dấu HLC lớn nhất vừa cấp, số thư mục bị tách để phá chu trình).
+    fn finish(
+        &self,
+        tx: &Transaction<'_>,
+        clock: &mut Clock,
+        opts: &mut Options<'_>,
+    ) -> Result<(Option<Hlc>, u64)> {
         tx.execute(
             "UPDATE folders SET parent_id = NULL
              WHERE parent_id IN (SELECT id FROM folders WHERE deleted = 1)",
@@ -1280,7 +1476,7 @@ impl<'m> Merge<'m> {
              WHERE folder_id IN (SELECT id FROM folders WHERE deleted = 1)",
             [],
         )?;
-        let stamped = Self::break_folder_cycles(tx, clock, opts)?;
+        let (stamped, broken) = Self::break_folder_cycles(tx, clock, opts)?;
         for doc in &self.touched {
             let ids: Vec<String> = {
                 let mut st = tx.prepare(
@@ -1297,7 +1493,167 @@ impl<'m> Merge<'m> {
             }
             search::reindex(tx, doc)?;
         }
-        Ok(stamped)
+        Ok((stamped, broken))
+    }
+}
+
+/// Nơi bước gộp lấy nội dung tệp của bản sao lưu (đường dẫn trong `.tsubak`, trừ [`DATA_PATH`]).
+pub trait Blobs {
+    /// Đường dẫn → kích thước bản rõ của mọi tệp (để kiểm mô hình trước khi gộp).
+    fn sizes(&self) -> HashMap<String, usize>;
+    /// Nạp bản rõ của một tệp (gọi lần lượt từng tệp, bản trước đã bỏ).
+    ///
+    /// # Errors
+    /// [`VaultError::BackupModel`] khi không có tệp; lỗi đọc/giải mã tệp tạm.
+    fn load(&self, path: &str) -> Result<Zeroizing<Vec<u8>>>;
+}
+
+impl Blobs for HashMap<String, Zeroizing<Vec<u8>>> {
+    fn sizes(&self) -> HashMap<String, usize> {
+        self.iter().map(|(k, v)| (k.clone(), v.len())).collect()
+    }
+
+    fn load(&self, path: &str) -> Result<Zeroizing<Vec<u8>>> {
+        self.get(path)
+            .map(|d| Zeroizing::new(d.to_vec()))
+            .ok_or(bad("thiếu tệp được tham chiếu"))
+    }
+}
+
+/// Trần bản rõ theo loại tệp trong `.tsubak` (khớp trần của kho); đường dẫn lạ ⇒ `None` (từ chối).
+fn entry_cap(path: &str) -> Option<u64> {
+    if path == DATA_PATH {
+        Some(MAX_MODEL_BYTES)
+    } else if path.starts_with("files/pages/") {
+        Some(MAX_FILE_BYTES)
+    } else if path.starts_with("files/ocr/") {
+        Some(MAX_OCR_BLOB_BYTES as u64)
+    } else if path.starts_with("files/annotations/") {
+        Some(MAX_ANNOTATION_BYTES as u64)
+    } else if path.starts_with("files/signatures/") {
+        Some(MAX_SIGNATURE_BYTES as u64)
+    } else {
+        None
+    }
+}
+
+/// Đích [`tsubak::Sink`] của một lần nhập: mô hình JSON giữ trong RAM, mỗi tệp khác ghi ra `staging/<ngẫu nhiên>/`
+/// dưới dạng tệp luồng mã hóa (khóa ngẫu nhiên chỉ trong RAM, ngữ cảnh `st|<tên>`). Thư mục tạm bị xóa khi bỏ.
+struct Staging {
+    dir: PathBuf,
+    key: Key32,
+    json: Option<Zeroizing<Vec<u8>>>,
+    entries: HashMap<String, (String, usize)>,
+    cur: Option<(String, u64, Zeroizing<Vec<u8>>)>,
+    /// Lý do từ chối do đích tự đặt (để báo đúng lỗi thay vì lỗi vào/ra chung).
+    refused: Option<VaultError>,
+}
+
+impl Staging {
+    fn new(root: &Path) -> Result<Self> {
+        let parent = root.join(STAGING_DIR);
+        std::fs::create_dir_all(&parent)?;
+        let dir = parent.join(new_id()?);
+        // Thư mục MỚI (id ngẫu nhiên); đã tồn tại ⇒ lỗi, không dùng lại.
+        std::fs::create_dir(&dir)?;
+        Ok(Self {
+            dir,
+            key: Key32::random()?,
+            json: None,
+            entries: HashMap::new(),
+            cur: None,
+            refused: None,
+        })
+    }
+
+    fn refuse(&mut self, e: VaultError, kind: std::io::ErrorKind) -> std::io::Error {
+        self.refused = Some(e);
+        std::io::Error::from(kind)
+    }
+}
+
+impl Drop for Staging {
+    fn drop(&mut self) {
+        // Chỉ chứa bản mã với khóa đã mất; xóa không được (khóa tạm của HĐH) thì lần mở kho sau dọn tiếp.
+        let _ = std::fs::remove_dir_all(&self.dir);
+    }
+}
+
+impl tsubak::Sink for Staging {
+    fn begin(&mut self, entry: &tsubak::EntryInfo) -> std::io::Result<()> {
+        // Kích thước trong bản kê đã được `tsubak` ràng buộc với nội dung (sai ⇒ lỗi trước `end`): chặn trước byte đầu.
+        let Some(cap) = entry_cap(&entry.path) else {
+            return Err(self.refuse(bad("tệp lạ trong bản sao lưu"), std::io::ErrorKind::InvalidData));
+        };
+        if entry.size > cap {
+            let e = VaultError::Backup(tsubak::Error::Backup(Fault::TooLarge));
+            return Err(self.refuse(e, std::io::ErrorKind::FileTooLarge));
+        }
+        // Cấp đúng cỡ một lần (size ≤ trần theo loại): bộ đệm không giãn ⇒ không để lại khối bản rõ cũ chưa xóa trên heap.
+        let size = usize::try_from(entry.size)
+            .map_err(|_| std::io::Error::from(std::io::ErrorKind::FileTooLarge))?;
+        self.cur = Some((
+            entry.path.clone(),
+            entry.size,
+            Zeroizing::new(Vec::with_capacity(size)),
+        ));
+        Ok(())
+    }
+
+    fn data(&mut self, b: &[u8]) -> std::io::Result<()> {
+        let Some((_, size, buf)) = self.cur.as_mut() else {
+            return Err(std::io::Error::from(std::io::ErrorKind::InvalidData));
+        };
+        if (buf.len() + b.len()) as u64 > *size {
+            return Err(std::io::Error::from(std::io::ErrorKind::InvalidData));
+        }
+        buf.extend_from_slice(b);
+        Ok(())
+    }
+
+    fn end(&mut self) -> std::io::Result<()> {
+        let Some((path, _, buf)) = self.cur.take() else {
+            return Err(std::io::Error::from(std::io::ErrorKind::InvalidData));
+        };
+        if path == DATA_PATH {
+            self.json = Some(buf);
+            return Ok(());
+        }
+        let name = format!("{:08}", self.entries.len());
+        let mut f = std::fs::File::create_new(self.dir.join(&name))?;
+        stream::encrypt(
+            &self.key,
+            context::staging(&name).as_bytes(),
+            buf.len() as u64,
+            buf.as_slice(),
+            &mut f,
+        )
+        .map_err(|e| io_invalid(&e))?;
+        f.flush()?;
+        self.entries.insert(path, (name, buf.len()));
+        Ok(())
+    }
+}
+
+impl Blobs for Staging {
+    fn sizes(&self) -> HashMap<String, usize> {
+        self.entries.iter().map(|(k, v)| (k.clone(), v.1)).collect()
+    }
+
+    fn load(&self, path: &str) -> Result<Zeroizing<Vec<u8>>> {
+        let (name, len) = self.entries.get(path).ok_or(bad("thiếu tệp được tham chiếu"))?;
+        let f = std::fs::File::open(self.dir.join(name))?;
+        let mut out = Zeroizing::new(Vec::with_capacity(*len));
+        let n = stream::decrypt(
+            &self.key,
+            context::staging(name).as_bytes(),
+            std::io::BufReader::new(f),
+            &mut *out,
+        )?;
+        if usize::try_from(n).ok() != Some(*len) {
+            return Err(VaultError::Decrypt);
+        }
+        Ok(out)
     }
 }
 
@@ -1306,45 +1662,33 @@ impl Vault {
     ///
     /// # Errors
     /// [`VaultError::Backup`] (sai mật khẩu, tệp hỏng/bị sửa, app khác, hủy, quá lớn), [`VaultError::BackupModel`]
-    /// (mô hình không hợp lệ), [`VaultError::ClockDrift`] (HLC tương lai quá xa); mọi lỗi ⇒ kho không đổi.
+    /// (mô hình không hợp lệ, tệp lạ), [`VaultError::ClockDrift`] (HLC tương lai quá xa); mọi lỗi ⇒ kho không đổi.
     pub fn import_backup(
         &mut self,
         path: &Path,
         password: Option<&str>,
         opts: &mut Options<'_>,
     ) -> Result<MergeReport> {
-        // Chặn trước khi nạp bản rõ vào RAM: tệp lớn hơn trần thì bản rõ (≥ bản mã, ảnh không nén thêm được) cũng vượt.
-        // Mục nén Deflate có thể bung lớn hơn tệp (tới trần 2 GiB của `tsubak`) - chặn tận gốc cần đích theo hàm (XD-0014).
-        let len = std::fs::metadata(path)
-            .map_err(|e| VaultError::Backup(tsubak::Error::Io(e.kind())))?
-            .len();
-        if len > MAX_BACKUP_PLAIN_BYTES {
-            return Err(VaultError::Backup(tsubak::Error::Backup(Fault::TooLarge)));
-        }
-        let backup = opts.with_control(Stage::Read, |ctl| {
-            tsubak::read_file_with(path, APP, password, ctl)
-        })?;
-        let version = backup.manifest.schema_version;
-        if version > MODEL_VERSION {
+        let mut staging = Staging::new(&self.root)?;
+        let res = opts.with_control(Stage::Read, |ctl| {
+            tsubak::read_file_into(path, APP, password, &mut staging, ctl)
+        });
+        let manifest = match res {
+            Ok(m) => m,
+            Err(e) => return Err(staging.refused.take().unwrap_or(VaultError::Backup(e))),
+        };
+        if manifest.schema_version > MODEL_VERSION {
             return Err(VaultError::Backup(tsubak::Error::Backup(
                 Fault::UnsupportedVersion,
             )));
         }
-        let mut files: HashMap<String, Zeroizing<Vec<u8>>> = HashMap::with_capacity(backup.entries.len());
-        let mut plain = 0u64;
-        for e in backup.entries {
-            plain += e.data.len() as u64;
-            files.insert(e.path, Zeroizing::new(e.data));
-        }
-        if plain > MAX_BACKUP_PLAIN_BYTES {
-            return Err(VaultError::Backup(tsubak::Error::Backup(Fault::TooLarge)));
-        }
-        let json = files.remove(DATA_PATH).ok_or(bad("thiếu data/tsuscan.json"))?;
+        let json = staging.json.take().ok_or(bad("thiếu data/tsuscan.json"))?;
         let model = parse_model(&json)?;
-        if version != model.v {
+        drop(json);
+        if manifest.schema_version != model.v {
             return Err(bad("phiên bản mô hình không khớp bản kê"));
         }
-        self.merge_model(&model, &files, opts)
+        self.merge_from(&model, &staging, opts)
     }
 
     /// Gộp mô hình đã đọc (`files` = đường dẫn → bản rõ, không gồm [`DATA_PATH`]) vào kho trong một giao dịch.
@@ -1357,8 +1701,16 @@ impl Vault {
         files: &HashMap<String, Zeroizing<Vec<u8>>>,
         opts: &mut Options<'_>,
     ) -> Result<MergeReport> {
-        let lens: HashMap<String, usize> = files.iter().map(|(k, v)| (k.clone(), v.len())).collect();
-        model.validate(&lens)?;
+        self.merge_from(model, files, opts)
+    }
+
+    fn merge_from(
+        &mut self,
+        model: &Model,
+        files: &dyn Blobs,
+        opts: &mut Options<'_>,
+    ) -> Result<MergeReport> {
+        model.validate(&files.sizes())?;
         let mut clock = self.clock.clone();
         let max = model.max_hlc()?;
         if let Some(h) = max {
@@ -1386,7 +1738,8 @@ impl Vault {
             m.pages(&tx, &model.pages, opts)?;
             m.document_tags(&tx, &model.document_tags, opts)?;
             m.signatures(&tx, &model.signatures, opts)?;
-            let stamped = m.finish(&tx, &mut clock, opts)?;
+            let (stamped, broken) = m.finish(&tx, &mut clock, opts)?;
+            m.report.cycles_broken = broken;
             // Dấu lớn nhất phải lưu: của tệp nhập hoặc dấu mới cấp khi phá vòng thư mục (luôn lớn hơn).
             if let Some(h) = stamped.or(max) {
                 let stored: Option<Vec<u8>> = tx

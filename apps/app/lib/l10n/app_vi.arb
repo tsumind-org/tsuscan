@@ -739,5 +739,13 @@
       }
     }
   },
+  "backupImportedCycles": "{count} thư mục được đưa lên cấp gốc để tránh vòng lặp thư mục",
+  "@backupImportedCycles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "backupCancelled": "Đã hủy, thư viện không đổi."
 }

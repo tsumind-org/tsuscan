@@ -37,6 +37,12 @@ pub mod context {
     pub fn annotations(page_id: &str) -> String {
         format!("an|{page_id}")
     }
+
+    /// Tệp tạm `name` của một lần nhập `.tsubak` (P8), mã hóa bằng khóa ngẫu nhiên chỉ sống trong RAM của lần nhập đó.
+    #[must_use]
+    pub fn staging(name: &str) -> String {
+        format!("st|{name}")
+    }
 }
 
 /// Bọc `key` bằng `kek` trong ngữ cảnh `ctx`.

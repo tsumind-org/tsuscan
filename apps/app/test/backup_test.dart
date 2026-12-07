@@ -151,6 +151,19 @@ void main() {
     expect(platform.backupFiles.releases, 1);
   });
 
+  testWidgets('nhập có thư mục bị phá vòng thì báo thêm số thư mục đưa lên cấp gốc', (tester) async {
+    final backup = FakeBackup()..cyclesBroken = 2;
+    await openSettings(tester, backup: backup);
+    await tester.tap(find.text('Nhập dữ liệu'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Mật khẩu'), kTestBackupPhrase);
+    await submit(tester, 'Nhập');
+    expect(
+      find.text('Đã nhập: thêm 2, cập nhật 1, giữ nguyên 3. 2 thư mục được đưa lên cấp gốc để tránh vòng lặp thư mục'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('nhập tệp không mã hóa: không hỏi mật khẩu', (tester) async {
     final backup = FakeBackup()..encrypted = false;
     await openSettings(tester, backup: backup);

@@ -1190,5 +1190,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String backupImportedCycles(int count) {
+    return '$count thư mục được đưa lên cấp gốc để tránh vòng lặp thư mục';
+  }
+
+  @override
   String get backupCancelled => 'Đã hủy, thư viện không đổi.';
 }

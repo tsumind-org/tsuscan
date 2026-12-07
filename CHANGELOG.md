@@ -4,6 +4,12 @@ Theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản theo
 
 ## [Chưa phát hành]
 
+### P8 (08/12/2026) - Sao lưu `.tsubak` theo luồng
+
+- Xuất/nhập không còn nạp cả kho vào bộ nhớ (bỏ trần 512 MiB): mỗi lần chỉ một tệp; tệp tạm khi nhập được mã hóa, không bao giờ ghi bản rõ ra đĩa.
+- Kiểm như khi nhập ngay lúc xuất: không thể tạo tệp sao lưu không khôi phục được; kho từ chối tên/kết quả OCR vượt trần.
+- Mở kho tự dọn tệp mã hóa mồ côi và tệp tạm sót (cũ hơn 24 giờ); nhập báo số thư mục được đưa lên cấp gốc để phá vòng lặp.
+
 ### P8 (05/12/2026) - Sao lưu `.tsubak`
 
 - Cài đặt ⇒ "Xuất dữ liệu" / "Nhập dữ liệu": tệp `.tsubak` (khuôn chung TsuMIND), mã hóa mặc định bằng mật khẩu ≥ 10 ký tự;

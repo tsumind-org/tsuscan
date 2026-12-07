@@ -65,6 +65,8 @@ pub struct BackupMergeDto {
     pub updated: u64,
     /// Bản ghi giữ nguyên (bản trên máy mới hơn hoặc đã xóa hẳn).
     pub kept: u64,
+    /// Thư mục bị đưa lên cấp gốc để phá vòng cha-con sau gộp.
+    pub cycles_broken: u64,
 }
 
 /// Sự kiện của luồng sao lưu: tiến độ, rồi đúng một sự kiện cuối `finished = true`.
@@ -229,6 +231,7 @@ impl LibraryHandle {
                 added: r.added,
                 updated: r.updated,
                 kept: r.kept,
+                cycles_broken: r.cycles_broken,
             }),
         });
         Ok(())

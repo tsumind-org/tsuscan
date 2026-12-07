@@ -2120,6 +2120,12 @@ abstract class AppLocalizations {
   /// **'Đã nhập: thêm {added}, cập nhật {updated}, giữ nguyên {kept}'**
   String backupImported(int added, int updated, int kept);
 
+  /// No description provided for @backupImportedCycles.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} thư mục được đưa lên cấp gốc để tránh vòng lặp thư mục'**
+  String backupImportedCycles(int count);
+
   /// No description provided for @backupCancelled.
   ///
   /// In vi, this message translates to:
