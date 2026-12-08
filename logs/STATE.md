@@ -28,7 +28,7 @@
   tuyên bố liên tục khoá ghi vào P12.
 - [x] **Phiếu HD-0007** (05/12/2026, PR #26 squash `1d69430`): "TsuScan", `com.tsumind.tsuscan`, `scan.tsumind.com`, cổng tên nghiêm ngặt
   trong CI; gồm TM7/TM7XR/DL1/TMD1. Còn: PR #27 (`NOTICE`) ĐÃ GỘP 08/12 làn C; đổi tên check bắt buộc
-  "Quy ước tsudev" cùng ruleset; khoá `tsudev.pagesize` chờ phiếu XD-0010 ở bộ quy ước.
+  "Quy ước TsuMIND" + ruleset XONG 08/12 (PR #32); khoá `tsudev.pagesize` chờ phiếu XD-0010 ở bộ quy ước.
 - [ ] **👤/điều phối - 2 cảnh báo Scorecard THẬT** (#33 Branch-Protection, #36 Code-Review): ruleset `main` chưa bắt buộc người duyệt,
   chưa áp cho admin, chưa bỏ duyệt cũ khi có commit mới. Sửa ruleset là hạ tầng nhạy (phiên điều phối) - KHÔNG bỏ qua cảnh báo. Từ
   05/12 mọi PR đều có lượt Approve qua `duyet-pr.py` nên Code-Review sẽ tự lên điểm.
@@ -40,10 +40,8 @@
   (6) AP3 (PWA, GĐ2) + AP2 (Apple, GĐ3). AM1 (agent tự merge PR của máy) hiệu lực ngay.
 - [x] S1 - Gia cố ngôn ngữ mạnh 5.2 (04/12/2026, PR #23, #24)
 - [x] P8 - Sao lưu `.tsubak` (ADR-0013 mục 2.3) - PR #29 (`601b147`) + PR #34 (luồng, bỏ trần RAM, 2 việc rà độc lập) - 08/12/2026
-- [ ] **Phiếu HD-0048** (06/12/2026, ADR-0024): sync `v13.54.0` (PR #31) + gộp PR #27 (`NOTICE` → TsuMIND, rà độc lập Opus ĐẠT) ĐÃ XONG 08/12.
-  Còn 👤 [OWNER] đổi check bắt buộc ở ruleset: chủ dự án chạy MỘT dòng `! GH_TOKEN=$(gh auth token --user tsumind-tsudev) python3
-  ~/projects/tsudev-standards/tsudev-standards/scripts/ruleset-mau.py --ghi --repo tsuscan --doi-check "Quy ước tsudev=Quy ước TsuMIND"` (agent đã
-  `--kiem`: 1 ruleset `main-bao-ve` lệch đúng 1 check) ⇒ agent chạy lại check rồi gộp PR #32 (đổi `name:` job).
+- [x] **Phiếu HD-0048** (06/12/2026, ADR-0024): sync `v13.54.0` (PR #31), PR #27 `NOTICE` → TsuMIND, đổi check bắt buộc "Quy ước TsuMIND"
+  (chủ dự án chạy `ruleset-mau.py --ghi --doi-check` 08/12, agent gộp PR #32) - XONG 08/12/2026.
 - [x] **Phiếu DP-0010.tsuscan** (08/12/2026): sync `v13.54.0` (>= 13.50.0); Phase `⏰ Play Console (sau 25/12/2026)` trong PLAN; hồ sơ
   `docs/store/IDENTITY.md` + `docs/store/google-play.md` (không tài khoản, không thu thập dữ liệu). KHÔNG đụng Play Console trước 26/12/2026.
 - [ ] **P11 - Website sản phẩm `scan.tsumind.com`** - KẾ TIẾP sau P8 (chủ dự án duyệt 05/12/2026, ADR-0009 Website trước); lên mạng chờ 👤 token Cloudflare Pages
@@ -57,7 +55,7 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| P8 luồng PR #34 chờ CI rồi gộp; PR #32 (đổi tên check) chờ 👤 ruleset | agent-scan | 08/12/2026 |
+| (trống) - kế tiếp: P11 website `scan.tsumind.com` | - | - |
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
