@@ -1,0 +1,41 @@
+---
+// Bảo mật và tin cậy: tóm tắt kiến trúc bảo mật thật (docs/THREAT_MODEL.md) + cách báo lỗ hổng (SECURITY.md;
+// .well-known/security.txt trỏ về trang này). Sửa ở đây ⇒ đối chiếu THREAT_MODEL, không viết điều app chưa làm.
+import Trang from '../layouts/Trang.astro';
+import { EMAIL_BAO_MAT, REPO_URL } from '../lib/noi-dung';
+const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
+const lop = [
+  ['Kho tài liệu', 'Cơ sở dữ liệu SQLite3MC mã hoá toàn trang bằng ChaCha20-Poly1305 (gồm cả nhật ký ghi); bảng tạm chỉ trong RAM; xoá an toàn.'],
+  ['Tệp ảnh', 'Mã hoá bằng XChaCha20-Poly1305 (khoá 256 bit), mỗi tệp một nonce ngẫu nhiên.'],
+  ['Khoá', 'Khoá kho cất trong kho bảo mật của hệ điều hành (Android Keystore, Windows DPAPI), không ghi ra tệp thường.'],
+  ['Khoá app', 'Mã PIN băm Argon2id, so sánh thời gian hằng; sinh trắc học tuỳ chọn.'],
+  ['Sao lưu', 'Tệp .tsubak mã hoá bằng cụm mật khẩu bạn đặt; khi nhập, app kiểm giới hạn kích thước và cấu trúc trước khi ghi vào kho.'],
+  ['Mạng', 'Không máy chủ, không tài khoản. Chỉ tải mô hình nhận dạng khi bạn bấm Tải, tệp được kiểm mã băm SHA-256.'],
+  ['Mã nguồn', 'Lõi Rust an toàn bộ nhớ; bộ đọc ảnh, PDF và tệp sao lưu có fuzz hằng tuần; clippy, cargo-deny, CodeQL, gitleaks ở mỗi thay đổi; OpenSSF Scorecard theo lịch.'],
+];
+---
+<Trang tieuDe="Bảo mật" moTa="Kiến trúc bảo mật của TsuScan: kho tài liệu mã hoá trên thiết bị, khoá trong kho bảo mật của hệ điều hành, không máy chủ, và cách báo lỗ hổng." duongDan="/bao-mat/">
+  <div class="khung tai-lieu">
+    <article class="van-ban">
+      <h1>Bảo mật</h1>
+      <p>Nguyên tắc: tài liệu ở trên thiết bị của bạn, mã hoá khi lưu, chỉ rời máy khi bạn tự xuất hoặc chia sẻ.
+        Mô hình mối đe doạ đầy đủ: <a href={`${REPO_URL}/blob/main/docs/THREAT_MODEL.md`} {...ngoai}>docs/THREAT_MODEL.md ↗</a>.</p>
+      <div class="bang"><table>
+        <thead><tr><th scope="col">Lớp</th><th scope="col">Cách làm</th></tr></thead>
+        <tbody>{lop.map(([a, b]) => <tr><th scope="row">{a}</th><td>{b}</td></tr>)}</tbody>
+      </table></div>
+      <h2 id="bao-lo-hong">Báo lỗ hổng</h2>
+      <p>Vui lòng báo <b>riêng tư</b>, không mở issue công khai:</p>
+      <ul>
+        <li>GitHub: <a href={`${REPO_URL}/security/advisories/new`} {...ngoai}>Report a vulnerability ↗</a></li>
+        <li>Thư điện tử: <a href={`mailto:${EMAIL_BAO_MAT}`}>{EMAIL_BAO_MAT}</a></li>
+      </ul>
+      <p>Gửi kèm thành phần, phiên bản, cách tái hiện, tác động. Phản hồi trong 7 ngày; lỗi nghiêm trọng có bản sửa trong 30 ngày.
+        Phạm vi: app, định dạng <code>.tsubak</code>, website này, mã nguồn.</p>
+      <p>Tệp <a href="/.well-known/security.txt">security.txt</a> theo RFC 9116.</p>
+      <h2>Website này</h2>
+      <p>Trang tĩnh, JavaScript cùng nguồn (chọn giao diện; ở trang chủ thêm bản chạy thử). Chính sách bảo mật nội dung (CSP) không
+        cho script nội tuyến, HSTS, chặn nhúng khung, không cookie, không tài nguyên từ máy chủ khác.</p>
+    </article>
+  </div>
+</Trang>

@@ -1,0 +1,75 @@
+---
+// Trang /privacy/: thông báo xử lý dữ liệu RIÊNG của TsuScan (PRODUCT_POLICY 5.1 điểm 4, LEGAL_COMPLIANCE mục 6 bước 1),
+// bổ sung cho chính sách bảo vệ dữ liệu cá nhân chung của TsuMIND. Là URL chính sách quyền riêng tư của hồ sơ Google Play
+// (docs/store/IDENTITY.md). Chỉ ghi điều app làm THẬT - đối chiếu khi sửa: network-egress.json, docs/store/IDENTITY.md mục 3
+// (quyền Android), models/manifest.toml, ADR-0011, ADR-0013, docs/THREAT_MODEL.md.
+import Trang from '../layouts/Trang.astro';
+import { REPO_URL, TRANG_CHU } from '../lib/noi-dung';
+const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
+const ketNoi = [
+  ['Tải mô hình nhận dạng chữ (chỉ khi bạn bấm Tải)', 'huggingface.co và máy chủ tải tệp mà Hugging Face chuyển hướng tới (trước bản phát hành đầu tiên chuyển sang github.com, kho phát hành của TsuScan, và objects.githubusercontent.com)', 'Yêu cầu tải tệp mô hình công khai, User-Agent "TsuScan-ModelFetch/1". Không kèm ảnh, chữ, tên tệp hay mã máy của bạn. Tệp tải về được kiểm mã băm SHA-256 trước khi dùng.'],
+  ['Kiểm tra bản cập nhật (từ bản phát hành đầu tiên)', 'tsumind.com, github.com và objects.githubusercontent.com', 'Yêu cầu tải bản kê phiên bản có chữ ký. Không gửi dữ liệu của bạn. Trang này sẽ ghi chi tiết khi có bản đầu tiên.'],
+  ['Mở website này (khi bạn bấm liên kết trong app)', 'scan.tsumind.com, mở bằng trình duyệt của máy', 'App chỉ chuyển địa chỉ cho trình duyệt.'],
+];
+---
+<Trang tieuDe="Quyền riêng tư" moTa="TsuScan không có tài khoản, không thu thập dữ liệu: ảnh, chữ nhận dạng và tài liệu nằm trên máy của bạn. Danh sách đầy đủ các kết nối mạng của ứng dụng." duongDan="/privacy/">
+  <div class="khung tai-lieu">
+    <article class="van-ban">
+      <h1>Quyền riêng tư</h1>
+      <p class="van-ban__ngay">Hiệu lực từ 08/12/2026</p>
+      <p>TsuScan là app quét tài liệu chạy trên thiết bị. Ảnh chụp, trang đã quét, chữ nhận dạng, chữ ký, thư mục, thẻ và cài đặt
+        nằm trong kho đã mã hoá trên máy của bạn. TsuMIND không có máy chủ nhận dữ liệu này và không xem được nó.</p>
+
+      <h2>Chúng tôi không thu thập gì</h2>
+      <ul>
+        <li>Không tài khoản, không đăng nhập.</li>
+        <li>Không gửi ảnh hay chữ lên máy chủ để nhận dạng: mọi xử lý chạy trên máy.</li>
+        <li>Không thống kê sử dụng, không gửi báo lỗi qua mạng, không quảng cáo, không mã nhận dạng quảng cáo, không SDK của bên thứ
+          ba có kết nối mạng.</li>
+        <li>Không đọc danh bạ, vị trí, thư viện ảnh hay tệp ngoài những ảnh, tệp bạn tự chọn để nhập.</li>
+      </ul>
+
+      <h2>Các kết nối mạng của app</h2>
+      <p>Đây là toàn bộ. Danh sách máy chủ khai trong tệp <a href={`${REPO_URL}/blob/main/network-egress.json`} {...ngoai}>network-egress.json ↗</a>
+        và được cổng kiểm tự động đối chiếu với mã nguồn ở mỗi thay đổi.</p>
+      <div class="bang"><table>
+        <thead><tr><th scope="col">Khi nào</th><th scope="col">Tới đâu</th><th scope="col">Gửi gì</th></tr></thead>
+        <tbody>{ketNoi.map(([a, b, c]) => <tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>)}</tbody>
+      </table></div>
+      <p>Như mọi lượt tải trên internet, máy chủ nhận yêu cầu thấy địa chỉ IP của bạn và ghi nhật ký theo chính sách của họ. Nhận dạng
+        chữ, dò mép, nắn ảnh, tìm kiếm và xuất PDF đều chạy được khi tắt mạng (sau khi đã tải mô hình).</p>
+
+      <h2>Quyền trên thiết bị</h2>
+      <ul>
+        <li><b>Camera</b>: hỏi khi bạn mở màn Quét lần đầu, để chụp giấy tờ. Bạn từ chối được và vẫn nhập ảnh có sẵn.</li>
+        <li><b>Sinh trắc học</b> (vân tay, khuôn mặt): chỉ khi bạn bật khoá app bằng sinh trắc. Việc so khớp do hệ điều hành làm,
+          app không nhận dữ liệu sinh trắc.</li>
+        <li><b>Internet</b> (Android): chỉ để tải mô hình nhận dạng chữ như bảng trên.</li>
+        <li><b>Kho bảo mật của hệ điều hành</b> (Android Keystore, Windows DPAPI): cất khoá của kho tài liệu.</li>
+      </ul>
+
+      <h2>Chia sẻ, sao lưu và xoá dữ liệu</h2>
+      <p>Tài liệu chỉ rời app khi bạn tự xuất hoặc chia sẻ (PDF, ảnh, vCard) tới nơi bạn chọn. Bạn có thể xuất toàn bộ kho ra tệp
+        <code>.tsubak</code> mã hoá bằng cụm mật khẩu bạn đặt và giữ ở nơi bạn chọn. Xoá tài liệu đưa vào thùng rác, tự xoá hẳn sau
+        30 ngày. Trên Android, gỡ app hoặc xoá dữ liệu app trong cài đặt xoá toàn bộ dữ liệu trên máy đó. Trên Windows, dữ liệu nằm
+        trong thư mục dữ liệu ứng dụng của tài khoản Windows (%APPDATA%); bản cài sẽ hỏi bạn có xoá thư mục này khi gỡ hay không. Vì chúng tôi không
+        giữ bản nào, chúng tôi không khôi phục được dữ liệu cho bạn.</p>
+
+      <h2>Trẻ em</h2>
+      <p>TsuScan dành cho người từ 18 tuổi vì dùng để xử lý giấy tờ tuỳ thân, hợp đồng, hồ sơ.</p>
+
+      <h2>Website này</h2>
+      <p>scan.tsumind.com là trang tĩnh: không cookie, không thống kê, không phông chữ hay tệp từ máy chủ khác, không biểu mẫu.
+        Bản chạy thử và ô tìm thử chạy trong trình duyệt của bạn trên ảnh mẫu có sẵn. Lựa chọn giao diện sáng/tối chỉ lưu trong
+        trình duyệt. Nhà cung cấp hạ tầng (Cloudflare) ghi nhật ký kỹ thuật của yêu cầu theo chính sách của họ.</p>
+
+      <h2>Thay đổi</h2>
+      <p>Khi app thêm kết nối mạng hay quyền mới, trang này được cập nhật trước khi bản đó phát hành, kèm ngày hiệu lực mới.</p>
+
+      <h2>Liên hệ</h2>
+      <p>Bên kiểm soát dữ liệu, quyền của bạn và cách gửi yêu cầu: <a href={`${TRANG_CHU}/privacy`} {...ngoai}>Chính sách bảo vệ
+        dữ liệu cá nhân của TsuMIND ↗</a>. Thư điện tử: <a href="mailto:contact@tsumind.com">contact@tsumind.com</a>. Báo lỗ hổng
+        bảo mật: trang <a href="/bao-mat/">Bảo mật</a>.</p>
+    </article>
+  </div>
+</Trang>

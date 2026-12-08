@@ -1,0 +1,149 @@
+---
+// Khung chung: <head> theo ECOSYSTEM_IDENTITY mục 2.2 (title "<trang> - TsuScan | TsuMIND", og:site_name TsuMIND,
+// canonical; chỉ tiếng Việt - ADR-0021 bộ quy ước, không hreflang), đầu trang, chân trang nối về trang chủ TsuMIND (PRODUCT_POLICY 4.4).
+import '../styles/fonts.css';
+import '../styles/fonts-mono.css';
+// Token nền + lớp bản sắc nạp thẳng từ bản sao .standards/ - KHÔNG chép mã màu vào CSS riêng (DESIGN_SYSTEM 1.2.1).
+// data-product="scan": lớp `tokens/products/scan.json` chưa có trong bộ quy ước (đề xuất ở phiếu HD-0060 gửi tsumind-standards);
+// tới khi có, trang dùng màu nền TsuMIND, và tự nhận lớp riêng ở lần sync kế mà không phải sửa ở đây.
+import '../../../../.standards/tokens/tokens.css';
+import '../../../../.standards/tokens/products.css';
+import '../styles/site.css';
+import { REPO_URL, SAN_PHAM, SITE, TRANG_CHU } from '../lib/noi-dung';
+
+interface Props {
+  tieuDe?: string;     // Tên trang; bỏ trống ở trang chủ
+  moTa: string;        // 120-160 ký tự
+  duongDan: string;    // ví dụ "/tai-ve/"
+  // Nạp sớm phông latin. Trang chủ tắt: LCP là ảnh bản chạy thử, hai phông latin (~48 KB) tranh băng thông với CSS chặn vẽ;
+  // đo check-perf: LCP trang chủ dao động 2,1-3,1 s khi bật, 2,0-2,3 s khi tắt, CLS vẫn 0. Trang chữ giữ bật (tắt ⇒ CLS 0,14).
+  phongLatinSom?: boolean;
+}
+const { tieuDe, moTa, duongDan, phongLatinSom = true } = Astro.props;
+const title = tieuDe ? `${tieuDe} - ${SAN_PHAM} | TsuMIND` : `${SAN_PHAM} | TsuMIND`;
+const ogTitle = tieuDe ? `${tieuDe} - ${SAN_PHAM}` : SAN_PHAM;
+const url = `${SITE}${duongDan}`;
+const nam = new Date().getFullYear();
+const goc = '/';
+const menu = [
+      { href: '/#thu', ten: 'Chạy thử' },
+      { href: '/#rieng-tu', ten: 'Riêng tư' },
+      { href: '/nhat-ky/', ten: 'Nhật ký' },
+      { href: '/bao-mat/', ten: 'Bảo mật' },
+    ];
+const t = { boQua: 'Bỏ qua tới nội dung', chinh: 'Chính', ma: 'Mã nguồn', tai: 'Tải về', trangChu: 'Trang chủ', giaoDien: 'Giao diện',
+      sang: 'Sáng', toi: 'Tối', heThong: 'Hệ thống', moTaChan: 'quét giấy tờ và nhận dạng chữ tiếng Việt ngay trên máy. Ảnh và chữ của bạn không rời thiết bị.',
+      dieuKhoan: 'Điều khoản sử dụng', riengTu: 'Quyền riêng tư', spKhac: 'Sản phẩm khác', heSinhThai: 'Hệ sinh thái TsuMIND', duAn: 'Dự án',
+      baoLoi: 'Báo lỗi, góp ý', nhatKy: 'Nhật ký thay đổi', baoMat: 'Bảo mật' };
+// Ba lựa chọn như trang chủ TsuMIND (phiếu 20261110-05 mục 3); public/theme.js đọc data-chon-giao-dien.
+const cheDo = [
+  { ma: 'light', ten: t.sang, icon: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>' },
+  { ma: 'dark', ten: t.toi, icon: '<path d="M20.5 14.3A8.5 8.5 0 1 1 9.7 3.5a6.8 6.8 0 0 0 10.8 10.8Z"/>' },
+  { ma: 'system', ten: t.heThong, icon: '<rect x="2.8" y="4.4" width="18.4" height="12.2" rx="1.6"/><path d="M8.6 20.2h6.8M12 16.6v3.6"/>' },
+];
+const dangO = (href: string) => !href.includes('#') && duongDan.startsWith(href);
+const taiVe = '/#tai-ve';
+---
+<!doctype html>
+<html lang="vi" data-theme="dark" data-product="scan">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{title}</title>
+    <meta name="description" content={moTa}>
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="color-scheme" content="dark light">
+    <!-- Giao diện: chạy chặn, SAU meta theme-color và TRƯỚC stylesheet, để không nháy màu (public/theme.js; CSP script-src 'self') -->
+    <script is:inline src="/theme.js"></script>
+    {phongLatinSom && <link rel="preload" href="/fonts/inter-400-latin.woff2" as="font" type="font/woff2" crossorigin>}
+    {phongLatinSom && <link rel="preload" href="/fonts/inter-700-latin.woff2" as="font" type="font/woff2" crossorigin>}
+    <!-- Subset tiếng Việt nạp sớm: chữ có dấu ở màn đầu cần nó, nạp muộn làm nhảy bố cục (CLS) -->
+    <link rel="preload" href="/fonts/inter-400-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/inter-700-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="canonical" href={url}>
+    <meta property="og:site_name" content="TsuMIND">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="vi_VN">
+    <meta property="og:title" content={ogTitle}>
+    <meta property="og:description" content={moTa}>
+    <meta property="og:image" content={`${SITE}/og-image.png`}>
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content={url}>
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <slot name="head" />
+  </head>
+  <body data-platform="web">
+    <a class="bo-qua" href="#noi-dung">{t.boQua}</a>
+    <header class="dau-trang">
+      <div class="khung dau-trang__trong">
+        <a class="thuong-hieu" href={goc} aria-label={`${SAN_PHAM} - ${t.trangChu}`}>
+          <!-- Dấu hiệu nền Tối / bản -light nền Sáng (assets/brand/README.md): ảnh nền CSS theo data-theme để trình duyệt chỉ
+               tải ĐÚNG một bản (hai <img> ẩn/hiện vẫn tải cả hai, làm chậm LCP) -->
+          <span class="thuong-hieu__dau" aria-hidden="true"></span>
+          <span>{SAN_PHAM}</span>
+        </a>
+        <nav aria-label={t.chinh}>
+          <ul class="menu">
+            {menu.map((m) => (
+              <li><a href={m.href} aria-current={dangO(m.href) ? 'page' : undefined}>{m.ten}</a></li>
+            ))}
+          </ul>
+        </nav>
+        <div class="dau-trang__nut">
+          <a class="nut nut--chinh nut--nho" href={taiVe} aria-current={dangO(taiVe) ? 'page' : undefined}>{t.tai}</a>
+        </div>
+      </div>
+    </header>
+    <main id="noi-dung">
+      <slot />
+    </main>
+    <footer class="chan-trang">
+      <div class="khung">
+        <div class="chan-trang__trong">
+          <div class="chan-trang__cot">
+            <a class="logo-he" href={TRANG_CHU} target="_blank" rel="noopener noreferrer">
+              <!-- Logo ngang TsuMIND (ECOSYSTEM_IDENTITY 4.4, BRAND_ASSETS 16.2): bản nền tối / -light nền sáng -->
+              <picture class="chi-toi"><source type="image/avif" srcset="/brand/tsumind-logo-horizontal-240w.avif 1x, /brand/tsumind-logo-horizontal-480w.avif 2x"><source type="image/webp" srcset="/brand/tsumind-logo-horizontal-240w.webp 1x, /brand/tsumind-logo-horizontal-480w.webp 2x"><img src="/brand/tsumind-logo-horizontal-240w.png" srcset="/brand/tsumind-logo-horizontal-480w.png 2x" alt="TsuMIND" width="240" height="108" loading="lazy" decoding="async"></picture><picture class="chi-sang"><source type="image/avif" srcset="/brand/tsumind-logo-horizontal-light-240w.avif 1x, /brand/tsumind-logo-horizontal-light-480w.avif 2x"><source type="image/webp" srcset="/brand/tsumind-logo-horizontal-light-240w.webp 1x, /brand/tsumind-logo-horizontal-light-480w.webp 2x"><img src="/brand/tsumind-logo-horizontal-light-240w.png" srcset="/brand/tsumind-logo-horizontal-light-480w.png 2x" alt="TsuMIND" width="240" height="108" loading="lazy" decoding="async"></picture>
+            </a>
+            <p class="chan-trang__he">Thuộc hệ sinh thái TsuMIND</p>
+            <p>{SAN_PHAM} {t.moTaChan}</p>
+          </div>
+          <nav aria-label={t.heSinhThai}>
+            <ul class="chan-trang__lien-ket">
+              <li><a href="/terms/" aria-current={dangO('/terms/') ? 'page' : undefined}>{t.dieuKhoan}</a></li>
+              <li><a href="/privacy/" aria-current={dangO('/privacy/') ? 'page' : undefined}>{t.riengTu}</a></li>
+              <li><a href={`${TRANG_CHU}/apps`} target="_blank" rel="noopener noreferrer">{t.spKhac}</a></li>
+            </ul>
+          </nav>
+          <nav aria-label={t.duAn}>
+            <ul class="chan-trang__lien-ket">
+              <li><a href="/nhat-ky/">{t.nhatKy}</a></li>
+              <li><a href="/bao-mat/">{t.baoMat}</a></li>
+              <li><a href={REPO_URL} target="_blank" rel="noopener noreferrer">{t.ma}</a></li>
+              <li><a href={`${REPO_URL}/issues`} target="_blank" rel="noopener noreferrer">{t.baoLoi}</a></li>
+            </ul>
+          </nav>
+        </div>
+        <div class="chan-trang__cuoi">
+          <p>© {nam} TsuMIND</p>
+          <div class="giao-dien" id="giao-dien" role="radiogroup" aria-label={t.giaoDien} hidden>
+            {cheDo.map((c) => (
+              <button type="button" role="radio" aria-checked={c.ma === 'dark' ? 'true' : 'false'} tabindex={c.ma === 'dark' ? '0' : '-1'}
+                      aria-label={c.ten} title={c.ten} data-chon-giao-dien={c.ma}>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={c.icon} />
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

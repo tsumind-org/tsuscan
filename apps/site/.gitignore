@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+# Sinh từ assets/brand/dist bởi scripts/chep-thuong-hieu.mjs (nguồn duy nhất: tools/brand)
+public/brand/tsuscan-*
+public/favicon*
+public/android-chrome-*
+public/apple-touch-icon.png
+public/og-image.png

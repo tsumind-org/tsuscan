@@ -115,18 +115,22 @@ Chưa phát hành bản nào ⇒ không có dữ liệu cũ phải chép (mục 
 ## 8. Website sản phẩm (`PRODUCT_POLICY.md` 5.1)
 
 - **Host**: `scan.tsumind.com` (tên miền chuẩn `NAMING_CONVENTION.md` mục 3.4), mã ở `apps/site` (Astro tĩnh,
-  Cloudflare Pages, token theo ADR-0003 bộ quy ước). **Chưa dựng** - Phase P11 trong `docs/PLAN.md`.
+  Cloudflare Pages dự án `tsuscan`, deploy tầng 0 qua `.github/workflows/website.yml`). Dựng ở P11 (08/12/2026).
+- **Trang**: `/` (9 khối dưới đây), `/bao-mat/`, `/nhat-ky/`, `/privacy/` (URL chính sách của hồ sơ Play), `/terms/`, 404.
+  JS phía trình duyệt: `public/theme.js` (mọi trang) + `public/thu.js` (chỉ trang chủ, `defer`); không JS vẫn đọc đủ nội dung.
 - **Kiểu hero: bản chạy thử tương tác "trước / sau"** - một ảnh mẫu chụp nghiêng (giấy tờ giả, tự tạo) có thanh trượt kéo
   ngang: bên trái ảnh gốc kèm khung dò mép, bên phải trang đã nắn phẳng + lọc, rê chuột lên chữ thấy lớp chữ OCR tiếng
-  Việt chọn được. Chạy hoàn toàn trong trình duyệt bằng ảnh tĩnh dựng sẵn (không tải ảnh của người xem đi đâu).
+  Việt chọn được. Chạy hoàn toàn trong trình duyệt bằng ảnh tĩnh dựng sẵn (không tải ảnh của người xem đi đâu). Ảnh "sau"
+  do chính `tsuscan-cli scan` tạo từ ảnh "trước" (`apps/site/scripts/tao-anh-mau.mjs`); lớp chữ là SVG `<text>` trong suốt.
 - **Thứ tự khối**: (1) hero chạy thử; (2) "Ba bước" Chụp → Làm sạch → Tìm lại (dải ngang, mỗi bước một đoạn ảnh động
   ngắn); (3) tính năng theo **tình huống giấy tờ** dạng thẻ chọn (CCCD 2 mặt, hợp đồng nhiều trang, sách, bảng trắng,
   danh thiếp → vCard), mỗi thẻ đổi ảnh minh hoạ bên cạnh - không dùng lưới biểu tượng; (4) "Ảnh không rời máy": sơ đồ
   xử lý trên thiết bị + mã hoá (bảo mật và quyền riêng tư); (5) máy scan thật trên Windows; (6) nền tảng + tải về ghi rõ
-  giai đoạn ("Có trên Android, Windows" / "Sắp có trên Linux, web" / "iPhone, Mac: 2027"), không thu email chờ;
+  giai đoạn (chưa phát hành: "Windows: sắp có" / "Android: sắp có" / "Linux, macOS, iOS: tạm dừng phát triển" - bộ quy ước
+  ADR-0009), không thu email chờ;
   (7) câu hỏi thường gặp; (8) nhật ký phiên bản; (9) khối "Thuộc hệ sinh thái TsuMIND"; chân trang `/privacy`, `/terms`.
 - **Điểm nhấn riêng**: thanh trượt trước/sau ở hero; ô tìm thử "tim khong dau" trên văn bản mẫu tô sáng kết quả có dấu;
   chuyển động đặc trưng là đường quét sáng chạy dọc trang (tắt khi `prefers-reduced-motion`).
 - **Kỹ thuật bắt buộc (5.1 điểm 5)**: LCP ≤ 2,5 giây, JS ≤ 170 KB; CSP không `unsafe-inline` cho script, HSTS, `nosniff`,
-  `frame-ancestors 'none'`, `Permissions-Policy` tối thiểu; `canonical`, Open Graph `/og.png`, `sitemap.xml`, `hreflang`
-  vi/en, JSON-LD `SoftwareApplication`; `ACCESSIBILITY.md`; không SDK theo dõi bên thứ ba.
+  `frame-ancestors 'none'`, `Permissions-Policy` tối thiểu; `canonical`, Open Graph `/og-image.png`, `sitemap.xml`, chỉ
+  tiếng Việt (không `hreflang`, ADR-0021 bộ quy ước), JSON-LD `SoftwareApplication`; `ACCESSIBILITY.md`; không SDK theo dõi bên thứ ba.

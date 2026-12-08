@@ -49,7 +49,7 @@ tiếp giữa các thiết bị qua mạng nội bộ (TsuLink) và sao lưu b�
 | P10 | Bản máy tính - Windows (GĐ1) | Bố cục desktop (kéo thả, phím tắt, nhiều cột), webcam, thư mục theo dõi, máy scan thật `crates/tsuscan-scanner` (eSCL mọi OS + Android, WIA 2.0, TWAIN 2.x 64-bit), CLI `tsuscan ocr/pdf`, menu chuột phải "OCR bằng TsuScan". SANE (Linux) sang GĐ2, ICA (macOS) sang GĐ3 - mã backend để sẵn sau `cfg`, không thêm job CI mới (5.3 điểm 3) |
 | P11 | Website sản phẩm `scan.tsumind.com` (GĐ1) | `apps/site` Astro tĩnh trên Cloudflare Pages (token ADR-0003 bộ quy ước), bố cục đúng `docs/ARCHITECTURE.md` mục 8 (hero chạy thử trước/sau); đủ khối bắt buộc `PRODUCT_POLICY.md` 5.1 điểm 4 (hero có hình, tính năng, nền tảng + tải về ghi giai đoạn, bảo mật/riêng tư, FAQ, nhật ký phiên bản, `/privacy`, `/terms`, hệ sinh thái); điểm 5: LCP ≤ 2,5 s, JS ≤ 170 KB, CSP/HSTS/nosniff/`frame-ancestors 'none'`/Permissions-Policy, canonical, OG, sitemap, chỉ tiếng Việt (ADR-0021 bộ quy ước - không `hreflang`), JSON-LD `SoftwareApplication`; TypeScript `strict` + `noUncheckedIndexedAccess`, `astro check` cảnh báo = lỗi; thẻ ở `tsumind.com/apps`; xong trước P12. **Web/PWA `/app` (lõi Rust WASM, IndexedDB chỉ giữ bản mã) chuyển sang GĐ2** |
 | DP-0003 | Cổng phiên bản + cập nhật một chạm (phiếu DP-0003, trước P12) | `APP_INTEGRITY.md` mục 2 + 2.6 + 2.7: kiểm bản kê có chữ ký, modal khoá bản cũ, huy hiệu vàng/đỏ, "Cập nhật ngay" tự tải + kiểm chữ ký + cài ngầm theo người dùng + mở lại (Windows; Android mở Google Play) + test năm ca (a)-(e); `app-integrity.json` (`install_scope: "per-user"`, `silent_update`, `update_gate`); dữ liệu đúng `docs/ARCHITECTURE.md` mục 7.1 (`INSTALL_LOCATIONS.md`), test đường dẫn ra `TsuMIND\TsuScan` |
-| P12 | Phát hành + kênh cài | Release ký, SBOM, chứng thực nguồn gốc; APK (reproducible, metadata F-Droid), bộ cài Windows x64 theo người dùng (không UAC); Scoop, PR winget (`Scope: user`); dmg/brew/deb/rpm/AppImage ⏸ (ADR-0009 bộ quy ước, ADR-0012); trình cập nhật kiểm chữ ký; Release NHÁP + job VirusTotal dùng chung (`tsumind-org/.github` `virustotal.yml`), sạch mới công bố (phiếu AV1); khoá ký tự quản đầu tiên (updater, minisign mô hình) ghi vân tay vào `app-integrity.json`, đổi khoá/đổi tên sau này ⇒ tuyên bố liên tục khoá `docs/key-continuity/` (`DISTRIBUTION_TRUST.md` 2.1, phiếu DP-0005) (cần 👤 khóa ký Android) |
+| P12 | Phát hành + kênh cài | Release ký, SBOM, chứng thực nguồn gốc; APK (reproducible, metadata F-Droid), bộ cài Windows x64 theo người dùng (không UAC); Scoop, PR winget (`Scope: user`); dmg/brew/deb/rpm/AppImage ⏸ (ADR-0009 bộ quy ước, ADR-0012); trình cập nhật kiểm chữ ký; Release NHÁP + job VirusTotal dùng chung (`tsumind-org/.github` `virustotal.yml`), sạch mới công bố (phiếu AV1); khoá ký tự quản đầu tiên (updater, minisign mô hình) ghi vân tay vào `app-integrity.json`, đổi khoá/đổi tên sau này ⇒ tuyên bố liên tục khoá `docs/key-continuity/` (`DISTRIBUTION_TRUST.md` 2.1, phiếu DP-0005) (cần 👤 khóa ký Android) Bộ cài Windows hỏi xoá `%APPDATA%` của TsuScan khi gỡ (cam kết ở `scan.tsumind.com/privacy/`, P11) |
 | P13 | Kiểm định bảo mật + 1.0 | Rà soát mô hình đe dọa, OWASP MASVS-L2, fuzz dài, ZAP cho API/web, đối chiếu Luật Bảo vệ dữ liệu cá nhân, Luật An ninh mạng và chính sách Google Play/Microsoft Store/App Store hiện hành; phát hành 1.0.0 |
 | P14 | Kiểm thử thật đầu-cuối (phiên mới) | Agent điều khiển điện thoại qua adb + trình duyệt Edge/Playwright, chạy từng tính năng theo kịch bản `docs/E2E_SCENARIOS.md` (lập ở P13), ghi lỗi, sửa triệt để, lặp tới khi sạch |
 
@@ -117,6 +117,24 @@ Tiêu chí: 9 đích fuzz chạy 0 lỗi, CI xanh, PR gộp (PR thêm workflow �
 
 Tiêu chí: `cargo test --workspace`, `clippy -D warnings`, `cargo deny`, `flutter analyze --fatal-infos`, `flutter test`,
 fuzz `backup_json` 0 lỗi, cổng quy ước đạt, phiếu rà soát bảo mật, PR gộp.
+
+## Phase P11 - Website sản phẩm `scan.tsumind.com`
+
+Bố cục: `docs/ARCHITECTURE.md` mục 8. Mã: `apps/site` (Astro 7 tĩnh, lớp nền chung với các website sản phẩm TsuMIND).
+
+- [x] Khung Astro + lớp nền chung (token `.standards/tokens`, `theme.js`, đầu/chân trang, khối hệ sinh thái, phông tự lưu trữ) - 08/12/2026
+- [x] Trang chủ 9 khối; hero chạy thử trước/sau (ảnh mẫu giả, "sau" do `tsuscan-cli scan` tạo, lớp chữ chọn được), ô tìm thử không dấu,
+  thẻ tình huống, sơ đồ "Ảnh không rời máy", nền tảng theo ADR-0009 (chưa phát hành) - 08/12/2026
+- [x] `/privacy/` (URL chính sách của hồ sơ Play), `/terms/`, `/bao-mat/`, `/nhat-ky/`, 404, `sitemap.xml`, `robots.txt`, `security.txt`,
+  JSON-LD `SoftwareApplication`, `_headers` (CSP không `unsafe-inline`, HSTS, nosniff, `frame-ancestors 'none'`, Permissions-Policy) - 08/12/2026
+- [x] Cổng CI `website.yml`: build + check-dist, npm audit, thương hiệu khớp `assets/brand/dist`, a11y (axe WCAG 2.2 AA), giao diện, bản chạy
+  thử, ngân sách tốc độ, bố cục 320-3840 px - 08/12/2026
+- [ ] 👤 Environment `production` (chỉ nhánh `main`) + secret `CLOUDFLARE_API_TOKEN` (Pages · Edit) và `CLOUDFLARE_ACCOUNT_ID`, rồi biến repo
+  `WEBSITE_DEPLOY=1`; dự án Pages `tsuscan` (tạo lần đầu); bản ghi DNS `scan.tsumind.com` (phiên điều phối)
+- [ ] Deploy production trả 200 ở `tsuscan.pages.dev` + `scan.tsumind.com`; phiếu `WEB` gửi website chính (thẻ `tsumind.com/apps`)
+- [ ] Lớp bản sắc `tokens/products/scan.json` ở bộ quy ước (phiếu HD) ⇒ sync ⇒ website + app nhận màu riêng
+
+Tiêu chí: mọi cổng `website.yml` xanh; trang production trả 200; `/privacy/` khớp `docs/store/IDENTITY.md` mục 3.
 
 ## Phase ⏰ Play Console (sau 25/12/2026) - phiếu `DP-0010.tsuscan`
 

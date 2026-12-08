@@ -1,0 +1,10 @@
+// scan.tsumind.com: Cloudflare Pages (gói miễn phí), dự án `tsuscan` - chỉ tệp tĩnh trong dist/, không Functions.
+// Token CI tầng 0 (ADR-0003 bộ quy ước): `Account · Cloudflare Pages · Edit`, secret Environment `production` (.github/workflows/website.yml).
+// Tài khoản ghim: 9541f44e84433a32b013ec31bae14848 (tài khoản TsuMIND chứa zone tsumind.com) - workflow từ chối deploy nếu
+// secret CLOUDFLARE_ACCOUNT_ID khác giá trị này. Bản ghi DNS scan.tsumind.com: phiên điều phối.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tsuscan",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-12-01"
+}

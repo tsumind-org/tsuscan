@@ -1,0 +1,131 @@
+# Website scan.tsumind.com (PLAN P11): dựng + kiểm (CSP, SEO, liên kết, khả năng truy cập, giao diện, tốc độ, bố cục, bản chạy
+# thử) ở mỗi PR chạm apps/site/; deploy production tầng 0 (ADR-0003 bộ quy ước) lên Cloudflare Pages dự án `tsuscan` khi gộp main.
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/site/**", ".standards/tokens/**", "assets/brand/dist/**", ".github/workflows/website.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["apps/site/**", ".standards/tokens/**", "assets/brand/dist/**", ".github/workflows/website.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-${{ github.event.pull_request.number || github.ref }}
+  # Chỉ huỷ lượt cũ của PR; trên main không huỷ lượt đang deploy
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Tài khoản Cloudflare TsuMIND (chứa zone tsumind.com) - ghim cùng giá trị ghi trong apps/site/wrangler.jsonc.
+  GHIM_ACCOUNT_ID: 9541f44e84433a32b013ec31bae14848
+
+jobs:
+  build:
+    name: Dựng và kiểm website
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/site
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/site/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      # Site tĩnh: mọi gói npm chỉ dùng lúc dựng - không gói nào tới trình duyệt. Cổng chặn lỗ hổng mức high.
+      - name: Soát lỗ hổng phụ thuộc (npm audit)
+        run: npm audit --audit-level=high
+      # Logo/favicon/ảnh chia sẻ không commit (apps/site/.gitignore): build chép thẳng từ assets/brand/dist (nguồn duy nhất,
+      # tools/brand; cổng build_brand.py --check ở ci.yml) nên không thể lệch.
+      - name: Dựng + check-dist (title, canonical, JSON-LD, CSP, script, sitemap, liên kết, security.txt)
+        run: npm run build
+      - name: Cài Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Khả năng truy cập (axe-core WCAG 2.2 AA, Sáng + Tối, CSP production)
+        run: npm run check:a11y
+      - name: Bộ chọn giao diện
+        run: npm run check:theme
+      - name: Bản chạy thử (thanh kéo, lớp chữ, thẻ tình huống, tìm không dấu, tắt JS)
+        run: npm run check:thu
+      - name: Ngân sách tốc độ (LCP <= 2,5 s, JS <= 170 KB, CLS <= 0,1)
+        run: npm run check:perf
+      - name: Bố cục 320 → 3840 px (không cuộn ngang, không tràn, ảnh tải được)
+        env:
+          BO_CUC_KHO: "320,360,768,1366,1920,3840"
+        run: npm run check:bo-cuc
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: website-dist
+          path: apps/site/dist
+          retention-days: 7
+
+  # Tầng 0 ADR-0003: token CI là secret của Environment `production` (chỉ nhánh main), quyền đúng `Cloudflare Pages · Edit`.
+  # Chỉ chạy khi biến repo WEBSITE_DEPLOY = 1: chủ dự án bật SAU khi tạo Environment `production` (giới hạn nhánh main) + 2 secret,
+  # để job không tự tạo Environment trống không bảo vệ.
+  deploy:
+    name: Deploy production
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.WEBSITE_DEPLOY == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://scan.tsumind.com/
+    concurrency:
+      group: website-deploy-production
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: apps/site
+    steps:
+      - name: Kiểm secret thuộc đúng tài khoản ghim
+        working-directory: .
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::Chưa có CLOUDFLARE_API_TOKEN ở Environment production"; exit 1; }
+          [ "$CLOUDFLARE_ACCOUNT_ID" = "$GHIM_ACCOUNT_ID" ] || { echo "::error::Secret thuộc tài khoản khác tài khoản ghim."; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/site/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      # Dựng lại (không dùng artifact của job build: job deploy không chạy mã từ artifact có thể bị PR khác ghi đè)
+      - name: Dựng
+        run: npm run build
+      - name: wrangler pages deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler pages deploy dist --project-name tsuscan --branch main --commit-hash "$GITHUB_SHA" --commit-dirty=false
+      - name: Kiểm trang trả 200
+        run: |
+          loi=0
+          for u in https://tsuscan.pages.dev/ https://scan.tsumind.com/; do
+            ma=000
+            for _ in 1 2 3 4 5 6; do
+              ma=$(curl -sI -o /dev/null -w '%{http_code}' --max-time 15 "$u" || true)
+              [ "$ma" = 200 ] && break
+              sleep 20
+            done
+            echo "$u -> $ma"
+            if [ "$ma" != 200 ]; then
+              # Tên miền riêng cần bản ghi DNS do phiên điều phối tạo: chưa có thì chỉ cảnh báo, pages.dev phải 200.
+              case "$u" in *pages.dev*) loi=1 ;; *) echo "::warning::$u chưa trả 200 (chờ DNS/tên miền riêng)";; esac
+            fi
+          done
+          exit "$loi"

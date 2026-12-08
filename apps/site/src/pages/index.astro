@@ -1,0 +1,320 @@
+---
+// Trang chủ scan.tsumind.com - bố cục RIÊNG khai ở docs/ARCHITECTURE.md mục 8 (PRODUCT_POLICY 5.1 điểm 2-4):
+// (1) hero là bản chạy thử trước/sau; (2) Ba bước; (3) tình huống giấy tờ dạng thẻ chọn; (4) Ảnh không rời máy;
+// (5) máy scan trên Windows; (6) nền tảng + tải về theo giai đoạn; (7) hỏi đáp; (8) nhật ký; (9) hệ sinh thái.
+// Không JavaScript: mọi nội dung vẫn đọc được (ảnh trước/sau chia đôi tĩnh, mọi thẻ tình huống hiện liền nhau).
+// public/thu.js (chỉ trang này, CSP script-src 'self') làm thanh kéo, thẻ chọn và ô tìm thử không dấu - chạy tại chỗ, không gửi gì.
+import Trang from '../layouts/Trang.astro';
+import mau from '../data/mau.json';
+import { NHAT_KY } from '../lib/nhat-ky';
+import { MOTA_NGAN, REPO_URL, SAN_PHAM, SITE, TRANG_CHU } from '../lib/noi-dung';
+
+const ngoai = { target: '_blank', rel: 'noopener noreferrer' } as const;
+const { w: KW, h: KH } = mau.khung;
+const tuGiac = (mau.tuGiacDo?.quad ?? mau.tuGiacThat).map(([x, y]) => `${x},${y}`).join(' ');
+const anh = (ten: string) => ({
+  avif: `/demo/${ten}-720.avif 720w, /demo/${ten}-960.avif 960w, /demo/${ten}-1200.avif 1200w`,
+  webp: `/demo/${ten}-720.webp 720w, /demo/${ten}-960.webp 960w, /demo/${ten}-1200.webp 1200w`,
+  jpg: `/demo/${ten}-1200.jpg`,
+});
+const sizes = '(max-width: 960px) 92vw, 34rem';
+
+// Ô tìm thử: tài liệu mẫu (bịa) như trong kho của một người dùng
+const taiLieu = [
+  'Hợp đồng thuê nhà - Hoa Sữa',
+  'Căn cước công dân - mặt trước',
+  'Hoá đơn tiền điện tháng 11',
+  'Giấy khám sức khoẻ - Bệnh viện Quận 1',
+  'Danh thiếp - Công ty In Ấn Mẫu',
+  'Biên bản họp tổ dân phố',
+];
+
+const tinhHuong = [
+  { id: 'cccd', ten: 'Căn cước 2 mặt', tieuDe: 'Hai mặt thẻ trên một trang A4',
+    chu: 'Chụp mặt trước, lật thẻ chụp mặt sau: TsuScan ghép cả hai lên một trang đúng khổ để in hoặc gửi. Khi xuất, bạn có thể che số căn cước.' },
+  { id: 'hop-dong', ten: 'Hợp đồng nhiều trang', tieuDe: 'Chụp liên tục, xuất một PDF tìm được chữ',
+    chu: 'Chụp từng trang không cần bấm lại, kéo thả để sắp xếp. PDF xuất ra có lớp chữ tiếng Việt: tìm "tiền đặt cọc" là thấy đúng trang.' },
+  { id: 'sach', ten: 'Sách, vở', tieuDe: 'Tách đôi ở gáy, làm phẳng trang cong',
+    chu: 'Đặt cuốn sách mở, chụp một lần được hai trang. Mô hình làm phẳng chạy trên máy kéo thẳng dòng chữ bị cong gần gáy.' },
+  { id: 'bang-trang', ten: 'Bảng trắng', tieuDe: 'Nền trắng tinh, nét bút rõ',
+    chu: 'Chế độ Bảng trắng khử loá đèn, làm nét chữ bút. Hợp để lưu nội dung buổi họp trước khi xoá bảng.' },
+  { id: 'danh-thiep', ten: 'Danh thiếp', tieuDe: 'Danh thiếp thành danh bạ vCard',
+    chu: 'TsuScan đọc tên, số điện thoại, email trên danh thiếp và tạo tệp vCard để bạn thêm vào danh bạ. Không gửi đi đâu.' },
+];
+
+const hoiDap = [
+  ['TsuScan có miễn phí không?', 'Có. Mọi tính năng quét, nhận dạng chữ, mã hoá, sao lưu đều miễn phí. Không quảng cáo.'],
+  ['Ảnh của tôi có được gửi lên mạng để nhận dạng chữ không?', 'Không. Dò mép, nắn ảnh, nhận dạng chữ đều chạy trên máy của bạn. App chỉ dùng mạng để tải mô hình nhận dạng một lần khi bạn bấm Tải; yêu cầu tải không chứa ảnh hay chữ nào của bạn.'],
+  ['Có cần tạo tài khoản không?', 'Không có tài khoản nào cả. Bạn có thể khoá app bằng mã PIN hoặc vân tay, khuôn mặt; việc mở khoá diễn ra trên máy.'],
+  ['Đổi điện thoại thì chuyển tài liệu thế nào?', 'Xuất kho ra một tệp .tsubak mã hoá bằng cụm mật khẩu bạn đặt, chép sang máy mới rồi nhập lại. Chúng tôi không giữ bản sao nào, nên hãy nhớ cụm mật khẩu.'],
+  ['Khi nào có bản cài?', 'TsuScan đang ở giai đoạn phát triển đầu. Windows và Android sẽ có trước; trang này và mục Tải về sẽ ghi rõ khi có bản. Không cần để lại email.'],
+  ['Mã nguồn có mở không?', 'Có, giấy phép AGPL-3.0. Ai cũng có thể kiểm cách TsuScan mã hoá và xác nhận app không gửi dữ liệu đi.'],
+];
+
+const nenTang = [
+  { ma: 'windows', ten: 'Windows', phu: 'Máy 64-bit, Windows 10 trở lên', trangThai: 'Sắp có', loai: 'sap-co' },
+  { ma: 'android', ten: 'Android', phu: 'Android 8 trở lên', trangThai: 'Sắp có', loai: 'sap-co' },
+  { ma: 'khac', ten: 'Linux, macOS, iOS', phu: 'Ưu tiên làm tốt Windows và Android trước', trangThai: 'Tạm dừng phát triển', loai: 'tam-dung' },
+];
+
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: SAN_PHAM,
+  url: `${SITE}/`,
+  description: MOTA_NGAN,
+  applicationCategory: 'BusinessApplication',
+  applicationSubCategory: 'Quét tài liệu',
+  operatingSystem: 'Windows, Android',
+  inLanguage: 'vi',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'VND' },
+  license: 'https://www.gnu.org/licenses/agpl-3.0.html',
+  image: `${SITE}/og-image.png`,
+  author: { '@type': 'Organization', name: 'TsuMIND', url: TRANG_CHU },
+  publisher: { '@type': 'Organization', name: 'TsuMIND', url: TRANG_CHU },
+}).replace(/</g, '\\u003c');
+---
+<Trang phongLatinSom={false} moTa="TsuScan quét giấy tờ, nắn phẳng và nhận dạng chữ tiếng Việt ngay trên máy. Không tài khoản, không máy chủ: ảnh và chữ của bạn không rời thiết bị." duongDan="/">
+  <script type="application/ld+json" slot="head" set:html={jsonLd} />
+  <script is:inline src="/thu.js" defer slot="head"></script>
+  <link rel="preload" slot="head" as="image" href="/demo/sau-1200.avif" type="image/avif"
+        imagesrcset="/demo/sau-720.avif 720w, /demo/sau-960.avif 960w, /demo/sau-1200.avif 1200w" imagesizes={sizes} fetchpriority="high">
+
+  <!-- (1) Hero: bản chạy thử trước / sau -->
+  <section class="thu" id="thu" aria-labelledby="thu-tieu-de">
+    <div class="khung thu__luoi">
+      <div class="thu__chu">
+        <p class="nhan">Đang phát triển · Windows và Android</p>
+        <h1 id="thu-tieu-de">Giấy tờ thẳng thớm, chữ tìm được. Ảnh không rời máy.</h1>
+        <p class="thu__mo">{SAN_PHAM} dò mép, nắn phẳng và nhận dạng chữ tiếng Việt ngay trên điện thoại hoặc máy tính của bạn. Không tài khoản, không máy chủ.</p>
+        <p><a class="nut nut--chinh" href="#tai-ve">Xem lịch có bản cài</a></p>
+        <p class="thu__goi-y">Kéo vạch giữa ảnh để so sánh. Bên phải là trang đã quét: bôi đen được chữ như văn bản thường.</p>
+      </div>
+      <figure class="so-sanh" data-so-sanh>
+        <div class="so-sanh__khung">
+          <div class="so-sanh__sau">
+            <picture>
+              <source type="image/avif" srcset={anh('sau').avif} sizes={sizes}>
+              <source type="image/webp" srcset={anh('sau').webp} sizes={sizes}>
+              <img src={anh('sau').jpg} width={KW} height={KH} alt="Trang hợp đồng mẫu sau khi quét: thẳng, nền trắng, chữ rõ." fetchpriority="high">
+            </picture>
+            <!-- Lớp chữ nhận dạng: chữ trong suốt đặt đúng vị trí dòng, bôi đen và chép được (như PDF tìm được chữ) -->
+            <svg class="lop-chu" viewBox={`0 0 ${KW} ${KH}`} preserveAspectRatio="none" role="group" aria-label="Chữ nhận dạng trên trang mẫu">
+              {mau.dong.map((d) => (
+                <text x={d.x * KW} y={(d.y + d.h * 0.8) * KH} font-size={d.h * KH * 0.92} textLength={d.w * KW} lengthAdjust="spacingAndGlyphs">{d.chu}</text>
+              ))}
+            </svg>
+            <span class="quet" aria-hidden="true"></span>
+          </div>
+          <div class="so-sanh__truoc" aria-hidden="true">
+            <picture>
+              <source type="image/avif" srcset={anh('truoc').avif} sizes={sizes}>
+              <source type="image/webp" srcset={anh('truoc').webp} sizes={sizes}>
+              <img src={anh('truoc').jpg} width={KW} height={KH} alt="" decoding="async" fetchpriority="low">
+            </picture>
+            <svg class="do-mep" viewBox={`0 0 ${KW} ${KH}`} preserveAspectRatio="none" aria-hidden="true">
+              <polygon points={tuGiac} />
+              {(mau.tuGiacDo?.quad ?? mau.tuGiacThat).map(([x, y]) => <circle cx={x} cy={y} r="14" />)}
+            </svg>
+          </div>
+          <span class="so-sanh__nhan so-sanh__nhan--truoc" aria-hidden="true">Ảnh chụp</span>
+          <span class="so-sanh__nhan so-sanh__nhan--sau" aria-hidden="true">Đã quét</span>
+          <div class="so-sanh__vach" role="slider" tabindex="0" aria-label="So sánh ảnh chụp và trang đã quét"
+               aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="Một nửa ảnh chụp, một nửa trang đã quét" hidden>
+            <span class="so-sanh__nam" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6-6 6 6 6M15 6l6 6-6 6"/></svg>
+            </span>
+          </div>
+        </div>
+        <figcaption>Hợp đồng mẫu (giấy tờ giả) chụp nghiêng trên bàn. Ảnh "Đã quét" do chính lõi xử lý của {SAN_PHAM} tạo ra: dò mép, nắn phối cảnh, bộ lọc Khử bóng.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- (2) Ba bước -->
+  <section class="muc ba-buoc" aria-labelledby="ba-buoc">
+    <div class="khung">
+      <h2 id="ba-buoc">Ba bước: Chụp, Làm sạch, Tìm lại</h2>
+      <ol class="ba-buoc__ds">
+        <li>
+          <div class="ba-buoc__hinh ba-buoc__hinh--chup" aria-hidden="true">
+            <svg viewBox="0 0 160 120"><rect class="giay" x="44" y="14" width="72" height="92" rx="2" transform="rotate(-6 80 60)"/>
+              <g class="goc"><path d="M36 22v-10h10"/><path d="M114 8h10v10"/><path d="M128 100v10h-10"/><path d="M48 116h-10v-10"/></g></svg>
+          </div>
+          <h3><span class="so">1</span> Chụp</h3>
+          <p>Hướng camera vào tờ giấy, khung xanh bám theo mép giấy rồi tự chụp khi máy đứng yên. Chụp nhiều trang liên tục, hoặc nhập ảnh có sẵn.</p>
+        </li>
+        <li>
+          <div class="ba-buoc__hinh ba-buoc__hinh--sach" aria-hidden="true">
+            <svg viewBox="0 0 160 120"><rect class="giay" x="44" y="10" width="72" height="100" rx="2"/>
+              <g class="dong"><path d="M54 30h52M54 42h46M54 54h52M54 66h38M54 78h50M54 90h30"/></g><rect class="tia" x="40" y="10" width="80" height="3"/></svg>
+          </div>
+          <h3><span class="so">2</span> Làm sạch</h3>
+          <p>Nắn phối cảnh, xoá bóng tay, làm phẳng trang cong. Bộ lọc Tự động, Màu, Xám, Đen trắng, Khử bóng, Bảng trắng.</p>
+        </li>
+        <li>
+          <h3><span class="so">3</span> Tìm lại</h3>
+          <p>Chữ trên mọi trang được nhận dạng ngay trên máy. Gõ không dấu vẫn ra kết quả có dấu, thử ở đây:</p>
+          <div class="tim-thu" data-tim-thu>
+            <label for="tim-thu-o">Tìm trong kho mẫu</label>
+            <input id="tim-thu-o" type="search" value="hop dong" autocomplete="off" spellcheck="false" data-tim-thu-o hidden>
+            <ul class="tim-thu__ds" aria-live="polite">
+              {taiLieu.map((t) => <li data-tim-thu-muc>{t}</li>)}
+            </ul>
+            <p class="tim-thu__khong" data-tim-thu-khong hidden>Không có tài liệu khớp.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- (3) Tình huống giấy tờ -->
+  <section class="muc tinh-huong" aria-labelledby="tinh-huong">
+    <div class="khung">
+      <h2 id="tinh-huong">Mỗi loại giấy tờ một cách xử lý</h2>
+      <p class="muc__dan">Chọn loại giấy tờ bạn hay chụp.</p>
+      <div class="tinh-huong__luoi" data-the>
+        <div class="tinh-huong__the" role="tablist" aria-label="Loại giấy tờ" hidden>
+          {tinhHuong.map((t, i) => (
+            <button type="button" role="tab" id={`the-${t.id}`} aria-controls={`bang-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? '0' : '-1'}>{t.ten}</button>
+          ))}
+        </div>
+        <div class="tinh-huong__bang">
+          {tinhHuong.map((t) => (
+            <div class="tinh-huong__o" id={`bang-${t.id}`} role="tabpanel" aria-labelledby={`the-${t.id}`} data-bang>
+              <div class="tinh-huong__chu">
+                <h3>{t.tieuDe}</h3>
+                <p>{t.chu}</p>
+              </div>
+              <div class={`minh-hoa minh-hoa--${t.id}`} aria-hidden="true">
+                {t.id === 'cccd' && (
+                  <svg viewBox="0 0 240 180"><rect class="giay" x="50" y="8" width="140" height="164" rx="3"/>
+                    <rect class="the" x="72" y="22" width="96" height="60" rx="6"/><rect class="anh-the" x="80" y="36" width="22" height="28" rx="2"/>
+                    <path class="dong" d="M110 40h48M110 50h40M110 60h44"/>
+                    <rect class="the" x="72" y="98" width="96" height="60" rx="6"/><path class="dong" d="M82 114h76M82 124h60M82 134h70"/>
+                    <rect class="che" x="110" y="66" width="50" height="8" rx="2"/></svg>
+                )}
+                {t.id === 'hop-dong' && (
+                  <svg viewBox="0 0 240 180"><rect class="giay giay--sau" x="96" y="6" width="110" height="146" rx="3"/>
+                    <rect class="giay giay--giua" x="78" y="16" width="110" height="146" rx="3"/>
+                    <rect class="giay" x="60" y="26" width="110" height="146" rx="3"/>
+                    <path class="dong" d="M74 48h82M74 60h70M74 72h82M74 84h60M74 96h76"/><rect class="to-sang" x="72" y="104" width="64" height="12" rx="2"/>
+                    <path class="dong" d="M74 110h60M74 128h80M74 140h50"/></svg>
+                )}
+                {t.id === 'sach' && (
+                  <svg viewBox="0 0 240 180"><path class="giay" d="M120 30c-24-10-56-12-92-6v130c36-6 68-4 92 6z"/>
+                    <path class="giay" d="M120 30c24-10 56-12 92-6v130c-36-6-68-4-92 6z"/><path class="gay" d="M120 30v130"/>
+                    <path class="dong" d="M40 50c26-4 52-3 70 3M40 66c26-4 52-3 70 3M40 82c26-4 52-3 70 3M130 53c18-6 44-7 70-3M130 69c18-6 44-7 70-3M130 85c18-6 44-7 70-3"/></svg>
+                )}
+                {t.id === 'bang-trang' && (
+                  <svg viewBox="0 0 240 180"><rect class="giay" x="20" y="20" width="200" height="124" rx="4"/>
+                    <path class="but but--1" d="M40 50c20-10 30 10 50 0s30-8 40 2"/><path class="but but--2" d="M40 80h70M40 96h50"/>
+                    <path class="but but--3" d="M140 70l30 30M170 70l-30 30"/><path class="dong" d="M110 144v26M80 170h60"/></svg>
+                )}
+                {t.id === 'danh-thiep' && (
+                  <svg viewBox="0 0 240 180"><rect class="the" x="14" y="44" width="110" height="66" rx="5"/>
+                    <path class="dong" d="M26 62h60M26 76h44M26 90h70M26 100h50"/><path class="mui-ten" d="M134 77h24m-8-8 8 8-8 8"/>
+                    <rect class="giay" x="168" y="26" width="60" height="104" rx="8"/><circle class="anh-the" cx="198" cy="54" r="12"/>
+                    <path class="dong" d="M180 78h36M184 90h28M180 104h36M180 114h24"/></svg>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- (4) Ảnh không rời máy -->
+  <section class="muc rieng-tu" id="rieng-tu" aria-labelledby="rieng-tu-tieu-de">
+    <div class="khung">
+      <h2 id="rieng-tu-tieu-de">Ảnh không rời máy</h2>
+      <p class="muc__dan">Giấy tờ tùy thân, hợp đồng, hồ sơ bệnh án là chuyện riêng. {SAN_PHAM} xử lý mọi thứ trên thiết bị và cất trong kho đã mã hoá.</p>
+      <ol class="so-do" aria-label="Đường đi của một trang giấy trong TsuScan">
+        <li><b>Camera hoặc máy scan</b><span>Ảnh chỉ nằm trong bộ nhớ app</span></li>
+        <li><b>Lõi xử lý trên máy</b><span>Dò mép, nắn, lọc, nhận dạng chữ tiếng Việt</span></li>
+        <li><b>Kho mã hoá</b><span>Cơ sở dữ liệu và tệp ảnh mã hoá, khoá cất trong kho bảo mật của hệ điều hành; khoá app bằng PIN hoặc sinh trắc</span></li>
+        <li><b>Tệp do bạn chọn</b><span>PDF, ảnh, vCard, sao lưu .tsubak: bạn quyết định gửi cho ai</span></li>
+      </ol>
+      <div class="khong-mang">
+        <svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 34h21a8 8 0 0 0 1-15.9A11 11 0 0 0 15.3 17 8.5 8.5 0 0 0 14 34Z"/><path d="M8 8l32 32"/></svg>
+        <p><b>Không có đường nào đưa tài liệu lên mạng.</b> Không tài khoản, không máy chủ đồng bộ, không thống kê sử dụng, không
+          báo lỗi tự động. Hiện tại kết nối duy nhất là tải mô hình nhận dạng khi bạn bấm Tải; từ bản phát hành đầu tiên có thêm kiểm tra bản cập nhật. Danh sách kết nối được khai trong
+          <a href={`${REPO_URL}/blob/main/network-egress.json`} {...ngoai}>network-egress.json ↗</a> và kiểm tự động ở mỗi thay đổi mã.
+          Chi tiết: <a href="/privacy/">Quyền riêng tư</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- (5) Máy scan trên Windows -->
+  <section class="muc may-scan" aria-labelledby="may-scan">
+    <div class="khung may-scan__luoi">
+      <div>
+        <p class="nhan">Đang phát triển</p>
+        <h2 id="may-scan">Có máy scan? Dùng luôn trên Windows</h2>
+        <p class="muc__dan">Bản Windows nhận trang thẳng từ máy scan phẳng hoặc khay nạp giấy, quét hai mặt, rồi đi qua cùng
+          bước làm sạch và nhận dạng chữ như ảnh chụp bằng điện thoại.</p>
+      </div>
+      <svg class="may-scan__hinh" viewBox="0 0 240 140" aria-hidden="true">
+        <rect class="than" x="20" y="60" width="200" height="56" rx="8"/><path class="nap" d="M30 60l14-28h152l14 28"/>
+        <rect class="giay" x="80" y="18" width="80" height="46" rx="2"/><rect class="tia" x="34" y="86" width="172" height="4" rx="2"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- (6) Nền tảng + tải về -->
+  <section class="muc tai-ve" id="tai-ve" aria-labelledby="tai-ve-tieu-de">
+    <div class="khung">
+      <h2 id="tai-ve-tieu-de">Nền tảng và tải về</h2>
+      <p class="muc__dan">{SAN_PHAM} chưa có bản cài. Khi phát hành, tệp cài đặt .exe và lệnh winget, scoop sẽ có ngay tại đây.</p>
+      <ul class="nen-tang">
+        {nenTang.map((n) => (
+          <li data-nen-tang={n.ma} data-trang-thai={n.loai}>
+            <span class="nen-tang__trang-thai">{n.trangThai}</span>
+            <b>{n.ten}</b>
+            <span>{n.phu}</span>
+            <span class="nen-tang__may-nay">Máy bạn đang dùng</span>
+          </li>
+        ))}
+      </ul>
+      <p class="tai-ve__theo-doi">Muốn biết ngay khi có bản? Bấm "Watch › Custom › Releases" trên
+        <a href={REPO_URL} {...ngoai}>kho mã GitHub ↗</a>. Chúng tôi không thu email.</p>
+    </div>
+  </section>
+
+  <!-- (7) Hỏi đáp -->
+  <section class="muc" aria-labelledby="hoi-dap">
+    <div class="khung">
+      <h2 id="hoi-dap">Câu hỏi thường gặp</h2>
+      <div class="hoi-dap">
+        {hoiDap.map(([h, d]) => <details><summary>{h}</summary><p>{d}</p></details>)}
+      </div>
+    </div>
+  </section>
+
+  <!-- (8) Nhật ký phiên bản -->
+  <section class="muc" aria-labelledby="nhat-ky">
+    <div class="khung">
+      <h2 id="nhat-ky">Nhật ký phát triển</h2>
+      <ol class="nhat-ky">
+        {NHAT_KY.slice(0, 3).map((m) => (
+          <li><time>{m.ngay}</time><div><b>{m.ten}</b><p>{m.y[0]}</p></div></li>
+        ))}
+      </ol>
+      <p><a href="/nhat-ky/">Xem toàn bộ nhật ký</a></p>
+    </div>
+  </section>
+
+  <!-- (9) Hệ sinh thái -->
+  <section class="muc" aria-labelledby="he-sinh-thai">
+    <div class="khung">
+      <div class="he-sinh-thai">
+        <picture class="chi-toi"><source type="image/avif" srcset="/brand/tsumind-logo-horizontal-240w.avif 1x, /brand/tsumind-logo-horizontal-480w.avif 2x"><source type="image/webp" srcset="/brand/tsumind-logo-horizontal-240w.webp 1x, /brand/tsumind-logo-horizontal-480w.webp 2x"><img src="/brand/tsumind-logo-horizontal-240w.png" srcset="/brand/tsumind-logo-horizontal-480w.png 2x" alt="TsuMIND" width="240" height="108" loading="lazy" decoding="async"></picture><picture class="chi-sang"><source type="image/avif" srcset="/brand/tsumind-logo-horizontal-light-240w.avif 1x, /brand/tsumind-logo-horizontal-light-480w.avif 2x"><source type="image/webp" srcset="/brand/tsumind-logo-horizontal-light-240w.webp 1x, /brand/tsumind-logo-horizontal-light-480w.webp 2x"><img src="/brand/tsumind-logo-horizontal-light-240w.png" srcset="/brand/tsumind-logo-horizontal-light-480w.png 2x" alt="TsuMIND" width="240" height="108" loading="lazy" decoding="async"></picture>
+        <p><b id="he-sinh-thai">Thuộc hệ sinh thái TsuMIND.</b> Các phần mềm cùng nguyên tắc: tiếng Việt, dữ liệu ở thiết bị, mã nguồn mở.</p>
+        <a class="nut nut--phu" href={`${TRANG_CHU}/apps`} {...ngoai}>Sản phẩm khác ↗</a>
+      </div>
+    </div>
+  </section>
+</Trang>
