@@ -95,6 +95,42 @@ jobs:
         run: |
           [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::Chưa có CLOUDFLARE_API_TOKEN ở Environment production"; exit 1; }
           [ "$CLOUDFLARE_ACCOUNT_ID" = "$GHIM_ACCOUNT_ID" ] || { echo "::error::Secret thuộc tài khoản khác tài khoản ghim."; exit 1; }
+      # Hạn của khoá deploy (SECURITY_BASELINE 12.6: khoá ghi production hạn <= 30 ngày, sổ hạn nhắc trước 14 ngày): hỏi API xác minh
+      # của Cloudflare - CHỈ đọc siêu dữ liệu (trạng thái, ngày hết hạn), không in id hay giá trị khoá. Hết hạn/không hoạt động ⇒ dừng
+      # trước khi deploy; còn <= 14 ngày hoặc không đặt hạn ⇒ cảnh báo để chủ dự án tạo lại và cập nhật sổ hạn.
+      - name: Kiểm hạn khoá deploy
+        working-directory: .
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          hoi() { printf 'header = "Authorization: Bearer %s"\n' "$CLOUDFLARE_API_TOKEN" | curl -sS --max-time 30 --config - "$1"; }
+          # Khoá của tài khoản (Account API token) trước, khoá người dùng sau.
+          kq=$(hoi "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/tokens/verify" | python3 -I -c '
+          import json, sys
+          try: d = json.load(sys.stdin)
+          except Exception: print("khong-doc-duoc"); sys.exit(0)
+          r = d.get("result") or {}
+          print((r.get("status") or "khong-ro") + " " + (r.get("expires_on") or "khong-han") if d.get("success") else "khong-xac-minh")')
+          case "$kq" in khong-xac-minh*|khong-doc-duoc*)
+            kq=$(hoi "https://api.cloudflare.com/client/v4/user/tokens/verify" | python3 -I -c '
+          import json, sys
+          try: d = json.load(sys.stdin)
+          except Exception: print("khong-doc-duoc"); sys.exit(0)
+          r = d.get("result") or {}
+          print((r.get("status") or "khong-ro") + " " + (r.get("expires_on") or "khong-han") if d.get("success") else "khong-xac-minh")') ;;
+          esac
+          echo "Khoá deploy: $kq"
+          trang_thai=${kq%% *}; han=${kq#* }
+          [ "$trang_thai" = active ] || { echo "::error::Khoá deploy không hoạt động ($kq) - chủ dự án tạo lại theo ADR-0003 và cập nhật sổ hạn"; exit 1; }
+          if [ "$han" = khong-han ]; then
+            echo "::warning::Khoá deploy không đặt hạn - SECURITY_BASELINE 12.6 yêu cầu khoá ghi production hạn <= 30 ngày"
+          else
+            con=$(( ( $(date -ud "$han" +%s) - $(date -u +%s) ) / 86400 ))
+            echo "Còn $con ngày (hết hạn $han)"
+            [ "$con" -ge 0 ] || { echo "::error::Khoá deploy đã hết hạn ($han)"; exit 1; }
+            [ "$con" -gt 14 ] || echo "::warning::Khoá deploy còn $con ngày (hết hạn $han) - chủ dự án tạo lại và chạy so-han.py"
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
