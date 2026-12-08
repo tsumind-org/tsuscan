@@ -44,7 +44,8 @@
   (chủ dự án chạy `ruleset-mau.py --ghi --doi-check` 08/12, agent gộp PR #32) - XONG 08/12/2026.
 - [x] **Phiếu DP-0010.tsuscan** (08/12/2026): sync `v13.54.0` (>= 13.50.0); Phase `⏰ Play Console (sau 25/12/2026)` trong PLAN; hồ sơ
   `docs/store/IDENTITY.md` + `docs/store/google-play.md` (không tài khoản, không thu thập dữ liệu). KHÔNG đụng Play Console trước 26/12/2026.
-- [ ] **P11 - Website sản phẩm `scan.tsumind.com`** - mã + cổng CI XONG 08/12/2026 (`apps/site`, `website.yml`); còn lên mạng: 👤 tạo Environment
+- [ ] **P11 - Website sản phẩm `scan.tsumind.com`** - mã + cổng CI ĐÃ GỘP PR #36 (08/12/2026, làn C, rà độc lập Opus 2 lượt); phiếu WEB-0011 gửi
+  website chính. KẾ TIẾP: PR `chore/sync-v13-59-0` (lớp màu `scan`, tự lưu trữ phông Lexend, axe + check:theme). Còn lên mạng: 👤 tạo Environment
   `production` (chỉ `main`) + secret `CLOUDFLARE_API_TOKEN` (Account · Cloudflare Pages · Edit, tầng 0 ADR-0003) + `CLOUDFLARE_ACCOUNT_ID`, rồi biến repo
   `WEBSITE_DEPLOY=1`; dự án Pages `tsuscan` tạo lần đầu (`wrangler pages project create tsuscan --production-branch main`, bẫy ISS-20261203-1939-ba70:
   wrangler 4.169 cần `--force`); DNS `scan.tsumind.com` ⇒ phiên điều phối. Lớp màu `scan` chờ phiếu HD-0060 (bộ quy ước). Phiếu WEB gửi sau khi gộp.
@@ -58,7 +59,7 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| P11 website `scan.tsumind.com` - nhánh `feat/p11-website` | agent-scan | 08/12/2026 |
+| (trống) - kế tiếp: sync bộ quy ước v13.59.0 (lớp `scan`) rồi chờ 👤 deploy P11 | - | - |
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
@@ -67,7 +68,7 @@
   tìm thử không dấu; thẻ tình huống ARIA; sơ đồ riêng tư), `/privacy/` `/terms/` `/bao-mat/` `/nhat-ky/` 404; `website.yml` (deploy chỉ khi
   `vars.WEBSITE_DEPLOY == '1'`). Cổng tại máy: check-dist 0, a11y 0 (6 trang x 2 màu), theme 0, bản chạy thử 0, bố cục 0 (6 khổ x 2 màu); perf
   trang chủ LCP 1,7-2,6 s khi máy tải 12-15/3 nhân (trang khác <= 1,7 s) ⇒ CI máy trống là phép đo chuẩn. Ghi nhận ảnh: bộ lọc Tự động để lại ánh
-  vàng của đèn ấm trên ảnh mẫu (Khử bóng sạch) - xem lại khi P13 rà chất lượng lọc. Phiếu HD-0060 (lớp màu `scan`) gửi bộ quy ước. AKB LES-20261208-1132.
+  vàng của đèn ấm trên ảnh mẫu (Khử bóng sạch) - xem lại khi P13 rà chất lượng lọc. Phiếu HD-0060 (lớp màu `scan`) gửi bộ quy ước. AKB LES-20261208-1132. PR #36 gộp squash.
   Rà độc lập Opus PR #36: sửa /privacy (máy chủ chuyển hướng khi tải mô hình, IP; xoá dữ liệu Android vs Windows), workflow không huỷ deploy
   main, bỏ bước thương hiệu thừa. Việc sau: (1) `model_download.dart` theo chuyển hướng tới MỌI máy chủ HTTPS ⇒ giới hạn danh sách máy được
   chuyển tới (cùng lúc chuyển mô hình lên GitHub Releases, AGENTS B.4); (2) cân nhắc `npm ci --ignore-scripts` ở job deploy (thử sharp/astro).
