@@ -15,7 +15,7 @@ env:
 
 jobs:
   standards:
-    name: Quy ước tsudev # TMNC-EXCEPTION: tên check bắt buộc trong ruleset main; đổi cùng lúc với ruleset (việc chủ dự án)
+    name: Quy ước TsuMIND
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
