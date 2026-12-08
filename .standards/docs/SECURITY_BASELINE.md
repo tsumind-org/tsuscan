@@ -1,4 +1,4 @@
-# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.20.0)
+# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.21.0)
 
 > **Bất khả xâm phạm.** File này là chuẩn tối thiểu, không phải danh sách gợi ý.
 >
@@ -734,6 +734,25 @@ mạng ngoài danh sách ⇒ dừng, báo chủ dự án (thay đổi làm yếu
    việc của chủ dự án.
 4. **Chế độ quyền**: `defaultMode` không phải `bypassPermissions`; agent không đổi chế độ. Thay đổi quyền máy ghi một dòng STATE của phiên
    điều phối (ai, khi nào, quy tắc nào) để hậu kiểm.
+
+### 12.10. Bot và workflow theo lịch hỏng âm thầm - giám sát + gỡ khoá có đối chiếu (MUST - KN-0032, 08/12/2026, v3.21.0)
+
+Sự cố 05/12/2026: deploy key của bot excavator (scoop-bucket) và bot cập nhật (homebrew-tap) bị gỡ khỏi repo trong khi secret
+`BOT_DEPLOY_KEY` còn; excavator đỏ 5 lượt liên tiếp suốt 2,5 ngày mà không PR, không check bắt buộc nào báo. Áp mọi repo của hệ.
+
+1. **Giám sát chủ động**: máy agent chạy `lich-do.py --org tsumind-org --ghi` ít nhất mỗi ngày (timer user `tsumind-lich-do`,
+   `scripts/agent-hooks/README.md`), chỉ đọc GitHub. Công cụ báo `LICH_DO` (workflow có `schedule` đỏ >= 2 lượt liên tiếp trên nhánh
+   mặc định; lượt nào xanh trên nhánh đó, kể cả chạy tay, cũng ngắt chuỗi) và `KHOA_MAT` (workflow dùng `ssh-key`/`ssh-private-key` =
+   `${{ secrets.X }}` mà repo không còn deploy key). Hook đầu phiên đọc bộ đệm (không gọi mạng) và nhắc dòng `[12.10]` ở đúng repo đó;
+   phiên điều phối thấy mọi mục + được nhắc khi bộ đệm cũ hơn 72 giờ.
+2. **Có dòng `[12.10]` ⇒ xử lý trong phiên**: repo mình thì sửa ngay (`AGENT_PROTOCOL.md` mục 6.6); repo khác thì lập phiếu `LO` ở repo đó.
+   Tạo lại deploy key: sinh khoá trong thư mục tạm `700`, `gh api repos/<o>/<r>/keys -F key=@<tệp .pub> -F read_only=<đúng nhu cầu>`,
+   `gh secret set <TÊN> --env <env> < <tệp khoá riêng>`, `shred -u` ngay; không in khoá (12.1). `title` ghi tên bot + ngày.
+3. **Trước khi gỡ deploy key hoặc xoá secret** (dọn khoá, xoay khoá, đổi tên/chuyển repo): `MUST` đối chiếu workflow nào đang dùng nó
+   (`git grep -nE 'ssh-key|ssh-private-key|secrets\.<TÊN>' .github/workflows`) và secret nào giữ khoá riêng tương ứng; gỡ cả cặp hoặc
+   thay cả cặp trong cùng một lần, ghi dòng STATE. Secret còn mà khoá công khai đã gỡ (hoặc ngược lại) là trạng thái hỏng, không phải "dọn dở".
+4. **Bot đang dừng** (ví dụ kênh phát hành của nền tảng tạm dừng theo ADR-0009): `KHOA_MAT` vẫn phải xử lý - tạo lại khoá nếu bot sẽ
+   chạy lại, hoặc xoá secret mồ côi + `gh workflow disable` kèm lý do trong STATE; không để cặp lệch.
 
 ## 13. Tài liệu liên quan
 

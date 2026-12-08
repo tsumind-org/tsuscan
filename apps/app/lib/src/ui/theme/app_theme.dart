@@ -71,18 +71,21 @@ ThemeData buildTheme(Brightness brightness) {
       .apply(bodyColor: p.textPrimary, displayColor: p.textPrimary, fontFamily: 'Inter')
       .copyWith(
         headlineMedium: base.textTheme.headlineMedium?.copyWith(
+          fontFamily: TsFont.display,
           fontSize: TsFontSize.h1,
           fontWeight: FontWeight.w700,
           height: TsLineHeight.heading,
           color: p.textPrimary,
         ),
         headlineSmall: base.textTheme.headlineSmall?.copyWith(
+          fontFamily: TsFont.display,
           fontSize: TsFontSize.h2,
           fontWeight: FontWeight.w600,
           height: TsLineHeight.heading,
           color: p.textPrimary,
         ),
         titleLarge: base.textTheme.titleLarge?.copyWith(
+          fontFamily: TsFont.display,
           fontSize: TsFontSize.h3,
           fontWeight: FontWeight.w600,
           height: TsLineHeight.heading,
@@ -110,7 +113,7 @@ ThemeData buildTheme(Brightness brightness) {
     borderRadius: BorderRadius.circular(TsRadius.md),
     borderSide: BorderSide(color: p.borderControl),
   );
-  final buttonShape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(TsRadius.md));
+  final buttonShape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(TsRadius.control));
   const minButton = Size(64, 48);
   return base.copyWith(
     colorScheme: scheme,

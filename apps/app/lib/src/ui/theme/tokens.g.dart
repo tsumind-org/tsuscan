@@ -1,5 +1,5 @@
 // TỆP SINH TỰ ĐỘNG bởi tool/gen_tokens.dart - KHÔNG SỬA TAY.
-// Nguồn: .standards/tokens/design-tokens.json v4.0.0
+// Nguồn: .standards/tokens/design-tokens.json v4.0.0 + products/scan.json (shape mem)
 
 import 'dart:ui' show Color;
 
@@ -70,16 +70,16 @@ final class TsPalette {
     textPrimary: Color(0xFF0A0A0A),
     textSecondary: Color(0xFF334155),
     textMuted: Color(0xFF475569),
-    textLink: Color(0xFF0757A3),
-    primary: Color(0xFF0868C4),
-    primaryHover: Color(0xFF0757A3),
-    primaryActive: Color(0xFF064785),
+    textLink: Color(0xFF3F5B69),
+    primary: Color(0xFF506C7A),
+    primaryHover: Color(0xFF3F5B69),
+    primaryActive: Color(0xFF2F4B58),
     onPrimary: Color(0xFFFFFFFF),
-    focusRing: Color(0xFF0868C4),
-    accent: Color(0xFF0D6E89),
-    glow: Color(0x1A0868C4),
-    iconInfo: Color(0xFF0369A1),
-    iconNav: Color(0xFF0757A3),
+    focusRing: Color(0xFF506C7A),
+    accent: Color(0xFF34505D),
+    glow: Color(0x1A506C7A),
+    iconInfo: Color(0xFF506C7A),
+    iconNav: Color(0xFF3F5B69),
     success: Color(0xFF15803D),
     warning: Color(0xFFB45309),
     danger: Color(0xFFDC2626),
@@ -98,16 +98,16 @@ final class TsPalette {
     textPrimary: Color(0xFFEDEDED),
     textSecondary: Color(0xFFB4B4B4),
     textMuted: Color(0xFF8F8F8F),
-    textLink: Color(0xFF7DD3FC),
-    primary: Color(0xFF38BDF8),
-    primaryHover: Color(0xFF7DD3FC),
-    primaryActive: Color(0xFF0EA5E9),
+    textLink: Color(0xFF9FB9C6),
+    primary: Color(0xFF8CAAB9),
+    primaryHover: Color(0xFFA2BCC9),
+    primaryActive: Color(0xFF7794A3),
     onPrimary: Color(0xFF0A0A0A),
-    focusRing: Color(0xFF38BDF8),
-    accent: Color(0xFF3B9EFF),
-    glow: Color(0x2438BDF8),
-    iconInfo: Color(0xFF60A5FA),
-    iconNav: Color(0xFF7DD3FC),
+    focusRing: Color(0xFF8CAAB9),
+    accent: Color(0xFFB9CEDA),
+    glow: Color(0x248CAAB9),
+    iconInfo: Color(0xFF8CAAB9),
+    iconNav: Color(0xFF9FB9C6),
     success: Color(0xFF4ADE80),
     warning: Color(0xFFFBBF24),
     danger: Color(0xFFF87171),
@@ -117,13 +117,18 @@ final class TsPalette {
   );
 }
 
-/// Bo góc (px).
+/// Phông theo lớp bản sắc: tiêu đề h1-h3 (`fontDisplay`); thân bài giữ Inter của lớp nền.
+abstract final class TsFont {
+  static const String display = 'Lexend';
+}
+
+/// Bo góc (px), theo bộ `shape` của lớp bản sắc.
 abstract final class TsRadius {
   static const double none = 0.0;
-  static const double sm = 4.0;
-  static const double md = 6.0;
-  static const double lg = 8.0;
-  static const double control = 6.0;
+  static const double sm = 6.0;
+  static const double md = 10.0;
+  static const double lg = 14.0;
+  static const double control = 10.0;
 }
 
 /// Khoảng cách bội số 4px.
