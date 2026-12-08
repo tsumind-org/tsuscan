@@ -107,6 +107,22 @@ jobs:
       # Dựng lại (không dùng artifact của job build: job deploy không chạy mã từ artifact có thể bị PR khác ghi đè)
       - name: Dựng
         run: npm run build
+      # Lần deploy đầu: dự án Pages chưa có ⇒ tạo. Có rồi thì bỏ qua (chạy lại an toàn). `--force` chỉ bỏ việc wrangler 4.16x ủy quyền
+      # lệnh tạo sang Workers khi nó nhận ra môi trường agent (token chỉ quyền Pages bị từ chối - AKB ISS-20261203-1939-ba70); không ghi đè gì.
+      # Mã thoát của bước đọc danh sách: 0 = đã có, 1 = chưa có (tạo), 2 = không đọc được JSON (dừng, không đoán).
+      - name: Tạo dự án Pages `tsuscan` nếu chưa có
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          ds=$(npx wrangler pages project list --json)
+          ma=0
+          printf '%s' "$ds" | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{let a;try{a=JSON.parse(d)}catch{process.exit(2)}process.exit(Array.isArray(a)&&a.some(p=>(p["Project Name"]??p.name)==="tsuscan")?0:Array.isArray(a)?1:2)})' || ma=$?
+          case "$ma" in
+            0) echo "Dự án Pages tsuscan đã có" ;;
+            1) npx wrangler pages project create tsuscan --production-branch main --force ;;
+            *) echo "::error::Không đọc được danh sách dự án Pages (wrangler pages project list --json)"; exit 1 ;;
+          esac
       - name: wrangler pages deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
