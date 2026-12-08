@@ -53,6 +53,11 @@
   quyền); lượt deploy main đã gắn, `status=initializing`, xác minh `pending`. Còn DUY NHẤT CNAME `scan` → `tsuscan.pages.dev` (proxied) cần
   `Zone · DNS · Edit`: phiếu XD-0031 mục 8, phiên điều phối đã nhận nhưng chưa có token ⇒ 👤 cấp token DNS Edit cho phiên điều phối HOẶC tự
   thêm bản ghi trên dashboard DNS zone `tsumind.com`. Job App Flutter PR #41 từng treo 75 phút ở bước apt (lỗi runner, chạy lại xanh).
+  09/12/2026 (uỷ quyền chuyển tsudev → tsumind + bảo mật khoá): rà repo - định danh app đã `com.tsumind.*`, còn `tsudev.pagesize` giữ theo
+  `DATA_TABLE.md` (XD-0010 mở), còn lại là hồ sơ lịch sử (phiếu/ADR/CHANGELOG) ⇒ không sửa. `tsudev.com` đã 301 → `tsumind.com` (giữ đường
+  dẫn); `tsuscan.tsudev.com` chưa từng phân giải ⇒ không cần 301 (phiếu XD-0037 ghi quyết định). PR #43: job deploy kiểm hạn khoá deploy qua
+  API xác minh (chỉ siêu dữ liệu) - khoá Pages hết hạn **07/01/2027**, đã ghi sổ hạn máy (nhắc 24/12/2026, `~/so-han-tsumind.ics`);
+  👤 tạo lại khoá trước hạn ⇒ cập nhật secret Environment `production` + `so-han.py them`. Lượt deploy 09/12: domain `status=pending`.
 - [ ] P9 - Đồng bộ TsuLink trong app (ADR-0013 mục 2.4; chờ màn chung TL3/HD-0005)
 - [ ] P10 - Bản máy tính + máy scan thật
 - [ ] P12 - Phát hành + kênh cài (cần 👤 khóa ký Android)
