@@ -1,0 +1,35 @@
+// Nhật ký phiên bản cho người dùng (trang chủ hiện 3 mục đầu, /nhat-ky/ hiện đủ). Chưa có bản phát hành: ghi mốc phát triển
+// đúng như docs/PLAN.md, không hứa ngày. Thêm bản phát hành ⇒ thêm mục đầu danh sách + gửi phiếu WEB cho website chính.
+export interface MucNhatKy {
+  ngay: string;      // dd/mm/yyyy
+  ten: string;       // Phiên bản hoặc mốc
+  phatHanh: boolean; // false = mốc phát triển, chưa có bản cài
+  y: string[];
+}
+
+export const NHAT_KY: MucNhatKy[] = [
+  {
+    ngay: '08/12/2026', ten: 'Sao lưu .tsubak', phatHanh: false,
+    y: ['Xuất toàn bộ kho ra một tệp .tsubak mã hoá bằng cụm mật khẩu bạn đặt; nhập lại trên máy khác.',
+      'Xuất và nhập chạy theo luồng: kho lớn bao nhiêu cũng không cần nạp hết vào bộ nhớ.'],
+  },
+  {
+    ngay: '04/12/2026', ten: 'Nhận dạng chữ tiếng Việt', phatHanh: false,
+    y: ['Đọc chữ có dấu ngay trên máy; tìm kiếm không dấu trên mọi tài liệu.',
+      'Tự đặt tên theo ngày và loại giấy tờ; danh thiếp thành danh bạ vCard.'],
+  },
+  {
+    ngay: '04/12/2026', ten: 'Dữ liệu chỉ ở thiết bị', phatHanh: false,
+    y: ['Bỏ hẳn máy chủ đồng bộ và tài khoản: ảnh, chữ và tài liệu không bao giờ rời máy.'],
+  },
+  {
+    ngay: '02/12/2026', ten: 'Sắp xếp, ký, che thông tin', phatHanh: false,
+    y: ['Thư mục, thẻ, thùng rác; chữ ký tay lưu sẵn đã mã hoá.',
+      'Che thông tin xoá hẳn điểm ảnh và chữ nhận dạng bên dưới; xuất PDF tìm kiếm được, PDF đặt mật khẩu.'],
+  },
+  {
+    ngay: '19/11/2026', ten: 'Lõi quét trên máy', phatHanh: false,
+    y: ['Dò mép giấy, nắn phối cảnh, bộ lọc Tự động, Màu, Xám, Đen trắng, Khử bóng, Bảng trắng.',
+      'Kho tài liệu mã hoá toàn bộ, khoá cất trong kho bảo mật của hệ điều hành; khoá app bằng PIN hoặc sinh trắc.'],
+  },
+];

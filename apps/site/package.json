@@ -1,0 +1,31 @@
+{
+  "name": "tsuscan-website",
+  "private": true,
+  "type": "module",
+  "description": "Trang sản phẩm scan.tsumind.com (Astro, trang tĩnh; JavaScript phía trình duyệt: public/theme.js mọi trang + public/thu.js ở trang chủ)",
+  "scripts": {
+    "dev": "node scripts/chep-thuong-hieu.mjs && astro dev",
+    "build": "node scripts/chep-thuong-hieu.mjs && astro check && astro build && node scripts/check-dist.mjs",
+    "preview": "astro preview",
+    "anh": "node scripts/tao-anh-mau.mjs",
+    "check:thuong-hieu": "node scripts/chep-thuong-hieu.mjs --check",
+    "check:a11y": "node scripts/check-a11y.mjs",
+    "check:theme": "node scripts/check-theme.mjs",
+    "check:perf": "node scripts/check-perf.mjs",
+    "check:bo-cuc": "node scripts/check-bo-cuc.mjs",
+    "check:thu": "node scripts/check-thu.mjs"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "astro": "7.4.13",
+    "playwright": "1.65.1",
+    "sharp": "0.35.6",
+    "typescript": "6.0.3",
+    "wrangler": "4.169.0"
+  },
+  "overrides": {
+    "ws": "8.23.1",
+    "sharp": "0.35.6"
+  }
+}

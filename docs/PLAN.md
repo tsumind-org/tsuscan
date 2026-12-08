@@ -118,6 +118,24 @@ Tiêu chí: 9 đích fuzz chạy 0 lỗi, CI xanh, PR gộp (PR thêm workflow �
 Tiêu chí: `cargo test --workspace`, `clippy -D warnings`, `cargo deny`, `flutter analyze --fatal-infos`, `flutter test`,
 fuzz `backup_json` 0 lỗi, cổng quy ước đạt, phiếu rà soát bảo mật, PR gộp.
 
+## Phase P11 - Website sản phẩm `scan.tsumind.com`
+
+Bố cục: `docs/ARCHITECTURE.md` mục 8. Mã: `apps/site` (Astro 7 tĩnh, lớp nền chung với các website sản phẩm TsuMIND).
+
+- [x] Khung Astro + lớp nền chung (token `.standards/tokens`, `theme.js`, đầu/chân trang, khối hệ sinh thái, phông tự lưu trữ) - 08/12/2026
+- [x] Trang chủ 9 khối; hero chạy thử trước/sau (ảnh mẫu giả, "sau" do `tsuscan-cli scan` tạo, lớp chữ chọn được), ô tìm thử không dấu,
+  thẻ tình huống, sơ đồ "Ảnh không rời máy", nền tảng theo ADR-0009 (chưa phát hành) - 08/12/2026
+- [x] `/privacy/` (URL chính sách của hồ sơ Play), `/terms/`, `/bao-mat/`, `/nhat-ky/`, 404, `sitemap.xml`, `robots.txt`, `security.txt`,
+  JSON-LD `SoftwareApplication`, `_headers` (CSP không `unsafe-inline`, HSTS, nosniff, `frame-ancestors 'none'`, Permissions-Policy) - 08/12/2026
+- [x] Cổng CI `website.yml`: build + check-dist, npm audit, thương hiệu khớp `assets/brand/dist`, a11y (axe WCAG 2.2 AA), giao diện, bản chạy
+  thử, ngân sách tốc độ, bố cục 320-3840 px - 08/12/2026
+- [ ] 👤 Environment `production` (chỉ nhánh `main`) + secret `CLOUDFLARE_API_TOKEN` (Pages · Edit) và `CLOUDFLARE_ACCOUNT_ID`, rồi biến repo
+  `WEBSITE_DEPLOY=1`; dự án Pages `tsuscan` (tạo lần đầu); bản ghi DNS `scan.tsumind.com` (phiên điều phối)
+- [ ] Deploy production trả 200 ở `tsuscan.pages.dev` + `scan.tsumind.com`; phiếu `WEB` gửi website chính (thẻ `tsumind.com/apps`)
+- [ ] Lớp bản sắc `tokens/products/scan.json` ở bộ quy ước (phiếu HD) ⇒ sync ⇒ website + app nhận màu riêng
+
+Tiêu chí: mọi cổng `website.yml` xanh; trang production trả 200; `/privacy/` khớp `docs/store/IDENTITY.md` mục 3.
+
 ## Phase ⏰ Play Console (sau 25/12/2026) - phiếu `DP-0010.tsuscan`
 
 Lần nộp đầu `com.tsumind.tsuscan` (chưa có app trên Play). KHÔNG gửi/tạo/sửa gì trên Play Console trước 26/12/2026; bản Android sẵn sàng
