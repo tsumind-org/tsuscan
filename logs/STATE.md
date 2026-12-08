@@ -44,11 +44,10 @@
   (chủ dự án chạy `ruleset-mau.py --ghi --doi-check` 08/12, agent gộp PR #32) - XONG 08/12/2026.
 - [x] **Phiếu DP-0010.tsuscan** (08/12/2026): sync `v13.54.0` (>= 13.50.0); Phase `⏰ Play Console (sau 25/12/2026)` trong PLAN; hồ sơ
   `docs/store/IDENTITY.md` + `docs/store/google-play.md` (không tài khoản, không thu thập dữ liệu). KHÔNG đụng Play Console trước 26/12/2026.
-- [ ] **P11 - Website sản phẩm `scan.tsumind.com`** - mã + cổng CI ĐÃ GỘP PR #36 (08/12/2026, làn C, rà độc lập Opus 2 lượt); phiếu WEB-0011 gửi
-  website chính. KẾ TIẾP: PR `chore/sync-v13-59-0` (lớp màu `scan`, tự lưu trữ phông Lexend, axe + check:theme). Còn lên mạng: 👤 tạo Environment
-  `production` (chỉ `main`) + secret `CLOUDFLARE_API_TOKEN` (Account · Cloudflare Pages · Edit, tầng 0 ADR-0003) + `CLOUDFLARE_ACCOUNT_ID`, rồi biến repo
-  `WEBSITE_DEPLOY=1`; dự án Pages `tsuscan` tạo lần đầu (`wrangler pages project create tsuscan --production-branch main`, bẫy ISS-20261203-1939-ba70:
-  wrangler 4.169 cần `--force`); DNS `scan.tsumind.com` ⇒ phiên điều phối. Lớp màu `scan` chờ phiếu HD-0060 (bộ quy ước). Phiếu WEB gửi sau khi gộp.
+- [ ] **P11 - Website sản phẩm `scan.tsumind.com`** - ĐÃ LÊN MẠNG `https://tsuscan.pages.dev/` (08/12/2026, PR #36 + #38, deploy CI tầng 0 run
+  48043818658; chủ dự án đã tạo Environment `production` chỉ `main` + 2 secret + `WEBSITE_DEPLOY=1`). Còn: tên miền `scan.tsumind.com` (gắn domain Pages
+  + CNAME) chờ phiên điều phối - phiếu XD-0031 ở bộ quy ước; trả 200 ⇒ gửi phiếu WEB "ra mắt" (website chính đã có thẻ "Sắp có", tsumind PR #535).
+  KẾ TIẾP: PR `chore/sync-v13-59-0` (lớp màu `scan`, tự lưu trữ phông Lexend, axe + check:theme).
 - [ ] P9 - Đồng bộ TsuLink trong app (ADR-0013 mục 2.4; chờ màn chung TL3/HD-0005)
 - [ ] P10 - Bản máy tính + máy scan thật
 - [ ] P12 - Phát hành + kênh cài (cần 👤 khóa ký Android)
