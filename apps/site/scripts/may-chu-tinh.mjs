@@ -43,7 +43,10 @@ export function danhSachTrang(dir = dist) {
 export async function moMayChu() {
   const chung = headerChung();
   const server = createServer((req, res) => {
-    let path = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
+    let path;
+    try { path = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname); } catch {
+      res.writeHead(400, chung); res.end(); return;   // URL mã hoá sai: không để máy chủ kiểm thử sập
+    }
     if (path.endsWith('/')) path += 'index.html';
     const file = normalize(join(dist, path));
     // Đọc thẳng rồi bắt lỗi (không kiểm tồn tại trước: tránh TOCTOU); chặn vượt ra ngoài dist/

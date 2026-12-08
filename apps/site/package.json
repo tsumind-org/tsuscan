@@ -8,7 +8,6 @@
     "build": "node scripts/chep-thuong-hieu.mjs && astro check && astro build && node scripts/check-dist.mjs",
     "preview": "astro preview",
     "anh": "node scripts/tao-anh-mau.mjs",
-    "check:thuong-hieu": "node scripts/chep-thuong-hieu.mjs --check",
     "check:a11y": "node scripts/check-a11y.mjs",
     "check:theme": "node scripts/check-theme.mjs",
     "check:perf": "node scripts/check-perf.mjs",

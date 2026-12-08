@@ -68,6 +68,10 @@
   `vars.WEBSITE_DEPLOY == '1'`). Cổng tại máy: check-dist 0, a11y 0 (6 trang x 2 màu), theme 0, bản chạy thử 0, bố cục 0 (6 khổ x 2 màu); perf
   trang chủ LCP 1,7-2,6 s khi máy tải 12-15/3 nhân (trang khác <= 1,7 s) ⇒ CI máy trống là phép đo chuẩn. Ghi nhận ảnh: bộ lọc Tự động để lại ánh
   vàng của đèn ấm trên ảnh mẫu (Khử bóng sạch) - xem lại khi P13 rà chất lượng lọc. Phiếu HD-0060 (lớp màu `scan`) gửi bộ quy ước. AKB LES-20261208-1132.
+  Rà độc lập Opus PR #36: sửa /privacy (máy chủ chuyển hướng khi tải mô hình, IP; xoá dữ liệu Android vs Windows), workflow không huỷ deploy
+  main, bỏ bước thương hiệu thừa. Việc sau: (1) `model_download.dart` theo chuyển hướng tới MỌI máy chủ HTTPS ⇒ giới hạn danh sách máy được
+  chuyển tới (cùng lúc chuyển mô hình lên GitHub Releases, AGENTS B.4); (2) cân nhắc `npm ci --ignore-scripts` ở job deploy (thử sharp/astro).
+  HD-0060 ĐÓNG ở bộ quy ước v13.59.0 (lớp `scan`, phông Lexend) ⇒ PR sync riêng + tự lưu trữ Lexend + axe/theme.
 
 - 08/12/2026 - Phiên tsuscan-b1: gộp PR #30 (giới hạn debug, XD-0019), #33 (serde_json 1.0.157 - RUSTSEC-2026-0649/0650 làm đỏ `cargo deny` mọi
   PR; AKB ISS-20261208-0640), #27 (`NOTICE` TsuMIND, làn C), #31 (sync `v13.54.0` + DP-0010 hồ sơ Play `docs/store/` + Phase ⏰ Play Console +

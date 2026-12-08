@@ -16,7 +16,8 @@ permissions:
 
 concurrency:
   group: website-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  # Chỉ huỷ lượt cũ của PR; trên main không huỷ lượt đang deploy
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   # Tài khoản Cloudflare TsuMIND (chứa zone tsumind.com) - ghim cùng giá trị ghi trong apps/site/wrangler.jsonc.
@@ -43,11 +44,10 @@ jobs:
       # Site tĩnh: mọi gói npm chỉ dùng lúc dựng - không gói nào tới trình duyệt. Cổng chặn lỗ hổng mức high.
       - name: Soát lỗ hổng phụ thuộc (npm audit)
         run: npm audit --audit-level=high
+      # Logo/favicon/ảnh chia sẻ không commit (apps/site/.gitignore): build chép thẳng từ assets/brand/dist (nguồn duy nhất,
+      # tools/brand; cổng build_brand.py --check ở ci.yml) nên không thể lệch.
       - name: Dựng + check-dist (title, canonical, JSON-LD, CSP, script, sitemap, liên kết, security.txt)
         run: npm run build
-      # Logo/favicon/ảnh chia sẻ chép từ assets/brand/dist (nguồn duy nhất, tools/brand) - so lại sau khi dựng.
-      - name: Thương hiệu khớp assets/brand/dist
-        run: npm run check:thuong-hieu
       - name: Cài Chromium
         run: npx playwright install --with-deps chromium
       - name: Khả năng truy cập (axe-core WCAG 2.2 AA, Sáng + Tối, CSP production)

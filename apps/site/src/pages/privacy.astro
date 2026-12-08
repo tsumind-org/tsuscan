@@ -7,8 +7,8 @@ import Trang from '../layouts/Trang.astro';
 import { REPO_URL, TRANG_CHU } from '../lib/noi-dung';
 const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
 const ketNoi = [
-  ['Tải mô hình nhận dạng chữ (chỉ khi bạn bấm Tải)', 'huggingface.co (trước bản phát hành đầu tiên chuyển sang github.com, kho phát hành của TsuScan)', 'Yêu cầu tải tệp mô hình công khai. Không kèm ảnh, chữ, tên tệp hay mã máy của bạn. Tệp tải về được kiểm mã băm SHA-256 trước khi dùng.'],
-  ['Kiểm tra bản cập nhật (từ bản phát hành đầu tiên)', 'tsumind.com và github.com', 'Yêu cầu tải bản kê phiên bản có chữ ký. Không gửi dữ liệu của bạn. Trang này sẽ ghi chi tiết khi có bản đầu tiên.'],
+  ['Tải mô hình nhận dạng chữ (chỉ khi bạn bấm Tải)', 'huggingface.co và máy chủ tải tệp mà Hugging Face chuyển hướng tới (trước bản phát hành đầu tiên chuyển sang github.com, kho phát hành của TsuScan, và objects.githubusercontent.com)', 'Yêu cầu tải tệp mô hình công khai, User-Agent "TsuScan-ModelFetch/1". Không kèm ảnh, chữ, tên tệp hay mã máy của bạn. Tệp tải về được kiểm mã băm SHA-256 trước khi dùng.'],
+  ['Kiểm tra bản cập nhật (từ bản phát hành đầu tiên)', 'tsumind.com, github.com và objects.githubusercontent.com', 'Yêu cầu tải bản kê phiên bản có chữ ký. Không gửi dữ liệu của bạn. Trang này sẽ ghi chi tiết khi có bản đầu tiên.'],
   ['Mở website này (khi bạn bấm liên kết trong app)', 'scan.tsumind.com, mở bằng trình duyệt của máy', 'App chỉ chuyển địa chỉ cho trình duyệt.'],
 ];
 ---
@@ -36,7 +36,8 @@ const ketNoi = [
         <thead><tr><th scope="col">Khi nào</th><th scope="col">Tới đâu</th><th scope="col">Gửi gì</th></tr></thead>
         <tbody>{ketNoi.map(([a, b, c]) => <tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>)}</tbody>
       </table></div>
-      <p>Nhận dạng chữ, dò mép, nắn ảnh, tìm kiếm và xuất PDF đều chạy được khi tắt mạng (sau khi đã tải mô hình).</p>
+      <p>Như mọi lượt tải trên internet, máy chủ nhận yêu cầu thấy địa chỉ IP của bạn và ghi nhật ký theo chính sách của họ. Nhận dạng
+        chữ, dò mép, nắn ảnh, tìm kiếm và xuất PDF đều chạy được khi tắt mạng (sau khi đã tải mô hình).</p>
 
       <h2>Quyền trên thiết bị</h2>
       <ul>
@@ -50,7 +51,8 @@ const ketNoi = [
       <h2>Chia sẻ, sao lưu và xoá dữ liệu</h2>
       <p>Tài liệu chỉ rời app khi bạn tự xuất hoặc chia sẻ (PDF, ảnh, vCard) tới nơi bạn chọn. Bạn có thể xuất toàn bộ kho ra tệp
         <code>.tsubak</code> mã hoá bằng cụm mật khẩu bạn đặt và giữ ở nơi bạn chọn. Xoá tài liệu đưa vào thùng rác, tự xoá hẳn sau
-        30 ngày. Gỡ app, hoặc xoá dữ liệu app trong cài đặt của hệ điều hành, xoá toàn bộ dữ liệu trên máy đó. Vì chúng tôi không
+        30 ngày. Trên Android, gỡ app hoặc xoá dữ liệu app trong cài đặt xoá toàn bộ dữ liệu trên máy đó. Trên Windows, dữ liệu nằm
+        trong thư mục dữ liệu ứng dụng của tài khoản Windows (%APPDATA%); bản cài sẽ hỏi bạn có xoá thư mục này khi gỡ hay không. Vì chúng tôi không
         giữ bản nào, chúng tôi không khôi phục được dữ liệu cho bạn.</p>
 
       <h2>Trẻ em</h2>
