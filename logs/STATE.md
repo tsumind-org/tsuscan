@@ -49,6 +49,10 @@
   + CNAME) chờ phiên điều phối - phiếu XD-0031 ở bộ quy ước; trả 200 ⇒ gửi phiếu WEB "ra mắt" (website chính đã có thẻ "Sắp có", tsumind PR #535).
   Lớp bản sắc `scan` (sync v13.59.0, PR `chore/sync-v13-59-0`): website nhận màu xanh thép + tiêu đề Lexend 700 tự lưu trữ (preload latin +
   vietnamese), app nhận màu nhấn + bo góc `mem` + Lexend 600/700 qua `tool/gen_tokens.dart`. Cổng a11y/theme/thu/bo-cuc/perf, flutter analyze/test xanh.
+  09/12/2026 (chủ dự án uỷ quyền gắn tên miền): PR #41 - job deploy tự gắn `scan.tsumind.com` vào dự án Pages (token Pages sẵn có, không nới
+  quyền); lượt deploy main đã gắn, `status=initializing`, xác minh `pending`. Còn DUY NHẤT CNAME `scan` → `tsuscan.pages.dev` (proxied) cần
+  `Zone · DNS · Edit`: phiếu XD-0031 mục 8, phiên điều phối đã nhận nhưng chưa có token ⇒ 👤 cấp token DNS Edit cho phiên điều phối HOẶC tự
+  thêm bản ghi trên dashboard DNS zone `tsumind.com`. Job App Flutter PR #41 từng treo 75 phút ở bước apt (lỗi runner, chạy lại xanh).
 - [ ] P9 - Đồng bộ TsuLink trong app (ADR-0013 mục 2.4; chờ màn chung TL3/HD-0005)
 - [ ] P10 - Bản máy tính + máy scan thật
 - [ ] P12 - Phát hành + kênh cài (cần 👤 khóa ký Android)
@@ -59,7 +63,7 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| (trống) - kế tiếp: chờ phiên điều phối gắn `scan.tsumind.com` (XD-0031) ⇒ kiểm 200 + phiếu WEB "ra mắt" | - | - |
+| (trống) - kế tiếp: chờ CNAME `scan` → `tsuscan.pages.dev` (XD-0031, 👤 DNS Edit) ⇒ kiểm 200 + phiếu WEB "ra mắt" | - | - |
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
