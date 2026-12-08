@@ -18,7 +18,7 @@ enum BackupPhase {
 
 /// Kết quả gộp khi nhập.
 final class BackupMergeResult {
-  const BackupMergeResult({required this.added, required this.updated, required this.kept});
+  const BackupMergeResult({required this.added, required this.updated, required this.kept, this.cyclesBroken = 0});
 
   /// Bản ghi thêm mới.
   final int added;
@@ -28,6 +28,9 @@ final class BackupMergeResult {
 
   /// Bản ghi giữ nguyên (bản trên máy mới hơn hoặc đã xóa hẳn).
   final int kept;
+
+  /// Thư mục bị đưa lên cấp gốc để phá vòng cha-con sau gộp.
+  final int cyclesBroken;
 }
 
 /// Sự kiện tiến độ; sự kiện cuối có [finished] = `true`.
@@ -112,7 +115,12 @@ final class RustLibraryBackup implements LibraryBackup {
     finished: e.finished,
     files: e.files,
     merge: switch (e.merge) {
-      final m? => BackupMergeResult(added: m.added.toInt(), updated: m.updated.toInt(), kept: m.kept.toInt()),
+      final m? => BackupMergeResult(
+        added: m.added.toInt(),
+        updated: m.updated.toInt(),
+        kept: m.kept.toInt(),
+        cyclesBroken: m.cyclesBroken.toInt(),
+      ),
       null => null,
     },
   );

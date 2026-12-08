@@ -128,6 +128,16 @@ class MainActivity : FlutterFragmentActivity() {
     private fun inCache(f: File): Boolean = f.canonicalPath.startsWith(cacheDir.canonicalPath + File.separator)
 
     private fun copy(uri: Uri, dest: File) {
+        try {
+            copyOnce(uri, dest)
+        } catch (e: Exception) {
+            // Không để sót bản sao dở (tới MAX_IMPORT_BYTES) trong bộ nhớ đệm khi vượt trần/lỗi đọc.
+            if (inCache(dest)) dest.delete()
+            throw e
+        }
+    }
+
+    private fun copyOnce(uri: Uri, dest: File) {
         val input = contentResolver.openInputStream(uri) ?: throw IOException("không mở được tệp")
         input.use { i ->
             dest.outputStream().use { o ->
@@ -177,7 +187,8 @@ class MainActivity : FlutterFragmentActivity() {
     private class TooLarge : IOException()
 
     private companion object {
-        /// Trần bản sao khi nhập (lõi còn kiểm trần bản rõ 512 MiB).
-        const val MAX_IMPORT_BYTES = 1L shl 30
+        /// Trần bản sao khi nhập: ≥ cỡ tệp `.tsubak` lớn nhất lõi xuất được (2 GiB bản rõ + mã hóa, khung zip, bản kê)
+        /// ⇒ tệp xuất trên máy nào cũng nhập được ở đây; lõi tự kiểm trần chi tiết theo từng mục.
+        const val MAX_IMPORT_BYTES = 3L shl 30
     }
 }

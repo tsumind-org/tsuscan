@@ -105,10 +105,13 @@ class BackupMergeDto {
   /// Bản ghi giữ nguyên (bản trên máy mới hơn hoặc đã xóa hẳn).
   final BigInt kept;
 
-  const BackupMergeDto({required this.added, required this.updated, required this.kept});
+  /// Thư mục bị đưa lên cấp gốc để phá vòng cha-con sau gộp.
+  final BigInt cyclesBroken;
+
+  const BackupMergeDto({required this.added, required this.updated, required this.kept, required this.cyclesBroken});
 
   @override
-  int get hashCode => added.hashCode ^ updated.hashCode ^ kept.hashCode;
+  int get hashCode => added.hashCode ^ updated.hashCode ^ kept.hashCode ^ cyclesBroken.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -117,7 +120,8 @@ class BackupMergeDto {
           runtimeType == other.runtimeType &&
           added == other.added &&
           updated == other.updated &&
-          kept == other.kept;
+          kept == other.kept &&
+          cyclesBroken == other.cyclesBroken;
 }
 
 /// Giai đoạn.

@@ -2875,8 +2875,8 @@ dependencies = [
 
 [[package]]
 name = "tsubak"
-version = "0.12.0"
-source = "git+https://github.com/tsumind-org/tsulink?rev=808c630bda4b9e030b822ba57f94add5b0f0168a#808c630bda4b9e030b822ba57f94add5b0f0168a"
+version = "0.13.0"
+source = "git+https://github.com/tsumind-org/tsulink?rev=af85e4cf1bdd15fa674f31ff4bfc26462d32c38e#af85e4cf1bdd15fa674f31ff4bfc26462d32c38e"
 dependencies = [
  "crc32fast",
  "dryoc",

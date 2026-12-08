@@ -2587,11 +2587,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   BackupMergeDto dco_decode_backup_merge_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 3) throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    if (arr.length != 4) throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return BackupMergeDto(
       added: dco_decode_u_64(arr[0]),
       updated: dco_decode_u_64(arr[1]),
       kept: dco_decode_u_64(arr[2]),
+      cyclesBroken: dco_decode_u_64(arr[3]),
     );
   }
 
@@ -3164,7 +3165,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_added = sse_decode_u_64(deserializer);
     var var_updated = sse_decode_u_64(deserializer);
     var var_kept = sse_decode_u_64(deserializer);
-    return BackupMergeDto(added: var_added, updated: var_updated, kept: var_kept);
+    var var_cyclesBroken = sse_decode_u_64(deserializer);
+    return BackupMergeDto(added: var_added, updated: var_updated, kept: var_kept, cyclesBroken: var_cyclesBroken);
   }
 
   @protected
@@ -3840,6 +3842,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_u_64(self.added, serializer);
     sse_encode_u_64(self.updated, serializer);
     sse_encode_u_64(self.kept, serializer);
+    sse_encode_u_64(self.cyclesBroken, serializer);
   }
 
   @protected

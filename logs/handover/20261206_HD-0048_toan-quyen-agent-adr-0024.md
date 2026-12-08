@@ -35,5 +35,10 @@ Lưu ý: nếu `duyet-pr.py` trên máy vẫn thoát 3 với làn bản quyền 
 
 ## 4. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm** (08/12/2026, phiên tsuscan-b1): sync bộ quy ước `v13.54.0` (PR #31, làn C rà độc lập Opus ĐẠT); không còn ghi chú "chờ chủ dự án" gốc
+  ADR-0014/0015/0020/0023 trong AGENTS/PLAN/STATE; PR #27 (`NOTICE`: `Tsu Scan`/`tsudev` → `TsuScan`/`TsuMIND`, giữ AGPL-3.0-only) gộp làn C
+  `duyet-pr.py --da-ra --ra-doc-lap` - hook ADR-0024 đã có hiệu lực, không thoát 3; `git grep` bản quyền `tsudev` ngoài lịch sử = 0; PR #32 đổi
+  `name:` job thành "Quy ước TsuMIND" (CI xanh), `ruleset-mau.py --kiem` đúng 1 lệch.
+- **Còn**: 👤 [OWNER] chạy `ruleset-mau.py --ghi ... --doi-check` (dòng trong STATE) ⇒ agent gộp PR #32. Dòng KN-0028: không có dòng STATE nào
+  ghép `cd ... &&` với `duyet-pr.py`.
+- **Ngày**: 08/12/2026

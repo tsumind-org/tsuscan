@@ -153,6 +153,9 @@ final class FakeBackup implements LibraryBackup {
   @override
   int minPasswordLength = 10;
   bool encrypted = true;
+
+  /// Số thư mục bị phá vòng mà lần nhập giả báo về.
+  int cyclesBroken = 0;
   String password = kTestBackupPhrase;
   bool blockUntilCancel = false;
   ApiError? failWith;
@@ -191,12 +194,12 @@ final class FakeBackup implements LibraryBackup {
     }
     await _maybeFail(cancel);
     yield const BackupProgress(phase: BackupPhase.merge, done: 3, total: 6);
-    yield const BackupProgress(
+    yield BackupProgress(
       phase: BackupPhase.merge,
       done: 1,
       total: 1,
       finished: true,
-      merge: BackupMergeResult(added: 2, updated: 1, kept: 3),
+      merge: BackupMergeResult(added: 2, updated: 1, kept: 3, cyclesBroken: cyclesBroken),
     );
   }
 }

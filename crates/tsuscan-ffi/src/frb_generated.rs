@@ -3700,10 +3700,12 @@ impl SseDecode for crate::api::backup::BackupMergeDto {
         let mut var_added = <u64>::sse_decode(deserializer);
         let mut var_updated = <u64>::sse_decode(deserializer);
         let mut var_kept = <u64>::sse_decode(deserializer);
+        let mut var_cyclesBroken = <u64>::sse_decode(deserializer);
         return crate::api::backup::BackupMergeDto {
             added: var_added,
             updated: var_updated,
             kept: var_kept,
+            cycles_broken: var_cyclesBroken,
         };
     }
 }
@@ -4557,6 +4559,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::backup::BackupMergeDto {
             self.added.into_into_dart().into_dart(),
             self.updated.into_into_dart().into_dart(),
             self.kept.into_into_dart().into_dart(),
+            self.cycles_broken.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -5045,6 +5048,7 @@ impl SseEncode for crate::api::backup::BackupMergeDto {
         <u64>::sse_encode(self.added, serializer);
         <u64>::sse_encode(self.updated, serializer);
         <u64>::sse_encode(self.kept, serializer);
+        <u64>::sse_encode(self.cycles_broken, serializer);
     }
 }
 

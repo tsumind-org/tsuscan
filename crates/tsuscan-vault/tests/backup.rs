@@ -433,6 +433,7 @@ fn folder_cycle_from_lww_is_broken_not_rejected() {
         )
         .unwrap();
     assert_eq!((r.updated, r.kept), (1, 1));
+    assert_eq!(r.cycles_broken, 1, "đúng một thư mục bị tách để phá vòng");
     let fs: HashMap<String, Option<String>> = v
         .list_folders()
         .unwrap()
@@ -480,15 +481,116 @@ fn future_hlc_and_oversized_file_are_rejected_before_touching_vault() {
     assert!(matches!(e, VaultError::ClockDrift));
     assert!(v.list_folders().unwrap().is_empty());
 
-    // Tệp lớn hơn trần bản rõ ⇒ từ chối trước khi đọc (tệp thưa, không tốn đĩa).
+    // Mục khai lớn hơn trần của loại tệp ⇒ từ chối ở `begin`, trước byte đầu (chặn bom nén), không để lại tệp tạm.
     let big = t.path("big.tsubak");
-    std::fs::File::create(&big)
-        .unwrap()
-        .set_len(backup::MAX_BACKUP_PLAIN_BYTES + 1)
-        .unwrap();
+    let raw = tsubak::export(
+        backup::APP,
+        backup::MODEL_VERSION,
+        &[tsubak::Entry {
+            path: "files/signatures/00000000000000000000000000000001.png".into(),
+            data: vec![0u8; tsuscan_vault::store::MAX_SIGNATURE_BYTES + 1],
+        }],
+        None,
+        0,
+    )
+    .unwrap();
+    std::fs::write(&big, raw).unwrap();
     let e = v.import_backup(&big, None, &mut opts()).unwrap_err();
-    assert!(matches!(
-        e,
-        VaultError::Backup(tsubak::Error::Backup(tsubak::Fault::TooLarge))
-    ));
+    assert!(
+        matches!(
+            e,
+            VaultError::Backup(tsubak::Error::Backup(tsubak::Fault::TooLarge))
+        ),
+        "{e:?}"
+    );
+
+    // Đường dẫn lạ ⇒ lỗi mô hình (không phải lỗi vào/ra chung).
+    let odd = t.path("odd.tsubak");
+    let raw = tsubak::export(
+        backup::APP,
+        backup::MODEL_VERSION,
+        &[tsubak::Entry {
+            path: "khac/x.bin".into(),
+            data: vec![1, 2, 3],
+        }],
+        None,
+        0,
+    )
+    .unwrap();
+    std::fs::write(&odd, raw).unwrap();
+    let e = v.import_backup(&odd, None, &mut opts()).unwrap_err();
+    assert!(matches!(e, VaultError::BackupModel(_)), "{e:?}");
+    assert_eq!(staging_count(&t.path("v")), 0, "thư mục tạm phải được xóa");
+}
+
+/// Số thư mục tạm của lần nhập còn sót.
+fn staging_count(root: &Path) -> usize {
+    std::fs::read_dir(root.join(backup::STAGING_DIR)).map_or(0, Iterator::count)
+}
+
+#[test]
+fn import_leaves_no_staging_and_reports_cycles() {
+    let t = TempDir::new("staging");
+    let (a, _) = sample(&t.path("a"));
+    let out = t.path("a.tsubak");
+    a.export_backup(&out, Some(PW), &mut opts()).unwrap();
+    let mut b = Vault::create(&t.path("b"), &key(2)).unwrap();
+    let r = b.import_backup(&out, Some(PW), &mut opts()).unwrap();
+    assert_eq!(r.cycles_broken, 0);
+    assert_eq!(staging_count(&t.path("b")), 0);
+    // Sai mật khẩu giữa chừng cũng không để lại thư mục tạm.
+    let mut c = Vault::create(&t.path("c"), &key(3)).unwrap();
+    assert!(
+        c.import_backup(&out, Some("mat-khau-sai-hoan-toan"), &mut opts())
+            .is_err()
+    );
+    assert_eq!(staging_count(&t.path("c")), 0);
+}
+
+#[test]
+fn sweep_removes_only_unreferenced_old_files() {
+    let t = TempDir::new("sweep");
+    let (v, _) = sample(&t.path("v"));
+    let before = file_count(&t.path("v"));
+    assert!(before > 0);
+    // Tệp mồ côi giả (không có bản ghi) + thư mục tạm sót của lần nhập bị cắt ngang.
+    let orphan = t
+        .path("v")
+        .join(FILES_DIR)
+        .join("ff")
+        .join("ffffffffffffffffffffffffffffffff.tsf");
+    std::fs::create_dir_all(orphan.parent().unwrap()).unwrap();
+    std::fs::write(&orphan, b"rac").unwrap();
+    std::fs::create_dir_all(t.path("v").join(backup::STAGING_DIR).join("cu")).unwrap();
+    // Tuổi tối thiểu chưa tới ⇒ không xóa gì (tệp có thể thuộc giao dịch đang chạy).
+    assert_eq!(v.sweep_orphans(std::time::Duration::from_secs(3600)).unwrap(), 0);
+    assert!(orphan.exists());
+    // Đủ tuổi ⇒ chỉ xóa rác, mọi tệp đang dùng còn nguyên và đọc được.
+    assert_eq!(v.sweep_orphans(std::time::Duration::ZERO).unwrap(), 2);
+    assert!(!orphan.exists());
+    assert_eq!(file_count(&t.path("v")), before);
+    let out = t.path("v.tsubak");
+    v.export_backup(&out, Some(PW), &mut opts()).unwrap();
+}
+
+#[test]
+fn vault_refuses_values_a_backup_could_not_restore() {
+    // "Kho xuất được thì nhập lại được": mọi trần của bộ nhập cũng áp khi ghi vào kho.
+    let t = TempDir::new("caps");
+    let (mut v, d) = sample(&t.path("v"));
+    let long = "a".repeat(tsuscan_vault::store::MAX_NAME_BYTES + 1);
+    assert!(v.create_folder(&long, None).is_err());
+    assert!(v.create_tag(&long).is_err());
+    assert!(v.create_document(&long, None).is_err());
+    let big = vec![0u8; tsuscan_vault::store::MAX_OCR_BLOB_BYTES + 1];
+    assert!(v.add_page(&d, page(&jpeg(11), "", Some(&big))).is_err());
+    let p = v.list_pages(&d).unwrap()[0].id.clone();
+    assert!(v.set_page_ocr(&p, "", Some(&big)).is_err());
+    let text = "x".repeat(tsuscan_vault::store::MAX_OCR_TEXT_BYTES + 1);
+    assert!(v.set_page_ocr(&p, &text, None).is_err());
+    // Kho vẫn xuất + nhập lại được.
+    let out = t.path("v.tsubak");
+    v.export_backup(&out, Some(PW), &mut opts()).unwrap();
+    let mut b = Vault::create(&t.path("b"), &key(2)).unwrap();
+    b.import_backup(&out, Some(PW), &mut opts()).unwrap();
 }
