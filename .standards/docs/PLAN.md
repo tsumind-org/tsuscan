@@ -922,6 +922,44 @@ nhật ký cho lượt dùng khoá ký). Run 47356722974 đã duyệt.
 Nghiệm thu: cổng kiểm đạt; `kiem-quyen-claude.py --tep templates/claude-permissions.json` 0 vấn đề; công cụ mới từ chối Environment ký.
 Còn lại sau phát hành chỉ là việc [OWNER] (mục `ap-mau-quyen.py` ở trên) - không chặn đóng Phase.
 
+## Phase BQ23 - Làn bản quyền: agent duyệt PR chạm cổng `Bảo vệ bản quyền` có rào (ADR-0023; phiếu XD-0009, chủ dự án chốt B 05/12/2026) - XONG phần agent (`13.43.0`)
+
+- [x] ADR-0023 (nới B.1b có rào, tham chiếu SECURITY_BASELINE 12.4); ADR-0001, SECURITY_BASELINE 12.5, AGENT_PROTOCOL 6.3/6.3.1 4d, chỉ mục
+- [x] `duyet-pr.py` làn bản quyền (thoát 3 phần của chủ dự án, tự chạy lại cổng, chờ xanh trước khi gộp) + test 67/67; rà opus lần 1 CHẶN 3 lối lọt - đã sửa, lần 2 ĐẠT
+- [x] `templates/ban-quyen/` (`AGENTS-B1b.md`, README, ghi chú cấu hình, câu báo cổng)
+- [x] `templates/claude-permissions.json` thêm dòng `autoMode.allow` ADR-0023 mục 4 (chủ dự án ủy quyền 05/12, `13.43.1`)
+- [ ] [OWNER] `ap-mau-quyen.py --ghi` (cài `duyet-pr.py`, `ghi-github-guard.py`, `kiem-tai-khoan-may.sh`, dòng autoMode mới)
+- [x] Chủ dự án tự tay Approve + gộp #299 (05/12/2026)
+- [ ] Sau khi gộp: thẻ `v13.43.0`, phiếu `HD` cho repo có cổng (thay đoạn B.1b theo `AGENTS-B1b.md`; chép `bao-ve-ban-quyen.mjs` gom một
+      PR chủ dự án duyệt), trả lời XD-0009 + nhắn linux-packages (PR #55 chạy lại `duyet-pr.py --gop` sau khi chủ dự án cài bản mới)
+
+Nghiệm thu: test `duyet-pr.py` đạt; `check-standards.sh` đạt; PR có rà độc lập opus.
+
+## Phase BQ24 - Toàn quyền agent, giữ 4 rào chắn (ADR-0024; BG-0004, XD-0013, chủ dự án chốt 05/12/2026) - ĐANG LÀM (`13.46.0`)
+
+- [x] ADR-0024; ADR-0023 ghi "Sửa bởi"; chỉ mục; AGENT_PROTOCOL v2.31.0, SECURITY_BASELINE v3.19.0 12.5, AGENTS.md, `templates/ban-quyen/`
+- [x] `duyet-pr.py`: bỏ thoát 3, làn Dependabot (MAJOR cần rà độc lập), báo rõ thiếu `kiem-tai-khoan-may.sh` + test 91/91
+- [x] `scripts/ruleset-mau.py` (`--kiem` chỉ đọc, `--ghi` chủ dự án, sao lưu); đo 05/12: 14 ruleset lệch mẫu ADR-0011
+- [x] Mẫu quyền: dòng `autoMode.allow` ADR-0024 mục 4 + dòng cũ vào `BO_AUTOMODE` (chủ dự án ủy quyền agent sửa 05/12/2026)
+- [ ] [OWNER] `ap-mau-quyen.py --ghi` + cài lại hook (README) để `duyet-pr.py` mới có hiệu lực
+- [x] [OWNER] `GH_TOKEN=$(gh auth token --user tsumind-tsudev) python3 scripts/ruleset-mau.py --ghi` (hook chặn agent ghi ruleset) - xong 05/12 20:49, 14 ruleset
+- [x] Đổi tên check bắt buộc còn chữ `tsudev`: `ruleset-mau.py --doi-check` (`13.47.0`); việc ở tsuscan (HD-0048), sound-db (HD-0050), tsusync (HD-0051)
+- [x] [OWNER] `~/.claude/CLAUDE.md` dòng ADR-0005 "Tệp nhạy cảm ⇒ chờ chủ dự án" sửa theo ADR-0024 - agent sửa 06/12/2026 (chủ dự án ủy quyền trực tiếp)
+- [x] Rà độc lập opus + PR + gộp + thẻ `v13.46.0` (+ `v13.46.1`); phiếu HD-0039 + 20 phiếu con (HD-0040..0059, kèm đổi dòng bản quyền); Kết quả XD-0013 + nhắn tsuscan; trả lời XD-0015
+
+Nghiệm thu: test `duyet-pr.py` + `ruleset-mau.py --tu-kiem` đạt; `check-standards.sh` đạt; rà độc lập opus ĐẠT.
+
+## Phase KN28 - Lệnh duyệt/gộp đứng riêng + một dòng áp quyền (KN-0028, `13.48.0`) - XONG phần agent
+
+- [x] `quyen-guard.py` nhóm D (trả lệnh đứng riêng) + test 61/61
+- [x] `ap-mau-quyen.py --ghi` cài tệp hook, `--kiem` báo bản cài cũ + test; `phase-context.py` nhắc `[12.9]` đầu phiên
+- [x] AGENT_PROTOCOL v2.32.0, README hook, CLAUDE.md máy; rà mẫu quyền (đủ); mục KN-0028 vào phiếu con HD-0040..0059
+- [x] BG-0006: `--ghi` tải `main` sạch (repo trần tạm, cấu hình git sạch) - không đọc repo cục bộ; nhóm D giữ `$(...)`/`~` trong gợi ý
+- [ ] [OWNER] sau khi #312 gộp, lần đầu: `! /usr/bin/curl -q -fsSL --proto =https --tlsv1.2 https://raw.githubusercontent.com/tsumind-org/tsumind-standards/main/scripts/agent-hooks/ap-mau-quyen.py | /usr/bin/python3 -I - --ghi`
+      (sau đó `--kiem` gợi ý `! /usr/bin/python3 -I ~/.claude/hooks/ap-mau-quyen.py --ghi`)
+
+Nghiệm thu: test hook đạt; `check-standards.sh` đạt; rà độc lập opus ĐẠT.
+
 ## Phase DV1 - Cưỡng chế không dấu vết AI: hook + cổng CI (phiếu HD-0017 mục 2.2-2.4) - CHỜ
 
 - [ ] `scripts/agent-hooks/dau-vet-ai-guard.py` (PreToolUse `Bash|Write|Edit|MultiEdit`) + `test-dau-vet-ai-guard.py`; mẫu và phạm vi theo

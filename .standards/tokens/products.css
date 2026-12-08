@@ -322,16 +322,16 @@
 
 /* Tsu Tmy LINK - TsuTmyLINK/tsutmylink | bố cục tai-lieu | bo góc chuan | hoạ tiết song-cheo | font mã Chivo Mono */
 :root[data-product="tmylink"] {
-  --text-link: #66562F;
-  --primary: #786740;
-  --primary-hover: #66562F;
-  --primary-active: #56451E;
+  --text-link: #784C55;
+  --primary: #8A5D66;
+  --primary-hover: #784C55;
+  --primary-active: #663C45;
   --on-primary: #FFFFFF;
-  --focus-ring: #786740;
-  --accent: #5B4B24;
-  --glow: rgba(120, 103, 64, 0.1);
-  --icon-info: #786740;
-  --icon-nav: #66562F;
+  --focus-ring: #8A5D66;
+  --accent: #6B4049;
+  --glow: rgba(138, 93, 102, 0.1);
+  --icon-info: #8A5D66;
+  --icon-nav: #784C55;
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
@@ -340,16 +340,16 @@
   --font-mono: 'Chivo Mono', 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
 }
 :root[data-product="tmylink"][data-theme="dark"] {
-  --text-link: #C4B491;
-  --primary: #B6A47B;
-  --primary-hover: #C7B794;
-  --primary-active: #A18F66;
+  --text-link: #D5AAB2;
+  --primary: #CA98A1;
+  --primary-hover: #D9AEB5;
+  --primary-active: #B3838C;
   --on-primary: #0A0A0A;
-  --focus-ring: #B6A47B;
-  --accent: #D8CBAE;
-  --glow: rgba(182, 164, 123, 0.14);
-  --icon-info: #B6A47B;
-  --icon-nav: #C4B491;
+  --focus-ring: #CA98A1;
+  --accent: #E7C3C9;
+  --glow: rgba(202, 152, 161, 0.14);
+  --icon-info: #CA98A1;
+  --icon-nav: #D5AAB2;
 }
 
 /* TsuTramon - tsumind-org/tsutramon | bố cục trinh-dien | bo góc mem | hoạ tiết duong-bieu-do | font mã JetBrains Mono */

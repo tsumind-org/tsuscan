@@ -27,7 +27,7 @@
 - [x] **Phiếu DP-0005** (05/12/2026): bộ quy ước v13.42.0; không khoá ký tự quản nào (chưa phát hành) ⇒ "không áp dụng", đóng; mục
   tuyên bố liên tục khoá ghi vào P12.
 - [x] **Phiếu HD-0007** (05/12/2026, PR #26 squash `1d69430`): "TsuScan", `com.tsumind.tsuscan`, `scan.tsumind.com`, cổng tên nghiêm ngặt
-  trong CI; gồm TM7/TM7XR/DL1/TMD1. Còn: 👤 duyệt PR #27 (`NOTICE` - dòng bản quyền, ADR-0023 chờ chủ dự án); 👤 đổi tên check bắt buộc
+  trong CI; gồm TM7/TM7XR/DL1/TMD1. Còn: PR #27 (`NOTICE`) gộp làn C (HD-0048); đổi tên check bắt buộc
   "Quy ước tsudev" cùng ruleset; khoá `tsudev.pagesize` chờ phiếu XD-0010 ở bộ quy ước.
 - [ ] **👤/điều phối - 2 cảnh báo Scorecard THẬT** (#33 Branch-Protection, #36 Code-Review): ruleset `main` chưa bắt buộc người duyệt,
   chưa áp cho admin, chưa bỏ duyệt cũ khi có commit mới. Sửa ruleset là hạ tầng nhạy (phiên điều phối) - KHÔNG bỏ qua cảnh báo. Từ
@@ -39,13 +39,12 @@
   0.5.1); (3) LG4 + PRO3 + QR1 + MH1 khi làm tài khoản/Pro (sau SYN1); (4) SEC2 + UI2 + TK1 cùng P11 website; (5) INT1 cùng P12;
   (6) AP3 (PWA, GĐ2) + AP2 (Apple, GĐ3). AM1 (agent tự merge PR của máy) hiệu lực ngay.
 - [x] S1 - Gia cố ngôn ngữ mạnh 5.2 (04/12/2026, PR #23, #24)
-- [ ] P8 - Sao lưu `.tsubak` (ADR-0013 mục 2.3)
-- [ ] **Phiếu HD-0048** (06/12/2026, ADR-0024 bộ quy ước): sync `v13.47.0` (PR riêng); gỡ ghi chú "chờ chủ dự án"; gộp PR #27 (`NOTICE`) làn C
-  `duyet-pr.py --da-ra --ra-doc-lap`; đổi check "Quy ước tsudev" → "Quy ước TsuMIND" đúng thứ tự (PR → 👤 [OWNER] `ruleset-mau.py --doi-check` → gộp);
-  đổi dòng bản quyền `tsudev` → `TsuMIND`. Làm ngay sau khi gộp PR #29 (P8), trước P11.
-- [ ] **Phiếu DP-0010.tsuscan** (06/12/2026, hạn ghi Phase trước 25/12/2026): sync `v13.50.0` (gộp chung lần sync của HD-0048); thêm Phase
-  `⏰ Play Console (sau 25/12/2026)` vào PLAN; cập nhật `docs/store/google-play.md` khớp bản sẽ gửi (ADR-0008: không tài khoản, An toàn dữ
-  liệu, quyền riêng tư); KHÔNG gửi/sửa Play Console trước 26/12/2026.
+- [ ] P8 - Sao lưu `.tsubak` (ADR-0013 mục 2.3) - PR #29 ĐÃ GỘP (`601b147`); còn mục bỏ trần RAM - tsulink `v0.13.0` ĐÃ CÓ (`af85e4c`), làm KẾ TIẾP ở nhánh riêng từ `main`
+- [ ] **Phiếu HD-0048** (06/12/2026, ADR-0024 bộ quy ước): sync ĐÃ làm (`v13.54.0`, PR `chore/sync-v13-54-0`); PR #27 (`NOTICE`) rà độc lập
+  Opus ĐẠT 08/12 ⇒ gộp làn C khi CI xanh; còn đổi check "Quy ước tsudev" → "Quy ước TsuMIND" đúng thứ tự (PR → 👤 [OWNER] `ruleset-mau.py
+  --doi-check` → gộp). Không còn ghi chú "chờ chủ dự án" nào có gốc ADR-0014/0015/0020/0023 trong AGENTS/PLAN/STATE.
+- [x] **Phiếu DP-0010.tsuscan** (08/12/2026): sync `v13.54.0` (>= 13.50.0); Phase `⏰ Play Console (sau 25/12/2026)` trong PLAN; hồ sơ
+  `docs/store/IDENTITY.md` + `docs/store/google-play.md` (không tài khoản, không thu thập dữ liệu). KHÔNG đụng Play Console trước 26/12/2026.
 - [ ] **P11 - Website sản phẩm `scan.tsumind.com`** - KẾ TIẾP sau P8 (chủ dự án duyệt 05/12/2026, ADR-0009 Website trước); lên mạng chờ 👤 token Cloudflare Pages
 - [ ] P9 - Đồng bộ TsuLink trong app (ADR-0013 mục 2.4; chờ màn chung TL3/HD-0005)
 - [ ] P10 - Bản máy tính + máy scan thật
@@ -57,9 +56,14 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| P8 `.tsubak` - PR #29 xanh mọi check bắt buộc; CHỜ đóng báo nhầm GitGuardian 42747097 (phiếu XD-0018 ở bộ quy ước - máy không có quyền GitGuardian; 👤 có thể tự đánh dấu "False positive") rồi `duyet-pr.py --gop`; bỏ trần RAM chờ tsubak 0.13.0 | agent-scan | 05/12/2026 |
+| Sync bộ quy ước `v13.50.0` + phiếu HD-0048 + DP-0010 (nhánh `chore/sync-v13-50-0`); P8 còn mục bỏ trần RAM (tsulink `v0.13.0` đã có); XD-0019 dọn build xong, PR #30 giới hạn debug chờ CI | agent-scan | 06/12/2026 |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 06/12/2026 - P8: PR #29 gộp squash `601b147` qua `duyet-pr.py` làn C (rà độc lập Opus ĐẠT bản sửa `f0fecf9`). Job Flutter đỏ do lỗi mạng
+  Gradle Plugin Portal ⇒ chạy lại xanh. GitGuardian 42747097: chủ dự án mở trình duyệt, agent đánh dấu "Not a secret (false positive)"
+  (giá trị là mật khẩu test giả), Re-run check ⇒ xanh. Rà độc lập nêu 2 việc nên sửa sau (ghi PLAN P8): trần xuất chưa tính JSON +
+  khung ⇒ kho sát 512 MiB xuất được mà không nhập lại được; tệp mã hoá cũ mồ côi khi xoá lỗi sau commit (cần dọn khi mở kho).
 
 - 06/12/2026 - P8 sửa theo CI + rà độc lập Opus (PR #29): cổng độ phủ `tsuscan_ffi` 84,11% → 89,10% (test cầu sao lưu, tách
   `export_with`/`import_with`); GitGuardian báo nhầm hằng mật khẩu giả trong test Dart (đổi sang `kTestBackupPhrase`; sự cố cũ ở commit
@@ -97,7 +101,7 @@
 
 - 05/12/2026 - Ủy quyền tự duyệt/gộp (agent-scan): chủ dự án nhắc lại ủy quyền toàn quyền duyệt/gộp. Máy đã khớp mẫu quyền
   (`ap-mau-quyen.py --kiem` thoát 0; XD-0008 `13.41.0`, XD-0009 `13.43.0` - phương án B). Tự duyệt + gộp qua `duyet-pr.py`: PR #25
-  (DP-0005), PR #26 (HD-0007). PR #27 (`NOTICE`) thoát làn bản quyền ⇒ chờ chủ dự án. Dependabot 0, secret 0, code scanning 2 (Scorecard, thật).
+  (DP-0005), PR #26 (HD-0007). PR #27 (`NOTICE`) thoát làn bản quyền (trước ADR-0024; nay làn C - HD-0048). Dependabot 0, secret 0, code scanning 2 (Scorecard, thật).
 
 - 05/12/2026 - Phiếu HD-0007 (agent-scan, nhánh `refactor/hd-0007-tsumind`): đổi tên TsuDEV → TsuMIND, tên hiển thị "TsuScan",
   định danh `com.tsumind.tsuscan`, host `scan.tsumind.com`, `allowlist-legacy.txt`, cổng `check-naming` nghiêm ngặt trong CI, sinh lại
