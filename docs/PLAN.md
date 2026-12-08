@@ -104,12 +104,16 @@ Tiêu chí: 9 đích fuzz chạy 0 lỗi, CI xanh, PR gộp (PR thêm workflow �
 - [x] Mốc 4 - Quyết `KeyBackup`/24 từ: GỠ (`.tsubak` có KDF riêng, không máy chủ ⇒ không dùng lại được) cùng vector
   `conformance/` + `verify_libsodium.py` liên quan trong CÙNG PR; ADR-0015; ADR-0014 bảng thuật toán
 - [x] Mốc 4 - Phiếu rà soát bảo mật P8 (`docs/security-reviews/20261205-p8-tsubak.md`), THREAT_MODEL, FEATURES, STATE
-- [ ] Nguồn/đích luồng: khi `tsubak` có nguồn đọc theo hàm + đích nhận theo hàm (phiếu XD gửi tsulink) ⇒ bỏ trần bộ nhớ
+- [x] Nguồn/đích luồng: khi `tsubak` có nguồn đọc theo hàm + đích nhận theo hàm (phiếu XD gửi tsulink) ⇒ bỏ trần bộ nhớ
   tạm `MAX_BACKUP_PLAIN_BYTES` (bản đầu nạp ảnh vào RAM, không ghi bản rõ tạm ra đĩa)
   - 06/12/2026: tsulink PHÁT HÀNH `v0.13.0` (thẻ ⇒ commit `af85e4c`, XD-0014 đã đóng) - HẾT CHẶN, làm ở PR riêng `feat/p8-tsubak-luong`. PR riêng: ghim thẻ, nhập qua
     `read_file_into` + `Sink` cộng dồn `EntryInfo.size` trong `begin` ⇒ chặn bom nén trước byte đầu; xuất qua `write_file_from` + `Input`
-- [ ] Theo rà độc lập PR #29: trần xuất tính cả JSON mô hình + khung `.tsubak` (khớp trần nhập, kho sát 512 MiB phải nhập lại được)
-- [ ] Theo rà độc lập PR #29: dọn tệp mã hoá mồ côi (xoá lỗi sau commit) khi mở kho; báo số thư mục bị phá vòng trong `MergeReport`
+  - 08/12/2026 (PR #34): ghim `af85e4c`; xuất = nguồn `VaultInput` giải mã đúng một tệp mỗi lần mở; nhập = đích `Staging` (trần theo loại
+    ở `begin`, tệp tạm mã hoá khoá RAM `st|`); bỏ `MAX_BACKUP_PLAIN_BYTES`. Phiếu `docs/security-reviews/20261208-p8-tsubak-luong.md`
+- [x] Theo rà độc lập PR #29: trần xuất tính cả JSON mô hình + khung `.tsubak` (khớp trần nhập, kho sát 512 MiB phải nhập lại được)
+- [x] Theo rà độc lập PR #29: dọn tệp mã hoá mồ côi (xoá lỗi sau commit) khi mở kho; báo số thư mục bị phá vòng trong `MergeReport`
+  - 08/12/2026 (PR #34): xuất gọi `Model::validate` + chừa lề bản kê, kho áp trần tên/OCR khi ghi; `Vault::sweep_orphans` lúc mở kho (không bản
+    ghi + cũ hơn 24 giờ); `MergeReport.cycles_broken` hiện trong thông báo nhập. Gốc `tsubak` lệch trần ⇒ phiếu `LO-0025` ở tsulink
 
 Tiêu chí: `cargo test --workspace`, `clippy -D warnings`, `cargo deny`, `flutter analyze --fatal-infos`, `flutter test`,
 fuzz `backup_json` 0 lỗi, cổng quy ước đạt, phiếu rà soát bảo mật, PR gộp.
