@@ -26,6 +26,7 @@ img, video { max-width: 100%; height: auto; }
 a { color: var(--text-link); text-underline-offset: 0.18em; }
 a:hover { color: var(--primary-hover); }
 h1, h2, h3, h4 { font-weight: 700; letter-spacing: -0.02em; }
+h1, h2, h3 { font-family: var(--font-display); } /* Lexend - lớp bản sắc scan; h4 và thân bài giữ Inter */
 code, pre, kbd { font-family: var(--font-mono); font-size: 0.9em; }
 :not(pre) > code {
   background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm);

@@ -47,3 +47,11 @@ flutter:
           weight: 600
         - asset: assets/fonts/Inter-Bold.ttf
           weight: 700
+    # Tiêu đề (h1-h3) theo lớp bản sắc scan: fontDisplay Lexend (SIL OFL 1.1, assets/fonts/Lexend-LICENSE.txt; TTF tĩnh từ
+    # github.com/googlefonts/lexend). Tên họ phông phải khớp TsFont.display trong tokens.g.dart.
+    - family: Lexend
+      fonts:
+        - asset: assets/fonts/Lexend-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Lexend-Bold.ttf
+          weight: 700

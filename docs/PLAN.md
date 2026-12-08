@@ -133,7 +133,8 @@ Bố cục: `docs/ARCHITECTURE.md` mục 8. Mã: `apps/site` (Astro 7 tĩnh, l�
   `WEBSITE_DEPLOY=1`; dự án Pages `tsuscan` do CI tạo ở lượt deploy đầu (PR #38) - 08/12/2026
 - [x] Deploy production trả 200 ở `tsuscan.pages.dev` (header CSP/HSTS đúng); phiếu WEB-0011 gửi website chính (thẻ "Sắp có") - 08/12/2026
 - [ ] `scan.tsumind.com` trả 200 (gắn domain + CNAME: phiên điều phối, phiếu XD-0031) ⇒ phiếu WEB "ra mắt"
-- [ ] Lớp bản sắc `tokens/products/scan.json` ở bộ quy ước (phiếu HD) ⇒ sync ⇒ website + app nhận màu riêng
+- [x] Lớp bản sắc `tokens/products/scan.json` (HD-0060, bộ quy ước v13.59.0) ⇒ sync ⇒ website (màu + tiêu đề Lexend tự lưu trữ) và
+  app (`tool/gen_tokens.dart` gộp màu nhấn + bo góc `mem` + `TsFont.display`, test `theme_identity_test.dart`) - 08/12/2026
 
 Tiêu chí: mọi cổng `website.yml` xanh; trang production trả 200; `/privacy/` khớp `docs/store/IDENTITY.md` mục 3.
 

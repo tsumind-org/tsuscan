@@ -1,10 +1,20 @@
-// Sinh lib/src/ui/theme/tokens.g.dart từ .standards/tokens/design-tokens.json (nguồn giá trị duy nhất).
+// Sinh lib/src/ui/theme/tokens.g.dart từ .standards/tokens/design-tokens.json (lớp nền) gộp đè lớp bản sắc
+// .standards/tokens/products/scan.json (màu nhấn + bộ bo góc `shape`; DESIGN_SYSTEM.md mục 1.2) - nguồn giá trị duy nhất.
 // Chạy: dart run tool/gen_tokens.dart && dart format lib/src/ui/theme (CI so khớp bằng git diff).
 import 'dart:convert';
 import 'dart:io';
 
 const _out = 'lib/src/ui/theme/tokens.g.dart';
 const _src = '../../.standards/tokens/design-tokens.json';
+const _product = '../../.standards/tokens/products/scan.json';
+
+/// Bộ bo góc theo `shape` (DESIGN_SYSTEM.md mục 1.2.3, khớp `--radius-*` của tokens/products.css): sm, md, lg, control.
+const _shapes = <String, List<String>>{
+  'sac': ['2px', '3px', '4px', '3px'],
+  'chuan': ['4px', '6px', '8px', '6px'],
+  'mem': ['6px', '10px', '14px', '10px'],
+  'tron': ['8px', '14px', '20px', '999px'],
+};
 
 String _camel(String k) {
   final parts = k.split('-');
@@ -25,14 +35,34 @@ String _color(String v) {
 
 double _px(String v) => double.parse(v.replaceAll('px', '').replaceAll('ms', ''));
 
-String generate(Map<String, Object?> json) {
+String generate(Map<String, Object?> json, Map<String, Object?> product) {
   final color = json['color']! as Map<String, Object?>;
-  final light = (color['light']! as Map).cast<String, String>();
-  final dark = (color['dark']! as Map).cast<String, String>();
+  final pColors = product['colors']! as Map<String, Object?>;
+  Map<String, String> merge(String mode) {
+    final base = (color[mode]! as Map).cast<String, String>();
+    final over = (pColors[mode]! as Map).cast<String, String>();
+    final unknown = over.keys.where((k) => !base.containsKey(k));
+    if (unknown.isNotEmpty) throw FormatException('Vai trò màu lạ trong lớp bản sắc', unknown.join(', '));
+    return {...base, ...over};
+  }
+
+  final light = merge('light');
+  final dark = merge('dark');
   final keys = light.keys.toList();
+  final shape = _shapes[product['shape']] ?? (throw FormatException('shape không hỗ trợ', '${product['shape']}'));
+  final radius = {
+    ...(json['radius']! as Map).cast<String, Object?>(),
+    'sm': shape[0],
+    'md': shape[1],
+    'lg': shape[2],
+    'control': shape[3],
+  };
   final b = StringBuffer()
     ..writeln('// TỆP SINH TỰ ĐỘNG bởi tool/gen_tokens.dart - KHÔNG SỬA TAY.')
-    ..writeln('// Nguồn: .standards/tokens/design-tokens.json v${(json['meta']! as Map)['version']}')
+    ..writeln(
+      '// Nguồn: .standards/tokens/design-tokens.json v${(json['meta']! as Map)['version']}'
+      ' + products/${product['id']}.json (shape ${product['shape']})',
+    )
     ..writeln()
     ..writeln("import 'dart:ui' show Color;")
     ..writeln()
@@ -69,8 +99,15 @@ String generate(Map<String, Object?> json) {
     b.writeln('}');
   }
 
+  b
+    ..writeln()
+    ..writeln('/// Phông theo lớp bản sắc: tiêu đề h1-h3 (`fontDisplay`); thân bài giữ Inter của lớp nền.')
+    ..writeln('abstract final class TsFont {')
+    ..writeln("  static const String display = '${product['fontDisplay']}';")
+    ..writeln('}');
+
   final typo = json['typography']! as Map<String, Object?>;
-  numbers('TsRadius', 'Bo góc (px).', (json['radius']! as Map).cast());
+  numbers('TsRadius', 'Bo góc (px), theo bộ `shape` của lớp bản sắc.', radius);
   numbers('TsSpace', 'Khoảng cách bội số 4px.', (json['spacing']! as Map).cast(), prefix: 's');
   numbers('TsFontSize', 'Cỡ chữ (px).', (typo['font-size']! as Map).cast());
   final motion = (json['motion']! as Map).cast<String, String>()..remove('easing');
@@ -87,6 +124,7 @@ String generate(Map<String, Object?> json) {
 
 void main() {
   final json = jsonDecode(File(_src).readAsStringSync()) as Map<String, Object?>;
-  final code = generate(json);
+  final product = jsonDecode(File(_product).readAsStringSync()) as Map<String, Object?>;
+  final code = generate(json, product);
   File(_out).writeAsStringSync(code);
 }

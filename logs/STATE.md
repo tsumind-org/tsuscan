@@ -47,7 +47,8 @@
 - [ ] **P11 - Website sản phẩm `scan.tsumind.com`** - ĐÃ LÊN MẠNG `https://tsuscan.pages.dev/` (08/12/2026, PR #36 + #38, deploy CI tầng 0 run
   48043818658; chủ dự án đã tạo Environment `production` chỉ `main` + 2 secret + `WEBSITE_DEPLOY=1`). Còn: tên miền `scan.tsumind.com` (gắn domain Pages
   + CNAME) chờ phiên điều phối - phiếu XD-0031 ở bộ quy ước; trả 200 ⇒ gửi phiếu WEB "ra mắt" (website chính đã có thẻ "Sắp có", tsumind PR #535).
-  KẾ TIẾP: PR `chore/sync-v13-59-0` (lớp màu `scan`, tự lưu trữ phông Lexend, axe + check:theme).
+  Lớp bản sắc `scan` (sync v13.59.0, PR `chore/sync-v13-59-0`): website nhận màu xanh thép + tiêu đề Lexend 700 tự lưu trữ (preload latin +
+  vietnamese), app nhận màu nhấn + bo góc `mem` + Lexend 600/700 qua `tool/gen_tokens.dart`. Cổng a11y/theme/thu/bo-cuc/perf, flutter analyze/test xanh.
 - [ ] P9 - Đồng bộ TsuLink trong app (ADR-0013 mục 2.4; chờ màn chung TL3/HD-0005)
 - [ ] P10 - Bản máy tính + máy scan thật
 - [ ] P12 - Phát hành + kênh cài (cần 👤 khóa ký Android)
@@ -58,7 +59,7 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| (trống) - kế tiếp: sync bộ quy ước v13.59.0 (lớp `scan`) rồi chờ 👤 deploy P11 | - | - |
+| (trống) - kế tiếp: chờ phiên điều phối gắn `scan.tsumind.com` (XD-0031) ⇒ kiểm 200 + phiếu WEB "ra mắt" | - | - |
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
