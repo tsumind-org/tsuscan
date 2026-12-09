@@ -1,4 +1,4 @@
-// PRODUCT_POLICY.md mục 1.4 (phiếu T3): lần chạy đầu theo ngôn ngữ + giao diện của hệ thống.
+// PRODUCT_POLICY.md mục 1.4: lần chạy đầu luôn tiếng Việt (ADR-0021 bộ quy ước), giao diện theo hệ thống.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,14 +8,15 @@ import 'package:tsuscan/src/ui/theme/app_theme.dart';
 import 'support.dart';
 
 void main() {
-  for (final (system, expected) in [('vi', 'Tài liệu'), ('en', 'Documents'), ('ja', 'Documents')]) {
-    testWidgets('ngôn ngữ hệ thống $system ⇒ giao diện ${expected == 'Tài liệu' ? 'vi' : 'en'}', (tester) async {
+  for (final system in ['vi', 'en', 'ja']) {
+    testWidgets('ngôn ngữ hệ thống $system ⇒ giao diện tiếng Việt', (tester) async {
       tester.platformDispatcher.localesTestValue = [Locale(system)];
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);
       final settings = await freshSettings();
       await tester.pumpWidget(TsuScanApp(platform: FakePlatform(), settings: settings));
       await tester.pumpAndSettle();
-      expect(find.text(expected), findsWidgets);
+      expect(find.text('Tài liệu'), findsWidgets);
+      expect(find.text('Documents'), findsNothing);
     });
   }
 
@@ -31,10 +32,17 @@ void main() {
     });
   }
 
-  test('lựa chọn đã lưu thắng mặc định hệ thống', () async {
-    final settings = await freshSettings({'theme': 'dark', 'locale': 'vi'});
+  test('giao diện đã lưu thắng mặc định hệ thống', () async {
+    final settings = await freshSettings({'theme': 'dark'});
     expect(settings.theme, ThemeChoice.dark);
-    expect(settings.locale, const Locale('vi'));
-    expect(resolveAppLocale(const Locale('fr')), const Locale('en'));
+  });
+
+  testWidgets('lựa chọn cũ locale=en đã lưu ⇒ vẫn tiếng Việt, không lỗi', (tester) async {
+    tester.platformDispatcher.localesTestValue = [const Locale('en')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    final settings = await freshSettings({'locale': 'en'});
+    await tester.pumpWidget(TsuScanApp(platform: FakePlatform(), settings: settings));
+    await tester.pumpAndSettle();
+    expect(find.text('Tài liệu'), findsWidgets);
   });
 }

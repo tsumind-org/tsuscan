@@ -149,8 +149,6 @@
   "settingsThemeLight": "Sáng",
   "settingsThemeDark": "Tối",
   "settingsThemeSystem": "Hệ thống",
-  "settingsLanguage": "Ngôn ngữ",
-  "settingsLanguageSystem": "Theo hệ thống",
   "settingsSecurity": "Bảo mật",
   "settingsAppLock": "Khóa ứng dụng bằng mã PIN",
   "settingsAppLockBody": "Hỏi mã PIN khi mở app hoặc quay lại sau 1 phút",
