@@ -1,0 +1,32 @@
+[package]
+name = "tsuscan-integrity"
+description = "Cổng phiên bản và cập nhật một chạm của TsuScan: bản kê có chữ ký (E1), gói cập nhật đã ký (E2)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+base64 = "0.23.1"
+ed25519-dalek = { version = "3.0.0", default-features = false, features = ["alloc", "zeroize", "fast"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider"] }
+# aws-lc-rs thay ring: trao đổi khoá lai hậu lượng tử X25519MLKEM768 (cùng lựa chọn với tsulink ADR-0009).
+rustls = { version = "0.23.48", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json.workspace = true
+sha2 = "0.11.1"
+thiserror.workspace = true
+tokio = { version = "1.54.1", default-features = false, features = ["rt", "time", "net", "macros"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+webpki-root-certs = "1.0.12"
+
+[dev-dependencies]
+tempfile = "3.27.0"
+tokio = { version = "1.54.1", default-features = false, features = ["rt-multi-thread"] }
+wiremock = "0.6"
+
+[lints]
+workspace = true

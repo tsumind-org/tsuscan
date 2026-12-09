@@ -32,6 +32,10 @@ trong CI (danh sách cho phép: `deny.toml`). Cập nhật file này trong cùng
 | [libfuzzer-sys](https://github.com/rust-fuzz/libfuzzer) | 0.4 | MIT OR Apache-2.0 | `fuzz/` (ngoài workspace) | Đích fuzz |
 | [flutter_rust_bridge](https://github.com/fzyzcjy/flutter_rust_bridge) | 2.13.0 (ghim `=`) | MIT | `tsuscan_ffi` | Cầu Rust ↔ Dart (mã sinh `frb_generated.rs`) |
 | [argon2](https://github.com/RustCrypto/password-hashes) + [subtle](https://github.com/dalek-cryptography/subtle) | 0.6.0 / 2.6.1 | MIT OR Apache-2.0 / BSD-3-Clause | `tsuscan_ffi` | Bộ kiểm PIN khóa app, so sánh thời gian hằng |
+| [ed25519-dalek](https://github.com/dalek-cryptography/curve25519-dalek) | 3.0.0 | BSD-3-Clause | `tsuscan-integrity` | Kiểm chữ ký bản kê phiên bản và mô tả gói cập nhật |
+| [reqwest](https://github.com/seanmonstar/reqwest), [rustls](https://github.com/rustls/rustls) (aws-lc-rs), [tokio](https://github.com/tokio-rs/tokio) | 0.13.5 / 0.23.48 / 1.54.1 | MIT OR Apache-2.0 / Apache-2.0 OR ISC OR MIT / MIT | `tsuscan-integrity` | Tải bản kê (E1) và gói cập nhật (E2) qua HTTPS |
+| [sha2](https://github.com/RustCrypto/hashes), [base64](https://github.com/marshallpierce/rust-base64) | 0.11.1 / 0.23.1 | MIT OR Apache-2.0 | `tsuscan-integrity` | SHA-256 của gói, giải mã chữ ký |
+| [webpki-root-certs](https://github.com/rustls/webpki-roots) | 1.0.12 | CDLA-Permissive-2.0 | `tsuscan-integrity` (chỉ Android) | Chứng thư gốc Mozilla |
 
 ## Mô hình AI (`models/manifest.toml`, không nằm trong git)
 

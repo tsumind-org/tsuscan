@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/tsuscan-imaging", "crates/tsuscan-ml", "crates/tsuscan-doc", "crates/tsuscan-vault", "crates/tsuscan-cli", "crates/tsuscan-ffi"]
+members = ["crates/tsuscan-imaging", "crates/tsuscan-ml", "crates/tsuscan-doc", "crates/tsuscan-vault", "crates/tsuscan-integrity", "crates/tsuscan-cli", "crates/tsuscan-ffi"]
 exclude = ["fuzz", "third_party"]
 
 [workspace.package]
@@ -16,6 +16,7 @@ tsuscan-imaging = { path = "crates/tsuscan-imaging" }
 tsuscan-ml = { path = "crates/tsuscan-ml" }
 tsuscan-doc = { path = "crates/tsuscan-doc" }
 tsuscan-vault = { path = "crates/tsuscan-vault" }
+tsuscan-integrity = { path = "crates/tsuscan-integrity" }
 image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp"] }
 imageproc = { version = "0.27.0", default-features = false }
 nalgebra = { version = "0.35.0", default-features = false, features = ["std"] }

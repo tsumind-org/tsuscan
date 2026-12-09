@@ -5,6 +5,7 @@
   "update_hosts": [
     "tsumind.com",
     "github.com",
+    "release-assets.githubusercontent.com",
     "objects.githubusercontent.com",
     "huggingface.co"
   ],
@@ -14,7 +15,8 @@
   ],
   "local_network": false,
   "allow_open_in_browser": [
-    "scan.tsumind.com"
+    "scan.tsumind.com",
+    "play.google.com"
   ],
   "exceptions": [],
   "os_components": [],

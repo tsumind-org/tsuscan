@@ -71,6 +71,9 @@
   A2 cổng phiên bản + cập nhật một chạm (chép tsutmylink), A3 `release.yml` + mô hình OCR lên Release, A4 tải về trên website. WEB-0016 có Kết
   quả 09/12/2026: không cần đăng ký (route nâng tự tạo mục `tsuscan/github` ở lần nâng đầu), token nâng `latest` RIÊNG tsuscan cấp ở
   Phase VR1 của website chính, bản `-beta` không bị chặn. Còn chờ: XD-0043 (bộ quy ước ghi ngoại lệ).
+- [ ] **Script khoá ký, trước khi chạy `tao-keystore-android.sh upload`** (rà độc lập PR #53): (S1) `gh secret set` hỏng sau khi đã sao lưu thì
+  phải báo tệp `.age` đó có thể chứa khoá không dùng, nhắc kiểm secret trước khi bỏ tệp; (N1) `dich_hop_le` phải từ chối khi `stat` lỗi; (N2)
+  từ chối `/mnt/<ổ>` chưa gắn.
 - [ ] P9 - Đồng bộ TsuLink trong app (ADR-0013 mục 2.4; chờ màn chung TL3/HD-0005)
 - [ ] P10 - Bản máy tính + máy scan thật
 - [ ] P12 - Phát hành + kênh cài (cần 👤 khóa ký Android)
@@ -81,12 +84,12 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| Phase A1 (ADR-0016) xong, PR #51 + #52 đã gộp; kế tiếp **A2** (cổng phiên bản Android). KHÔNG đụng Play Console trước 26/12/2026 | agent-scan | 09/12/2026 |
+| Phase A1 (ADR-0016) xong, PR #51-#53 đã gộp. **A2** đang làm, nhánh `feat/a2-cong-phien-ban`: mốc 1 (crate `tsuscan-integrity`) xong; kế tiếp: đích fuzz, rồi cầu FRB + Dart (chép `crates/tmylink-ffi/src/api/{integrity,update}.rs`, `services/update_gate.dart`, `features/update/*` từ tsutmylink `origin/main`). KHÔNG đụng Play Console trước 26/12/2026 | agent-scan | 09/12/2026 |
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
 - 09/12/2026 23:26 - Rà sâu lần 3: **0 vi phạm** (`logs/RA_QUET.md`) ⇒ được mở Phase A2.
-- 09/12/2026 - PR #52 (ADR-0016 + script khoá ký) ĐÃ GỘP `ecc845e`, làn C, rà độc lập ĐẠT. PR theo sau `fix/khoa-ky-chay-lai-an-toan`: kiểm
+- 09/12/2026 - PR #52 (ADR-0016 + script khoá ký) ĐÃ GỘP `ecc845e`, làn C, rà độc lập ĐẠT. PR #53 theo sau (ĐÃ GỘP, rà độc lập ĐẠT): kiểm
   secret vô điều kiện trước khi sinh khoá updater, ghi `_STORE` sau cùng, từ chối đích sao lưu trên tmpfs. Phiếu LO-0028 → bộ quy ước:
   status line mất hạn mức tài khoản, `ccx`/`cc-ls` chưa có bản gốc.
 - 09/12/2026 - Rà sâu lần 2 (HD-0061, `logs/RA_QUET.md`): 2 → 1 vi phạm. tsuguard 0; Scorecard CodeReviewID #36 lên 28/30 (cần thêm

@@ -164,9 +164,12 @@ Tiêu chí: hai secret có trong Environment `release` (chỉ kiểm tên), vân
 Chép + đổi tên từ tsutmylink (`crates/tmylink-core/src/integrity/*`, `api/integrity.rs`, `services/update_gate.dart`,
 `features/update/*`, Kotlin `PackageInstaller`) - giữ nguyên mọi bước kiểm, không rút gọn.
 
-- [ ] Crate `tsuscan-integrity` (hoặc mô-đun trong `tsuscan-ffi`): bản kê + `.sig` (JWS tách, Ed25519 `verify_strict`, khoá ghim
+- [x] Crate `tsuscan-integrity`: bản kê + `.sig` (JWS tách, Ed25519 `verify_strict`, khoá ghim
   `tsu-versions-2026` + `2026b`), giới hạn cỡ, cửa sổ 7 ngày, chống phát lại, đệm; mô tả gói + `.sig` khoá updater; tải có giới hạn,
   chuyển hướng chỉ tới `github.com`/`objects.githubusercontent.com`; test (a)-(f) mục 2.7 + `integrity.rs`
+  (09/12/2026; TLS `aws-lc-rs` + X25519MLKEM768 như tsulink ADR-0009, không `ring`)
+- [ ] Đích fuzz cho bộ đọc bản kê và mô tả gói (`verify`, `verify_descriptor`, `Version::parse`) trong `fuzz/`; dựng chéo Android của
+  `aws-lc-sys` khi `tsuscan-ffi` nối crate, đo cỡ `.so`
 - [ ] Cầu FRB + Dart: modal khoá bản cũ, huy hiệu vàng/đỏ (mục 2.6, biểu tượng `templates/update-badge/`), modal bản không chính thức,
   nút "Cập nhật ngay", `resume_route`; `test/update_gate_test.dart` (bản cũ thấy modal)
 - [ ] Android: flavor `github`/`play`, `REQUEST_INSTALL_PACKAGES` chỉ `src/github`, Kotlin chọn `arch` + so chứng thư + `PackageInstaller`
