@@ -255,8 +255,19 @@ jobs:
       - name: Build Web (xem trước, kho bộ nhớ - lõi WASM ở P11)
         working-directory: apps/app
         run: flutter build web --release --base-href /app/ --csp --no-web-resources-cdn
+      # Cache Gradle (~/.gradle/caches + wrapper) theo hash tệp Gradle + pubspec.lock: không cache thì mỗi lượt tải lại
+      # classpath plugin từ Maven Central và dễ dính 429 Too Many Requests (AKB ISS-20261209-1441-7dbf).
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with: { distribution: temurin, java-version: '17' }
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+          # Plugin Flutter cũng kéo phụ thuộc Gradle ⇒ khoá tính cả pubspec.lock.
+          cache-dependency-path: |
+            apps/app/android/**/*.gradle*
+            apps/app/android/gradle.properties
+            apps/app/android/gradle/wrapper/gradle-wrapper.properties
+            apps/app/pubspec.lock
       - name: Build Android APK (arm64, debug - ký phát hành ở P12)
         working-directory: apps/app
         run: flutter build apk --debug --target-platform android-arm64
