@@ -8,7 +8,7 @@
 #
 # 1. Tạo GitHub Environment `release`: chỉ thẻ `v*`, có người duyệt (mỗi lần ký mô tả gói phải được bấm duyệt).
 # 2. Sinh cặp khoá Ed25519 TRONG BỘ NHỚ; khoá riêng đi thẳng vào secret `TSUSCAN_UPDATER_KEY` qua stdin - không in (chỉ chế độ --uy-quyen giữ bản rõ tạm 600).
-# 3. (Tuỳ chọn) sao lưu khoá riêng đã mã hoá bằng `age -p`. Không sao lưu: mất secret thì người dùng phải cập nhật tay một lần.
+# 3. Sao lưu khoá riêng mã hoá `age -p` (BẮT BUỘC ở chế độ thường, SECURITY_BASELINE 12.2), giải mã thử trước khi ghi secret.
 # 4. Ghi khoá CÔNG KHAI vào data/updater/jwks.json; agent ghim tiếp vào integrity/keys.rs rồi mở PR.
 #
 # Đã có secret thì script DỪNG: không bao giờ tự xoay khoá (bản app đã cài chỉ tin khoá cũ).
@@ -42,11 +42,13 @@ case "${1:-}" in
   *) dung "tham số không hiểu: $1" ;;
 esac
 [[ $UY_QUYEN == 1 || ( -t 0 && -t 1 ) ]] || dung "chạy trong cửa sổ terminal thật (không qua agent, không qua ống)."
-for c in gh openssl python3; do command -v "$c" >/dev/null || dung "thiếu lệnh $c"; done
-GH_TOKEN="$(gh auth token --user "$TAI_KHOAN")" || dung "gh chưa đăng nhập tài khoản $TAI_KHOAN"
-export GH_TOKEN
+for c in gh openssl python3 cmp; do command -v "$c" >/dev/null || dung "thiếu lệnh $c"; done
+[[ $UY_QUYEN == 1 ]] || command -v age >/dev/null || dung "thiếu lệnh age (cần cho bản sao lưu bắt buộc)"
+# Token chỉ gắn cho từng lệnh gh (không export ⇒ openssl/keytool/age không nhận).
+token_gh="$(command gh auth token --user "$TAI_KHOAN")" || dung "gh chưa đăng nhập tài khoản $TAI_KHOAN"
+gh() { GH_TOKEN="$token_gh" command gh "$@"; }
 [[ "$(gh api "repos/$REPO" --jq .permissions.admin)" == true ]] || dung "$TAI_KHOAN không phải admin của $REPO"
-grep -q '"keys":\[\]' "$JWKS" || dung "$JWKS đã có khoá - không tạo khoá thứ hai"
+[[ ! -s "$JWKS" ]] || grep -q '"keys":\[\]' "$JWKS" || dung "$JWKS đã có khoá - không tạo khoá thứ hai"
 
 if gh api "repos/$REPO/environments/$MOI_TRUONG" >/dev/null 2>&1; then
   co=$(gh secret list --repo "$REPO" --env "$MOI_TRUONG" --json name --jq '.[].name')
@@ -80,21 +82,23 @@ if [[ $UY_QUYEN == 1 ]]; then
   (umask 077; printf '%s\n' "$khoa" > "$bm/updater.pem")
   chmod 600 "$bm/updater.pem"
   echo "(Chạy theo ủy quyền - bản rõ tạm ở $bm/updater.pem. 👤 chạy scripts/sao-luu-khoa-ky.sh để mã hoá ra ổ ngoài.)"
-elif command -v age >/dev/null; then
-  read -r -p "Sao lưu khoá riêng, mã hoá bằng mật khẩu (age -p)? [c/K] " sl
-  if [[ "$sl" == [cC] ]]; then
-    read -r -p "Đường dẫn tệp .age (NGOÀI repo, nên là ổ rời): " tep
-    [[ "$tep" == /*.age && ! -e "$tep" && "$tep" != "$PWD"/* ]] || dung "cần đường dẫn tuyệt đối, đuôi .age, chưa tồn tại, ngoài repo"
-    (umask 077; printf '%s\n' "$khoa" | age -p -o "$tep")
-    echo "Đã sao lưu: $tep"
-  fi
 else
-  echo "(Không có lệnh age - bỏ qua sao lưu.)"
+  # SECURITY_BASELINE 12.2: khoá ký phát hành có >= 1 bản sao lưu mã hoá ngoài máy - bắt buộc như keystore APK.
+  while :; do
+    read -r -p "Đường dẫn tệp sao lưu .age (tuyệt đối, NGOÀI repo, nên là ổ rời): " tep
+    [[ "$tep" == /*.age && ! -e "$tep" && "$tep" != "$PWD"/* ]] && break
+    echo "Cần đường dẫn tuyệt đối, đuôi .age, chưa tồn tại, ngoài repo."
+  done
+  (umask 077; printf '%s\n' "$khoa" | age -p -o "$tep")
+  echo "Giải mã thử (nhập lại cụm mật khẩu)..."
+  cmp -s <(age -d "$tep") <(printf '%s\n' "$khoa") || dung "tệp sao lưu không khớp khoá - KHÔNG ghi secret"
+  echo "Đã sao lưu: $tep  (chép ra ngoài máy; giữ cụm mật khẩu ở nơi khác)."
 fi
 
 printf '%s\n' "$khoa" | gh secret set "$BI_MAT" --repo "$REPO" --env "$MOI_TRUONG"
 unset khoa
 
+mkdir -p "$(dirname "$JWKS")"
 printf '{"keys":[{"kty":"OKP","crv":"Ed25519","x":"%s","use":"sig","alg":"EdDSA","kid":"%s"}]}\n' "$x" "$KID" > "$JWKS"
 echo
 echo "XONG. Khoá CÔNG KHAI (không bí mật) đã ghi vào $JWKS:"

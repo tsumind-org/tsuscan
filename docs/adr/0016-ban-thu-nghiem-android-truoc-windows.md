@@ -48,6 +48,14 @@ muốn có **bản cài trên điện thoại tải được từ website** ngay
 - Rủi ro: lộ keystore + chiếm Release ⇒ phát tán bản giả cho người cài mới (người đã cài còn được khoá updater chặn). Bản rõ tạm trên máy
   agent làm tăng rủi ro tới khi chủ dự án sao lưu + xoá; mất cả secret lẫn bản sao ⇒ người dùng phải gỡ cài lại (lý do có `.tsubak`).
 
+## 3a. Thực hiện (09/12/2026)
+
+Lệnh `--uy-quyen` của agent bị chặn ở lớp quyền của máy, nên **chủ dự án tự chạy** hai script ở chế độ thường trong terminal thật:
+khoá riêng vào Environment `release` qua stdin, sao lưu `age -p` ra ổ E: (`khoa-ky/`) + một bản chép ổ G:, cụm mật khẩu do chủ dự án giữ.
+Không có bản rõ tạm nào trên máy agent ⇒ rủi ro "bản rõ tạm" ở mục 3 và việc 👤 `sao-luu-khoa-ky.sh` ở mục 2.2 **không phát sinh**;
+chế độ `--uy-quyen` giữ lại trong script cho lần tạo khoá upload Play (nếu chủ dự án ủy quyền). Vân tay công khai ghim ở
+`data/updater/jwks.json` (`tsuscan-updater-2026`) và `data/android/apk-signing-cert.sha256`.
+
 ## 4. Phương án đã loại
 
 - **Giữ thứ tự, chờ P10**: đúng chuẩn nhưng trễ nhiều phiên cho luồng cốt lõi vốn là điện thoại - chủ dự án không chọn.

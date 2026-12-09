@@ -14,7 +14,7 @@ cd "$(dirname "$0")/.."
 
 dung() { echo "DỪNG: $*" >&2; exit 1; }
 [[ -t 0 && -t 1 ]] || dung "chạy trong cửa sổ terminal thật (không qua agent, không qua ống)."
-for c in age tar shred cmp; do command -v "$c" >/dev/null || dung "thiếu lệnh $c"; done
+for c in age tar shred diff; do command -v "$c" >/dev/null || dung "thiếu lệnh $c"; done
 bm="$HOME/.config/tsumind/tsuscan-ky"
 [[ -d "$bm" ]] || dung "không có $bm (đã sao lưu rồi, hoặc khoá do chủ dự án tự tạo)"
 ls -l "$bm"
@@ -30,9 +30,8 @@ echo "Giải mã thử (nhập lại cụm mật khẩu) để chắc chắn t�
 tam="$(mktemp -d /dev/shm/tsuscan-kiem.XXXXXX)"
 trap 'rm -rf "$tam"' EXIT
 age -d -o "$tam/goi.tar" "$tep"
-(cd "$bm" && tar -cf "$tam/goc.tar" .)
-tar -tf "$tam/goi.tar" | sort > "$tam/a"; tar -tf "$tam/goc.tar" | sort > "$tam/b"
-cmp -s "$tam/a" "$tam/b" || dung "tệp sao lưu thiếu mục - KHÔNG xoá bản rõ"
+mkdir "$tam/x"; tar -C "$tam/x" -xf "$tam/goi.tar"
+diff -rq "$bm" "$tam/x" >/dev/null 2>&1 || dung "tệp sao lưu thiếu mục hoặc khác nội dung - KHÔNG xoá bản rõ"
 read -r -p "Đã kiểm. Xoá bản rõ ở $bm? [c/K] " x
 if [[ "$x" == [cC] ]]; then
   find "$bm" -type f -exec shred -u {} +
