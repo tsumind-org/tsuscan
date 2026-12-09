@@ -4,7 +4,7 @@ Bản sao `libsqlite3-sys` 0.40.0 (MIT, rusqlite) nạp qua `[patch.crates-io]` 
 
 Khác bản gốc (chỉ 3 điểm, đánh dấu `tsuscan` trong mã):
 
-1. `Cargo.toml`: thêm build-dependency `sqlite3mc-src = "=206.1.0"` (SQLite3MultipleCiphers 2.6.1, SQLite 3.54.0).
+1. `Cargo.toml`: thêm build-dependency `sqlite3mc-src = "=207.1.0"` (SQLite3MultipleCiphers 2.7.1, SQLite 3.54.1).
 2. `build.rs` nhánh `bundled`: biên dịch `sqlite3mc_amalgamation.c` thay cho `sqlite3/sqlite3.c` (đã xóa khỏi bản
    sao); chỉ bật ChaCha20-Poly1305, `SQLITE_TEMP_STORE=3`, `SQLITE_SECURE_DELETE=1`, `SQLITE_DQS=0`, tắt nạp extension.
 3. Xóa `sqlite3/sqlite3.c`, `sqlcipher/`, `Cargo.lock`, `Cargo.toml.orig`.
