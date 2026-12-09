@@ -135,7 +135,8 @@ Bố cục: `docs/ARCHITECTURE.md` mục 8. Mã: `apps/site` (Astro 7 tĩnh, l�
 - [x] CI tự gắn `scan.tsumind.com` vào dự án Pages (bước deploy, token Pages sẵn có, chạy lại an toàn) - 08/12/2026
 - [x] Job deploy kiểm hạn khoá deploy qua API xác minh Cloudflare (chỉ siêu dữ liệu): hết hạn ⇒ dừng, <= 14 ngày/không hạn ⇒ cảnh báo;
   ghi sổ hạn máy (`so-han.py`) - 09/12/2026
-- [ ] `scan.tsumind.com` trả 200 (CNAME `scan` → `tsuscan.pages.dev` cần DNS Edit: phiên điều phối, phiếu XD-0031) ⇒ phiếu WEB "ra mắt"
+- [x] `scan.tsumind.com` trả 200 (chủ dự án tạo CNAME `scan` → `tsuscan.pages.dev` proxied; Pages `active`, run 48149159520; đủ CSP/HSTS)
+  ⇒ phiếu WEB-0013 "ra mắt" gửi website chính; XD-0031 đề nghị đóng - 09/12/2026
 - [x] Lớp bản sắc `tokens/products/scan.json` (HD-0060, bộ quy ước v13.59.0) ⇒ sync ⇒ website (màu + tiêu đề Lexend tự lưu trữ) và
   app (`tool/gen_tokens.dart` gộp màu nhấn + bo góc `mem` + `TsFont.display`, test `theme_identity_test.dart`) - 08/12/2026
 

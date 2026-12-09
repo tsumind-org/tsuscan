@@ -44,7 +44,8 @@
   (chủ dự án chạy `ruleset-mau.py --ghi --doi-check` 08/12, agent gộp PR #32) - XONG 08/12/2026.
 - [x] **Phiếu DP-0010.tsuscan** (08/12/2026): sync `v13.54.0` (>= 13.50.0); Phase `⏰ Play Console (sau 25/12/2026)` trong PLAN; hồ sơ
   `docs/store/IDENTITY.md` + `docs/store/google-play.md` (không tài khoản, không thu thập dữ liệu). KHÔNG đụng Play Console trước 26/12/2026.
-- [ ] **P11 - Website sản phẩm `scan.tsumind.com`** - ĐÃ LÊN MẠNG `https://tsuscan.pages.dev/` (08/12/2026, PR #36 + #38, deploy CI tầng 0 run
+- [x] **P11 - Website sản phẩm `scan.tsumind.com`** - XONG 09/12/2026: `https://scan.tsumind.com/` trả 200 (Pages `active`, đủ CSP/HSTS/
+  `x-frame-options: DENY`), phiếu WEB-0013 "ra mắt" gửi website chính, XD-0031 đề nghị đóng. Đã lên `https://tsuscan.pages.dev/` (08/12/2026, PR #36 + #38, deploy CI tầng 0 run
   48043818658; chủ dự án đã tạo Environment `production` chỉ `main` + 2 secret + `WEBSITE_DEPLOY=1`). Còn: tên miền `scan.tsumind.com` (gắn domain Pages
   + CNAME) chờ phiên điều phối - phiếu XD-0031 ở bộ quy ước; trả 200 ⇒ gửi phiếu WEB "ra mắt" (website chính đã có thẻ "Sắp có", tsumind PR #535).
   Lớp bản sắc `scan` (sync v13.59.0, PR `chore/sync-v13-59-0`): website nhận màu xanh thép + tiêu đề Lexend 700 tự lưu trữ (preload latin +
@@ -57,7 +58,8 @@
   `DATA_TABLE.md` (XD-0010 mở), còn lại là hồ sơ lịch sử (phiếu/ADR/CHANGELOG) ⇒ không sửa. `tsudev.com` đã 301 → `tsumind.com` (giữ đường
   dẫn); `tsuscan.tsudev.com` chưa từng phân giải ⇒ không cần 301 (phiếu XD-0037 ghi quyết định). PR #43: job deploy kiểm hạn khoá deploy qua
   API xác minh (chỉ siêu dữ liệu) - khoá Pages hết hạn **07/01/2027**, đã ghi sổ hạn máy (nhắc 24/12/2026, `~/so-han-tsumind.ics`);
-  👤 tạo lại khoá trước hạn ⇒ cập nhật secret Environment `production` + `so-han.py them`. Lượt deploy 09/12: domain `status=pending`.
+  👤 tạo lại khoá trước hạn ⇒ cập nhật secret Environment `production` + `so-han.py them`. 09/12: chủ dự án tạo CNAME; lúc đầu `522` tới khi
+  Pages xác minh, chạy lại deploy (run 48149159520) ⇒ `status=active`, `scan.tsumind.com -> 200`.
 - [ ] P9 - Đồng bộ TsuLink trong app (ADR-0013 mục 2.4; chờ màn chung TL3/HD-0005)
 - [ ] P10 - Bản máy tính + máy scan thật
 - [ ] P12 - Phát hành + kênh cài (cần 👤 khóa ký Android)
@@ -68,7 +70,7 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| (trống) - kế tiếp: chờ CNAME `scan` → `tsuscan.pages.dev` (XD-0031, 👤 DNS Edit) ⇒ kiểm 200 + phiếu WEB "ra mắt" | - | - |
+| (trống) - kế tiếp: chạy `.standards/scripts/gh-ra-quet.sh --sau --cong --ghi-nhat-ky` (HD-0061) rồi mở Phase kế theo PLAN; chờ website chính xử lý WEB-0013 | - | - |
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
