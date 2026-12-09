@@ -67,6 +67,10 @@
 - [ ] **👤 Giải mã thử 2 tệp sao lưu khoá ký** (trước bản phát hành đầu, A3): bước giải mã thử chỉ có trong script từ `e277ccc`, sau lúc khoá
   được tạo ⇒ chưa có bằng chứng tệp `.age` mở được. Chủ dự án tự mở cả bản ổ E: và ổ G: trong terminal thật, đối chiếu khoá công khai/vân
   tay đã ghim; agent không làm thay.
+- [ ] **Phiếu HD-0102** (cao, nhận 10/12/2026, gộp vào bản phát hành kế = A3): sync bộ quy ước `13.73.0` (ADR-0030); gỡ Pro gần như chỉ còn
+  `docs/store/IDENTITY.md` dòng Thanh toán; nút "Ủng hộ" (Cài đặt + Giới thiệu, bỏ khi dựng flavor `play`); **modal xác nhận trước mọi lối ra
+  ngoài app** + danh sách trắng ghim trong mã (mục 3.9) - áp luôn cho nút "Cập nhật ngay"/mở cửa hàng của cổng phiên bản A2; website: nút
+  Ủng hộ ⇒ `tsumind.com/ung-ho?app=tsuscan` + phiếu WEB. Phiếu `logs/handover/20261210_HD-0102_go-pro-va-modal-ngoai-app.md`.
 - [ ] **Phase A2-A4 - bản thử nghiệm Android** (ADR-0016, chủ dự án duyệt 09/12/2026: Android trước Windows, Pre-release, agent tạo khoá):
   A2 cổng phiên bản + cập nhật một chạm (chép tsutmylink), A3 `release.yml` + mô hình OCR lên Release, A4 tải về trên website. WEB-0016 có Kết
   quả 09/12/2026: không cần đăng ký (route nâng tự tạo mục `tsuscan/github` ở lần nâng đầu), token nâng `latest` RIÊNG tsuscan cấp ở
