@@ -69,7 +69,7 @@
   tay đã ghim; agent không làm thay.
 - [ ] **Phiếu HD-0102** (cao, nhận 10/12/2026, gộp vào bản phát hành kế = A3): sync bộ quy ước `13.73.0` (ADR-0030); gỡ Pro gần như chỉ còn
   `docs/store/IDENTITY.md` dòng Thanh toán; nút "Ủng hộ" (Cài đặt + Giới thiệu, bỏ khi dựng flavor `play`); **modal xác nhận trước mọi lối ra
-  ngoài app** + danh sách trắng ghim trong mã (mục 3.9) - áp luôn cho nút "Cập nhật ngay"/mở cửa hàng của cổng phiên bản A2; website: nút
+  ngoài app** + danh sách trắng ghim trong mã (mục 3.9); riêng nút "Cập nhật ngay" của modal khoá KHÔNG thêm modal (3.9 điểm 3), chỉ lọc URL qua danh sách trắng; website: nút
   Ủng hộ ⇒ `tsumind.com/ung-ho?app=tsuscan` + phiếu WEB. Phiếu `logs/handover/20261210_HD-0102_go-pro-va-modal-ngoai-app.md`.
 - [ ] **Phase A2-A4 - bản thử nghiệm Android** (ADR-0016, chủ dự án duyệt 09/12/2026: Android trước Windows, Pre-release, agent tạo khoá):
   A2 cổng phiên bản + cập nhật một chạm (chép tsutmylink), A3 `release.yml` + mô hình OCR lên Release, A4 tải về trên website. WEB-0016 có Kết

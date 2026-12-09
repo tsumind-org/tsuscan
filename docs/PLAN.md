@@ -171,7 +171,7 @@ Chép + đổi tên từ tsutmylink (`crates/tmylink-core/src/integrity/*`, `api
 - [x] Đích fuzz cho bộ đọc bản kê và mô tả gói (`verify`, `verify_descriptor`, `Version::parse`) trong `fuzz/`: `version_manifest`
   (40 319 lượt/120 s), `update_descriptor` (25 051 lượt/120 s), 0 lỗi (10/12/2026)
 - [ ] Cầu FRB + Dart (kèm dựng chéo Android của `aws-lc-sys` khi `tsuscan-ffi` nối crate, đo cỡ `.so`): modal khoá bản cũ, huy hiệu vàng/đỏ (mục 2.6, biểu tượng `templates/update-badge/`), modal bản không chính thức,
-  nút "Cập nhật ngay" (mở ngoài app qua modal xác nhận + danh sách trắng - HD-0102, bộ quy ước 3.9), `resume_route`; `test/update_gate_test.dart` (bản cũ thấy modal)
+  nút "Cập nhật ngay" (KHÔNG modal xác nhận - luồng cập nhật một chạm, `PRODUCT_POLICY` 3.9 điểm 3; URL mở trình duyệt/cửa hàng vẫn qua danh sách trắng ghim trong mã - HD-0102), `resume_route`; `test/update_gate_test.dart` (bản cũ thấy modal)
 - [ ] Android: flavor `github`/`play`, `REQUEST_INSTALL_PACKAGES` chỉ `src/github`, Kotlin chọn `arch` + so chứng thư + `PackageInstaller`
   (test JVM); cổng quyền CI tách theo flavor; R8 (`isMinifyEnabled`, quy tắc FRB) - APK release dựng được, có `libtsuscan_ffi.so`
 - [ ] `app-integrity.json` (`platforms: ["android"]`, `install_scope: "sandbox"`, `silent_update: true`, `update_gate`), `network-egress.json`
