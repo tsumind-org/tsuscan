@@ -33,6 +33,9 @@ allow = [
   # hóa SQLite3MC là MIT. Cả hai đều cống hiến/dễ dãi, không ràng buộc. Thêm 19/11/2026 cho P4 (ADR-0009).
   "CC0-1.0",
   "Unlicense",
+  # webpki-root-certs: bộ chứng thư gốc Mozilla (dữ liệu, không phải mã), chỉ dựng cho Android. Dễ dãi: phân phối lại dữ liệu thì kèm
+  # bản giấy phép (ghi ở THIRD-PARTY-NOTICES.md). Thêm 09/12/2026 cho A2 (tsuscan-integrity).
+  "CDLA-Permissive-2.0",
 ]
 confidence-threshold = 0.9
 # Crate của chính repo (publish = false, AGPL-3.0-only) không cần nằm trong danh sách cho phép.
