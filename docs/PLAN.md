@@ -151,9 +151,10 @@ Ngoại lệ thứ tự nền tảng chủ dự án duyệt 09/12/2026: bản th
 - [x] Phiếu HD-0018 chỉ tiếng Việt (PR #51) - 09/12/2026
 - [x] `scripts/tao-khoa-updater.sh` + `scripts/tao-keystore-android.sh` (mẫu tsutmylink, chế độ `--uy-quyen` giữ bản rõ tạm 700/600 ở
   `~/.config/tsumind/tsuscan-ky/`) + `scripts/sao-luu-khoa-ky.sh` (👤 `age -p` ra ổ ngoài rồi xoá bản rõ) - 09/12/2026
-- [ ] 👤 Chạy cả hai (agent chạy `--uy-quyen` bị bộ phân loại quyền chặn 09/12/2026 ⇒ chủ dự án tự chạy trong terminal thật, chế độ
-  thường có `age -p` - không cần bước sao lưu riêng): Environment `release` (chỉ thẻ `v*`, người duyệt), secret `TSUSCAN_UPDATER_KEY`, `TSUSCAN_APK_*`;
-  ghim `data/updater/jwks.json` + `data/android/apk-signing-cert.sha256`; ghi sổ hạn (không hạn - chỉ nhắc sao lưu)
+- [x] 👤 Chạy cả hai (agent chạy `--uy-quyen` bị bộ phân loại quyền chặn ⇒ chủ dự án tự chạy chế độ thường có `age -p`, 09/12/2026;
+  sao lưu `/mnt/e/tsudev-sao-luu/khoa-ky/tsuscan-{apk,updater}-2026.age` + bản chép ổ G:): Environment `release` (chỉ thẻ `v*`, người duyệt), secret `TSUSCAN_UPDATER_KEY`, `TSUSCAN_APK_*`;
+  ghim `data/updater/jwks.json` (`tsuscan-updater-2026`) + `data/android/apk-signing-cert.sha256` (`49dbe734…45b0`); khoá không hạn ⇒
+  không ghi sổ hạn. Ghim vào mã app (`keys.rs`) ở A2
 - [x] Phiếu `WEB-0016` tới website chính (09/12/2026): đăng ký `tsuscan` trong bản kê `versions.json` + token nâng `latest` (Environment `versions`)
 
 Tiêu chí: hai secret có trong Environment `release` (chỉ kiểm tên), vân tay ghim trong repo, không giá trị nào lọt ra log/tệp git.

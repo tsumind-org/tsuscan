@@ -1,1 +1,1 @@
-{"keys":[]}
+{"keys":[{"kty":"OKP","crv":"Ed25519","x":"Dq2MNOe28Coa6vpp455ExOMo1w-QqoDOKByN8Z_ThOI","use":"sig","alg":"EdDSA","kid":"tsuscan-updater-2026"}]}
