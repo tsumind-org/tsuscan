@@ -79,6 +79,7 @@ cd apps/app && flutter test && flutter run -d linux
 | Tên repo `tsuscan` thay vì dạng có tiền tố hệ (`ECOSYSTEM_IDENTITY.md` mục 3) | Theo cách đặt tên mới của hệ (tsufiles, tsucontact, tsuswico), chủ dự án chốt 18/11/2026; `NAMING_CONVENTION.md` mục 3.4 nay đã ghi `tsuscan` | Không cần đề xuất thêm |
 | Logo riêng (cú + tia quét) từ 04/12/2026, chưa có SVG | Chủ dự án giao ảnh raster; vector hoá tự động mất quầng sáng (`assets/brand/README.md` mục 2) | Có tệp vector gốc ⇒ thêm `mark.svg`; đổi logo = thay `assets/brand/source/original/` + `tools/brand/*` |
 | iOS/macOS: giữ mã `ios/`, `macos/` (không dựng), job CI Apple đã gỡ 04/12/2026 | Thứ tự nền tảng tuyệt đối (bộ quy ước ADR-0009 2.4, phiếu UT1/KN5R): Linux, macOS, iOS dừng; Windows chỉ x64 | Không việc iOS/macOS mới; tới GĐ3 hỏi chủ dự án ngày, khôi phục job theo `docs/adr/0012-*.md` mục 3 |
+| Bản thử nghiệm Android trước Windows hoàn thiện (thứ tự tuyệt đối ADR-0009 bộ quy ước) | Chủ dự án duyệt 09/12/2026 - luồng cốt lõi là camera điện thoại (`docs/adr/0016-*.md`) | Bản ổn định Android + Play chờ Windows hoàn thiện (P10); hết lệch khi đó |
 | Giấy phép AGPL-3.0 | Dữ liệu D3, bản phái sinh phải công khai mã | ADR-0004 |
 | Mô hình OCR tải từ `huggingface.co` (E2 chỉ cho GitHub Releases/CDN TsuMIND/cửa hàng) | Có từ P7c (ADR-0011), trước ADR-0008 | Trước bản phát hành đầu tiên: chép lên GitHub Releases của repo, đổi `url`, bỏ khỏi `update_hosts` (ADR-0013 mục 2.2) |
 

@@ -53,7 +53,8 @@ tiếp giữa các thiết bị qua mạng nội bộ (TsuLink) và sao lưu b�
 | P13 | Kiểm định bảo mật + 1.0 | Rà soát mô hình đe dọa, OWASP MASVS-L2, fuzz dài, ZAP cho API/web, đối chiếu Luật Bảo vệ dữ liệu cá nhân, Luật An ninh mạng và chính sách Google Play/Microsoft Store/App Store hiện hành; phát hành 1.0.0 |
 | P14 | Kiểm thử thật đầu-cuối (phiên mới) | Agent điều khiển điện thoại qua adb + trình duyệt Edge/Playwright, chạy từng tính năng theo kịch bản `docs/E2E_SCENARIOS.md` (lập ở P13), ghi lỗi, sửa triệt để, lặp tới khi sạch |
 
-Thứ tự phụ thuộc: P0 → P1 → P2 → P3 → P4 → P5 → P6 → P7 → SYN1 → S1 → P8 → **P11** → P9 → P10 → DP-0003 → P12 → P13 → P14.
+Thứ tự phụ thuộc: P0 → P1 → P2 → P3 → P4 → P5 → P6 → P7 → SYN1 → S1 → P8 → **P11** → **A1 → A2 → A3 → A4** (bản thử nghiệm Android,
+ADR-0016) → P10 → P9 → DP-0003 (phần Windows) → P12 → P13 → P14.
 
 > 05/12/2026 - chủ dự án duyệt: website (P11) làm NGAY sau P8, trước P9/P10, cho đúng thứ tự tuyệt đối Website → Windows →
 > Android (bộ quy ước ADR-0009, `PRODUCT_POLICY.md` 5.1). Dựng + kiểm đủ trong repo không cần token; chỉ bước đưa lên mạng chờ
@@ -141,6 +142,60 @@ Bố cục: `docs/ARCHITECTURE.md` mục 8. Mã: `apps/site` (Astro 7 tĩnh, l�
   app (`tool/gen_tokens.dart` gộp màu nhấn + bo góc `mem` + `TsFont.display`, test `theme_identity_test.dart`) - 08/12/2026
 
 Tiêu chí: mọi cổng `website.yml` xanh; trang production trả 200; `/privacy/` khớp `docs/store/IDENTITY.md` mục 3.
+
+## Phase A1 - Khoá ký + Environment `release` (ADR-0016)
+
+Ngoại lệ thứ tự nền tảng chủ dự án duyệt 09/12/2026: bản thử nghiệm Android trước Windows. Chủ dự án ủy quyền agent tạo hai khoá.
+
+- [x] ADR-0016 + PLAN (A1-A4) + AGENTS B.4 + phiếu `XD` báo bộ quy ước - 09/12/2026
+- [x] Phiếu HD-0018 chỉ tiếng Việt (PR #51) - 09/12/2026
+- [x] `scripts/tao-khoa-updater.sh` + `scripts/tao-keystore-android.sh` (mẫu tsutmylink, chế độ `--uy-quyen` giữ bản rõ tạm 700/600 ở
+  `~/.config/tsumind/tsuscan-ky/`) + `scripts/sao-luu-khoa-ky.sh` (👤 `age -p` ra ổ ngoài rồi xoá bản rõ) - 09/12/2026
+- [x] 👤 Chạy cả hai (agent chạy `--uy-quyen` bị bộ phân loại quyền chặn ⇒ chủ dự án tự chạy chế độ thường có `age -p`, 09/12/2026;
+  sao lưu `/mnt/e/tsudev-sao-luu/khoa-ky/tsuscan-{apk,updater}-2026.age` + bản chép ổ G:): Environment `release` (chỉ thẻ `v*`, người duyệt), secret `TSUSCAN_UPDATER_KEY`, `TSUSCAN_APK_*`; <!-- TMNC-EXCEPTION: tên thư mục sao lưu thật trên ổ E: -->
+  ghim `data/updater/jwks.json` (`tsuscan-updater-2026`) + `data/android/apk-signing-cert.sha256` (`49dbe734…45b0`); khoá không hạn ⇒
+  không ghi sổ hạn. Ghim vào mã app (`keys.rs`) ở A2
+- [x] Phiếu `WEB-0016` tới website chính (09/12/2026): đăng ký `tsuscan` trong bản kê `versions.json` + token nâng `latest` (Environment `versions`)
+
+Tiêu chí: hai secret có trong Environment `release` (chỉ kiểm tên), vân tay ghim trong repo, không giá trị nào lọt ra log/tệp git.
+
+## Phase A2 - Cổng phiên bản + cập nhật một chạm Android (DP-0003 phần Android)
+
+Chép + đổi tên từ tsutmylink (`crates/tmylink-core/src/integrity/*`, `api/integrity.rs`, `services/update_gate.dart`,
+`features/update/*`, Kotlin `PackageInstaller`) - giữ nguyên mọi bước kiểm, không rút gọn.
+
+- [ ] Crate `tsuscan-integrity` (hoặc mô-đun trong `tsuscan-ffi`): bản kê + `.sig` (JWS tách, Ed25519 `verify_strict`, khoá ghim
+  `tsu-versions-2026` + `2026b`), giới hạn cỡ, cửa sổ 7 ngày, chống phát lại, đệm; mô tả gói + `.sig` khoá updater; tải có giới hạn,
+  chuyển hướng chỉ tới `github.com`/`objects.githubusercontent.com`; test (a)-(f) mục 2.7 + `integrity.rs`
+- [ ] Cầu FRB + Dart: modal khoá bản cũ, huy hiệu vàng/đỏ (mục 2.6, biểu tượng `templates/update-badge/`), modal bản không chính thức,
+  nút "Cập nhật ngay", `resume_route`; `test/update_gate_test.dart` (bản cũ thấy modal)
+- [ ] Android: flavor `github`/`play`, `REQUEST_INSTALL_PACKAGES` chỉ `src/github`, Kotlin chọn `arch` + so chứng thư + `PackageInstaller`
+  (test JVM); cổng quyền CI tách theo flavor; R8 (`isMinifyEnabled`, quy tắc FRB) - APK release dựng được, có `libtsuscan_ffi.so`
+- [ ] `app-integrity.json` (`platforms: ["android"]`, `install_scope: "sandbox"`, `silent_update: true`, `update_gate`), `network-egress.json`
+  thêm E1 bản kê + E2 Release; phiếu rà soát `docs/security-reviews/<ngày>-a2-cong-phien-ban.md`
+
+Tiêu chí: `cargo test`, `flutter test`, cổng 5e/5f ĐẠT; "Bản cũ mở lên có thấy yêu cầu cập nhật không?" - có, kèm test.
+
+## Phase A3 - Workflow phát hành Android + mô hình OCR lên Release
+
+- [ ] `release.yml`: thẻ `v*` ⇒ kiểm thẻ/`versionCode` ⇒ test cổng ⇒ dựng 2 APK không bí mật ⇒ job ký (Environment `release`, `apksigner`
+  v2+v3, đối chiếu vân tay ghim, ký mô tả gói) ⇒ SBOM + `attest-build-provenance` ⇒ Release NHÁP (Pre-release khi `-beta`) + VirusTotal
+  dùng chung ⇒ sạch mới công bố; không `cache: gradle` ở job phát hành
+- [ ] `kenh-phat-hanh.yml` (nâng `latest` kênh `github` khi công bố bản ổn định; chờ token từ phiếu WEB)
+- [ ] Mô hình OCR: Release `models-v1` (tải từ HF một lần, kiểm sha256 manifest), đổi `url`, bỏ `huggingface.co` khỏi `update_hosts`;
+  `model_download.dart` chỉ chuyển hướng trong danh sách máy đã khai + test
+- [ ] Giấy phép OFL phông (Inter, Lexend) đăng ký `LicenseRegistry`
+
+Tiêu chí: Release thử `v26.12.DDNN-beta.1` công bố, 2 APK ký đúng vân tay, VirusTotal sạch, chứng thực nguồn gốc kiểm được bằng `gh attestation verify`.
+
+## Phase A4 - Tải về trên website + cài thật trên điện thoại
+
+- [ ] `apps/site`: khối Tải về - nút APK arm64 (+ universal), dung lượng, SHA-256, vân tay chứng thư, hướng dẫn "cho phép cài từ nguồn này",
+  nhãn "Bản thử nghiệm"; nhật ký phiên bản; `/privacy/` thêm E1/E2 (kiểm bản kê, tải bản cập nhật)
+- [ ] Phiếu `WEB` tới website chính (trạng thái nền tảng Android: thử nghiệm)
+- [ ] 👤 cắm điện thoại: cài từ website, chạy P7a/P7b/P7c (phiếu `20261124-08`), thử "Cập nhật ngay" khi có `-beta.2`
+
+Tiêu chí: tải APK từ `scan.tsumind.com` cài được trên Galaxy M32, mở kho, chụp + OCR chạy.
 
 ## Phase ⏰ Play Console (sau 25/12/2026) - phiếu `DP-0010.tsuscan`
 
