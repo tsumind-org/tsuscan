@@ -70,10 +70,15 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| (trống) - kế tiếp: chạy `.standards/scripts/gh-ra-quet.sh --sau --cong --ghi-nhat-ky` (HD-0061) rồi mở Phase kế theo PLAN; chờ website chính xử lý WEB-0013 | - | - |
+| (trống) - Phase ⏰ Play Console chưa được mở (KHÔNG đụng Play Console trước 26/12/2026); kế tiếp: chọn việc không bị chặn trong hàng đợi (PR `sqlite3mc-src` 207, HD-0018 chỉ tiếng Việt) hoặc P10; chờ website chính xử lý WEB-0013 | - | - |
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 09/12/2026 - Đồng bộ bộ quy ước v13.59.0 → **v13.68.1** (nhánh `chore/sync-v13-68-1`: HD-0061 rà sâu 3 ngày, XD-0035 danh tính commit,
+  XD-0034 trần BranchProtection, KN-0043 cache Gradle). Lần rà sâu đầu tiên (`logs/RA_QUET.md`): 2 vi phạm - (1) tsuguard dương tính giả
+  `kTestBackupPhrase` (cụm GIẢ trong `apps/app/test/support.dart`) ⇒ ngoại lệ hẹp luật + đường dẫn trong `.tsuguard.toml`, quét lại 0;
+  (2) Scorecard CodeReviewID #36 = 25/30 changeset có duyệt (PR #17-#21 trước 05/12 chưa duyệt) ⇒ tự hết sau 5 PR có duyệt nữa, KHÔNG
+  dismiss. BranchProtectionID #33 nay chỉ báo (XD-0034). Chỉ báo: 6 phiếu `logs/handover` MỞ > 7 ngày (PRO1, 08_p7a, UI2, TM7, DL1, TM7XR).
 - 08/12/2026 - P11 website `scan.tsumind.com` (nhánh `feat/p11-website`): `apps/site` Astro 7 - trang chủ 9 khối theo ARCHITECTURE mục 8 (hero
   trước/sau: ảnh hợp đồng GIẢ sinh bằng `scripts/tao-anh-mau.mjs`, ảnh "sau" do `target/debug/tsuscan scan -f shadow` tạo, lớp chữ SVG chọn được;
   tìm thử không dấu; thẻ tình huống ARIA; sơ đồ riêng tư), `/privacy/` `/terms/` `/bao-mat/` `/nhat-ky/` 404; `website.yml` (deploy chỉ khi

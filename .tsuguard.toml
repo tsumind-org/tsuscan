@@ -19,3 +19,10 @@ reason = "mã nguồn bên thứ ba chép nguyên bản"
 rule = "tsuguard-generic-password"
 path = '''^crates/tsuscan-doc/examples/doc_probe\.rs$'''
 reason = "mật khẩu mẫu trong ví dụ thử mã hoá PDF"
+
+# Cụm mở tệp sao lưu GIẢ `kTestBackupPhrase` của test widget P8 (chỉ dùng với FakeBackup, không mở tệp thật nào) -
+# phát hiện ở lần rà sâu 09/12/2026 (HD-0061).
+[[allow]]
+rule = "tsuguard-generic-password"
+path = '''^apps/app/test/support\.dart$'''
+reason = "cụm mật khẩu giả trong test widget"
