@@ -20,7 +20,7 @@ bm="$HOME/.config/tsumind/tsuscan-ky"
 ls -l "$bm"
 
 while :; do
-  read -r -p "Đường dẫn tệp sao lưu .age (tuyệt đối, NGOÀI repo, nên là ổ rời; vd /mnt/e/tsudev-sao-luu/tsuscan-ky-2026.age): " tep
+  read -r -p "Đường dẫn tệp sao lưu .age (tuyệt đối, NGOÀI repo, nên là ổ rời; vd /mnt/e/sao-luu/tsuscan-ky-2026.age): " tep
   [[ "$tep" == /*.age && ! -e "$tep" && "$tep" != "$PWD"/* ]] && break
   echo "Cần đường dẫn tuyệt đối, đuôi .age, chưa tồn tại, ngoài repo."
 done
