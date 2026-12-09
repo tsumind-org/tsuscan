@@ -1,7 +1,7 @@
 # PHIẾU - TM7XR: đồng bộ bộ quy ước v10.10.0 (cổng check-naming hết fail-open, chữ hợp đồng TsuMIND)
 
 - **Mã phiếu**: 20261201-TM7XR - **Từ**: phiên điều phối `tsumind-standards` (01/12/2026) - **Đến**: phiên repo `tsuscan`
-- **Trạng thái**: MỞ - **Gốc**: phiếu `20261201-TM7X` ở `tsumind-standards`; CHANGELOG 10.10.0
+- **Trạng thái**: HOÀN THÀNH (09/12/2026) - **Gốc**: phiếu `20261201-TM7X` ở `tsumind-standards`; CHANGELOG 10.10.0
 - **Điều kiện bắt đầu**: PR v10.10.0 của `tsumind-standards` đã merge + có tag (trước đó chỉ đọc, không đồng bộ)
 
 ## 1. Việc chung
@@ -22,4 +22,7 @@ Check bắt buộc: `Quy ước tsudev`.
 
 ## 3. Kết quả (phiên repo điền)
 
--
+- **09/12/2026 - agent-scan**: (1) bộ quy ước nay v13.68.1 (PR #47) - `check-naming.sh` thoát 0 với `NAMING_LEGACY=full NAMING_STRICT=1`,
+  không cảnh báo mẫu sai cú pháp; (2) chữ hợp đồng/gói đổi trong HD-0007 (PR #26); (3) check bắt buộc đã đổi `Quy ước tsudev` →
+  `Quy ước TsuMIND` (chủ dự án chạy `ruleset-mau.py --ghi --doi-check` 08/12, PR #32); ruleset `main` hiện đòi `Quy ước TsuMIND`,
+  `Quét lộ bí mật (gitleaks)`, `Lõi Rust (crates)`, `AI trên máy (tsuscan-ml)` (kiểm qua API 09/12).

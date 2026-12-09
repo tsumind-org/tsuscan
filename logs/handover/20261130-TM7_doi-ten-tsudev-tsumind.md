@@ -3,7 +3,7 @@
 - **Mã phiếu**: 20261130-TM7-tsuscan
 - **Từ**: phiên điều phối `tsudev-standards` (lane B `TM-B-phieu-repo`, phiếu gốc `20261130-TM7R`) - **Đến**: phiên agent của repo `tsuscan`
 - **Thời điểm**: 02:41 30/11/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: HOÀN THÀNH (09/12/2026)
 - **Phiên bản phiếu**: 3 (30/11/2026, theo D-14..D-18; thay bản 1-2 cùng ngày)
 - **Nhánh git**: tự tạo `chore/tm7-doi-ten-tsumind` từ `main` (một PR riêng, không trộn tính năng)
 
@@ -129,7 +129,13 @@ Phân loại repo: **sản phẩm**.
 ## 7. Kết quả xử lý (agent repo `tsuscan` điền)
 
 - B11 (30/11/2026, phiên điều phối projects-40): URL `tsudev-org` -> `tsumind-org` - tsuscan#13 (ghim lại v4.2.0 - nâng major là B0). Dòng còn lại là chủ đích (lịch sử, danh tính ký bản cũ, tên cũ bất khả xâm phạm). Các mục B khác: phiên repo tự làm.
--
+- **09/12/2026 - agent-scan (rà sâu HD-0061, kiểm chứng lại)**: xong qua PR #13 (`821cbcf`) và phiếu HD-0007 (PR #26 squash `1d69430`,
+  gồm TM7/TM7XR/DL1/TMD1): văn bản/định danh/tài sản thương hiệu TsuMIND; định danh app `com.tsumind.tsuscan` (Android, Linux, macOS),
+  Windows `CompanyName` = `TsuMIND`, `ProductName` = `TsuScan` - đổi TRƯỚC bản phát hành đầu nên không cần bước chuyển dữ liệu; CI chạy
+  `NAMING_LEGACY=full NAMING_STRICT=1 .standards/scripts/check-naming.sh` (thoát 0 lúc kiểm). Ngoại lệ còn lại đều có `TMNC-EXCEPTION`/
+  `allowlist-legacy.txt`: khoá `tsudev.pagesize` (hợp đồng `DATA_TABLE.md`, chờ XD-0010 ở bộ quy ước), khoá đọc ngược `tsudev-theme` của
+  website, chữ in trong ảnh đo OCR. B9: website `scan.tsumind.com`; `tsudev.com` 301 → `tsumind.com` (XD-0037). B10 updater, B12 phần
+  chờ: không áp dụng (chưa phát hành; P12 dựng kênh mới trên tên TsuMIND từ đầu).
 
 ---
 

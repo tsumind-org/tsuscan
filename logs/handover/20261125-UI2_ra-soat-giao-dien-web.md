@@ -2,7 +2,7 @@
 
 - **Mã phiếu**: 20261125-UI2 (phiếu con của `~/projects/logs/handover/20261125-UI2_ra-soat-giao-dien-web-toan-he.md`)
 - **Từ**: chủ dự án (25/11/2026), phát bởi phiên `tsudev-3e` - **Đến**: agent của repo `tsuscan`
-- **Trạng thái**: MỞ
+- **Trạng thái**: HOÀN THÀNH (09/12/2026)
 - **Phạm vi**: A + B (thuộc hệ sinh thái TsuDEV)
 - **Ủy quyền**: chủ dự án cho agent TỰ MỞ TRÌNH DUYỆT (Playwright/Chromium headless) để rà website của repo này.
 
@@ -20,3 +20,10 @@
 ## Kết quả xử lý
 
 - 25/11/2026 - tsudev-3e: mở phiếu.
+- **09/12/2026 - agent-scan**: phiếu mở khi repo chưa có trang web; website `scan.tsumind.com` dựng ở P11 (08-09/12, PR #36/#38/#41) đã
+  làm theo phần A/B và có cổng tự động thay cho rà tay. Ba nguyên nhân "trang nhúng khi Ctrl+F5": (1) không có fade-in nội dung ở màn đầu -
+  chỉ lớp SVG trang trí `.do-mep` (`aria-hidden`) và tia quét đổi opacity/transform, nằm trong `prefers-reduced-motion: no-preference`,
+  không gây dịch bố cục; (2) font Inter/Lexend tự lưu trữ, preload nét latin + vietnamese, `font-display: swap`; (3) không có
+  scroll-reveal (`IntersectionObserver`). Đo lại trên bản dựng hiện tại 09/12: `check-perf` 6 trang CLS 0,000, LCP 1,3-2,2 s, JS <= 4,6 KB
+  gzip; `check-bo-cuc` 6 trang x 8 khổ x 2 chế độ màu 0 lỗi; `check-a11y` 6 trang x 2 chế độ màu 0 lỗi; cổng theme + bản chạy thử chạy
+  trong CI `website.yml`. Phần B (màu/font): dùng lớp bản sắc `scan` từ bộ quy ước v13.59.0, không tự đổi hex.

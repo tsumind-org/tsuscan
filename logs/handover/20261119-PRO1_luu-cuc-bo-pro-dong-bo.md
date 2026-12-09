@@ -3,8 +3,7 @@
 - **Mã phiếu**: 20261119-PRO1 (phiếu con)
 - **Từ**: agent-qulythuchi (phiên `qulythuchi-b2`), 19/11/2026, theo yêu cầu trực tiếp của chủ dự án
 - **Đến**: phiên kế tiếp của repo `tsuscan`
-- **Trạng thái**: MỞ - chưa viết mã trước khi tsudev-standards v3.9.0 (PRO-A) phát hành; phần nào cần máy chủ quyền lợi
-  thì chờ PRO-B
+- **Trạng thái**: KHÔNG LÀM - bị thay thế (09/12/2026), xem mục 4
 - **Phiếu gốc (ĐỌC TRƯỚC)**: `~/projects/logs/handover/20261119-PRO1_ke-hoach-luu-cuc-bo-pro-dong-bo-toan-he.md` - mục 1 (yêu cầu nguyên văn tóm tắt), 2 (nguyên tắc N1-N8), 3 (thông báo nhiều
   thiết bị, chu kỳ 30 ngày), 5 (khung việc mỗi repo), 7 (nghiệm thu), 8 (câu hỏi 👤). Phiếu này THAY hàng T7 của
   `~/projects/logs/handover/20261119-01_ke-hoach-toan-he-v3.8.0.md` cho repo này.
@@ -43,3 +42,13 @@ Làm được NGAY (không phụ thuộc PRO-B/PRO-D): kiểm kê, ADR, màn Pro
 trong test), tắt mọi đường gửi dữ liệu người dùng lên mạng ở bản miễn phí. Thứ tự toàn hệ: phiếu gốc mục 9.5.
 
 Q2: chưa có người dùng thật ⇒ không cần ân hạn; gate `402 pro_required` ở máy chủ khi PRO-B có.
+
+## 6. Kết quả (09/12/2026 - agent-scan)
+
+- **KHÔNG LÀM theo khung của phiếu này - đã bị thay thế**: mô hình ở mục 1-5 (gói tháng/năm, JWS quyền lợi từ máy chủ, HTTP 402, dịch vụ
+  đồng bộ dùng chung `tsusync`, đồng bộ/sao lưu ĐÁM MÂY là Pro) trái với các quyết định đến sau: bộ quy ước ADR-0008 (dữ liệu tuyệt đối ở
+  thiết bị, không tài khoản), ADR-0013 của repo (bỏ `services/sync-api`; đồng bộ chỉ TsuLink trong mạng nội bộ + `.tsubak`).
+- Việc Pro còn lại làm theo hợp đồng HIỆN HÀNH `PRODUCT_POLICY.md` mục 3 + 7: một gói "TsuMIND Pro" chung, kỳ 1 năm không tự gia hạn,
+  quyền lợi qua cửa hàng hoặc `.tsulic`, không tài khoản; màn Pro/Ủng hộ với điều khoản nguyên văn. Đã nằm trong hàng đợi STATE (cụm
+  LG4 + PRO3 + QR1 + MH1); mở Phase riêng khi tới lượt, không theo phiếu này.
+- Mục "tắt mọi đường gửi dữ liệu người dùng lên mạng" đã xong qua Phase SYN1 (`network-egress.json`, cổng 5f).

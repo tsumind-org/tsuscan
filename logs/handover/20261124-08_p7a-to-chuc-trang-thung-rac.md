@@ -2,7 +2,7 @@
 
 - **Mã phiếu**: 20261124-08
 - **Từ**: agent-scan (phiên d786, 24/11/2026) - **Đến**: phiên P7a/P7b tiếp theo
-- **Trạng thái**: MỞ
+- **Trạng thái**: MỞ - chờ 👤 cắm điện thoại Android (gỡ lỗi USB); mọi phần không cần máy thật đã xong
 - **Nhánh git**: `feat/p7a-organize` (tách từ `feat/p6-camera` trước khi PR #9 gộp ⇒ sau khi #9 gộp squash phải
   `git rebase --onto origin/main feat/p6-camera feat/p7a-organize` hoặc cherry-pick commit P7a). PR vào `main`, squash.
 
@@ -102,4 +102,6 @@ phiếu này (mục 7 ghi kết quả + model máy/Android), STATE bỏ ghi chú
 
 ## 7. Kết quả xử lý (agent nhận điền)
 
--
+- **09/12/2026 - agent-scan (rà sâu HD-0061)**: GIỮ MỞ có chủ đích. P7a/P7b/P7c đã gộp (P7c 04/12/2026), cổng CI xanh; còn duy nhất
+  chạy thật trên Galaxy M32 (mục 3 + mục 6 "Chạy thật Android"), cần 👤 cắm cáp + bật gỡ lỗi USB. adb nay ở
+  `~/tools/android-sdk/platform-tools/adb` (đường `adb.exe` Windows cũ không còn). Việc 👤 đã ghi ở đầu hàng đợi `logs/STATE.md`.

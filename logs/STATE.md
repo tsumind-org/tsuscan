@@ -76,6 +76,10 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 09/12/2026 - Rà sâu lần 2 (HD-0061, `logs/RA_QUET.md`): 2 → 1 vi phạm. tsuguard 0; Scorecard CodeReviewID #36 lên 28/30 (cần thêm
+  2 PR có duyệt ⇒ tự đóng, không dismiss). Đóng 5 phiếu cũ sau khi kiểm chứng: TM7, TM7XR, DL1 (HOÀN THÀNH qua HD-0007/PR #26, #32,
+  #47), UI2 (HOÀN THÀNH - cổng perf CLS 0,000/bố cục/a11y 0 lỗi trên website P11), PRO1 (KHÔNG LÀM - bị ADR-0008 + ADR-0013 thay;
+  Pro theo `PRODUCT_POLICY.md` mục 3, 7). Giữ mở có chủ đích: `20261124-08_p7a` chờ 👤 cắm điện thoại.
 - 09/12/2026 - Đồng bộ bộ quy ước v13.59.0 → **v13.68.1** (nhánh `chore/sync-v13-68-1`: HD-0061 rà sâu 3 ngày, XD-0035 danh tính commit,
   XD-0034 trần BranchProtection, KN-0043 cache Gradle). Lần rà sâu đầu tiên (`logs/RA_QUET.md`): 2 vi phạm - (1) tsuguard dương tính giả
   `kTestBackupPhrase` (cụm GIẢ trong `apps/app/test/support.dart`) ⇒ ngoại lệ hẹp luật + đường dẫn trong `.tsuguard.toml`, quét lại 0;
