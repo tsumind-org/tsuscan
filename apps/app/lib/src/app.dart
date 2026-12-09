@@ -78,16 +78,16 @@ class _TsuScanAppState extends State<TsuScanApp> {
         theme: buildTheme(Brightness.light),
         darkTheme: buildTheme(Brightness.dark),
         themeMode: widget.settings.theme.mode,
-        locale: widget.settings.locale,
-        supportedLocales: SettingsStore.supportedLocales,
+        // Chỉ tiếng Việt (ADR-0021 bộ quy ước): luôn `vi` kể cả khi hệ thống là `en`, lựa chọn cũ `en` đã lưu bị bỏ qua.
+        locale: kAppLocale,
+        supportedLocales: const [kAppLocale],
         localizationsDelegates: const [
           AppLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        // Chưa chọn ngôn ngữ ⇒ theo hệ điều hành; ngôn ngữ chưa hỗ trợ ⇒ en (PRODUCT_POLICY.md mục 1, phiếu T3).
-        localeResolutionCallback: (locale, _) => resolveAppLocale(locale),
+        localeResolutionCallback: (_, _) => kAppLocale,
         // AppScope + màn khóa đặt TRÊN Navigator gốc: route toàn màn hình (camera, duyệt trang) và hộp thoại cũng
         // thấy AppScope, và màn khóa che được cả chúng (trước P6 màn khóa nằm trong route `home` ⇒ hộp thoại đang mở
         // vẫn hiện đè lên màn khóa).
@@ -127,8 +127,8 @@ class _TsuScanAppState extends State<TsuScanApp> {
   }
 }
 
-/// Ngôn ngữ app từ ngôn ngữ hệ điều hành: vi/en giữ nguyên, còn lại ⇒ en.
-Locale resolveAppLocale(Locale? system) => system?.languageCode == 'vi' ? const Locale('vi') : const Locale('en');
+/// Ngôn ngữ duy nhất của app (ADR-0021 bộ quy ước, `PRODUCT_POLICY.md` mục 1.4).
+const kAppLocale = Locale('vi');
 
 class _Ready extends StatelessWidget {
   const _Ready({required this.repository});

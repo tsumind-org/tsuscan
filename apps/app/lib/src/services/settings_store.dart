@@ -3,32 +3,26 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../ui/theme/app_theme.dart';
 
-/// Cài đặt không bí mật (giao diện, ngôn ngữ, bật khóa app). Lưu bằng SharedPreferences.
+/// Cài đặt không bí mật (giao diện, bật khóa app). Lưu bằng SharedPreferences.
 class SettingsStore extends ChangeNotifier {
   SettingsStore(this._prefs)
     : _theme = ThemeChoice.parse(_prefs.getString(_kTheme)),
-      _localeCode = _prefs.getString(_kLocale),
       _lockEnabled = _prefs.getBool(_kLock) ?? false,
       _biometricEnabled = _prefs.getBool(_kBiometric) ?? false;
 
   static const _kTheme = 'theme';
-  static const _kLocale = 'locale';
   static const _kLock = 'app_lock';
   static const _kBiometric = 'app_lock_biometric';
   static const _kScanMode = 'scan_mode';
   static const _kAutoOcr = 'ocr_auto';
-  static const supportedLocales = [Locale('vi'), Locale('en')];
 
   final SharedPreferences _prefs;
   ThemeChoice _theme;
-  String? _localeCode;
   bool _lockEnabled;
   bool _biometricEnabled;
 
   ThemeChoice get theme => _theme;
 
-  /// `null` = theo hệ thống.
-  Locale? get locale => _localeCode == null ? null : Locale(_localeCode!);
   bool get lockEnabled => _lockEnabled;
   bool get biometricEnabled => _biometricEnabled;
 
@@ -64,16 +58,6 @@ class SettingsStore extends ChangeNotifier {
     _theme = v;
     notifyListeners();
     await _prefs.setString(_kTheme, v.name);
-  }
-
-  Future<void> setLocale(Locale? v) async {
-    _localeCode = v?.languageCode;
-    notifyListeners();
-    if (v == null) {
-      await _prefs.remove(_kLocale);
-    } else {
-      await _prefs.setString(_kLocale, v.languageCode);
-    }
   }
 
   Future<void> setLockEnabled(bool v) async {

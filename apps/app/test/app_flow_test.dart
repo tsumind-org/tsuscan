@@ -49,14 +49,12 @@ void main() {
     expect(find.textContaining('Căn cước', findRichText: true), findsOneWidget);
   });
 
-  testWidgets('đổi ngôn ngữ sang English cập nhật thanh điều hướng ngay', (tester) async {
+  testWidgets('Cài đặt không còn mục chọn ngôn ngữ (ADR-0021 bộ quy ước)', (tester) async {
     await pumpApp(tester);
     await tester.tap(find.text('Cài đặt').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('English'));
-    await tester.pumpAndSettle();
-    expect(find.text('Settings'), findsWidgets);
-    expect(find.text('Documents'), findsOneWidget);
+    expect(find.text('Ngôn ngữ'), findsNothing);
+    expect(find.text('English'), findsNothing);
   });
 
   testWidgets('bật khóa PIN: khóa lại thì phải nhập đúng PIN mới vào được', (tester) async {

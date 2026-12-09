@@ -204,7 +204,7 @@ void main() {
         child: MaterialApp(
           locale: const Locale('vi'),
           theme: buildTheme(Brightness.light),
-          supportedLocales: const [Locale('vi'), Locale('en')],
+          supportedLocales: const [Locale('vi')],
           localizationsDelegates: const [
             AppLocalizations.delegate,
             GlobalMaterialLocalizations.delegate,

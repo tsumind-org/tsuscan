@@ -232,12 +232,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsThemeSystem => 'Hệ thống';
 
   @override
-  String get settingsLanguage => 'Ngôn ngữ';
-
-  @override
-  String get settingsLanguageSystem => 'Theo hệ thống';
-
-  @override
   String get settingsSecurity => 'Bảo mật';
 
   @override

@@ -34,7 +34,7 @@
 - [ ] **👤/điều phối - 2 cảnh báo Scorecard THẬT** (#33 Branch-Protection, #36 Code-Review): ruleset `main` chưa bắt buộc người duyệt,
   chưa áp cho admin, chưa bỏ duyệt cũ khi có commit mới. Sửa ruleset là hạ tầng nhạy (phiên điều phối) - KHÔNG bỏ qua cảnh báo. Từ
   05/12 mọi PR đều có lượt Approve qua `duyet-pr.py` nên Code-Review sẽ tự lên điểm.
-- [ ] **Phiếu HD-0018** (lần phát hành kế; từ nay chuỗi mới chỉ `vi`): gỡ EN, PR riêng `refactor(i18n): chỉ giữ tiếng Việt (ADR-0021)`.
+- [x] **Phiếu HD-0018** (09/12/2026, nhánh `refactor/hd-0018-chi-tieng-viet`): gỡ EN, chỉ `vi`, bỏ mục Ngôn ngữ; 78 test đạt.
 - [ ] **Phiếu HD-0030** (thấp, cùng P9): `TsuLinkAccessControl` khi nối `tsulink` >= 0.12.0 - không bắt buộc.
 - [ ] **Phiếu tồn đọng** (nhận 02/12/2026, thứ tự đề xuất): (1) SEC3 + GH1 rà soát/dọn repo; (2) TM7 + TM7XR + DL1 + TMD1
   đổi tên TsuMIND (định danh `com.tsudev.tsuscan` chưa phát hành ⇒ đổi trước bản công khai đầu tiên, theo `TSUMIND_MIGRATION.md`

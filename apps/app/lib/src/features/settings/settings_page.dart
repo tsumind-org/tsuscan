@@ -110,18 +110,6 @@ class _SettingsPageState extends State<SettingsPage> {
                     onSelectionChanged: (v) => s.setTheme(v.first),
                   ),
                 ),
-                section(l.settingsLanguage),
-                RadioGroup<String>(
-                  groupValue: s.locale?.languageCode ?? '',
-                  onChanged: (v) => s.setLocale(v == null || v.isEmpty ? null : Locale(v)),
-                  child: Column(
-                    children: [
-                      RadioListTile(value: '', title: Text(l.settingsLanguageSystem)),
-                      const RadioListTile(value: 'vi', title: Text('Tiếng Việt')),
-                      const RadioListTile(value: 'en', title: Text('English')),
-                    ],
-                  ),
-                ),
                 ListTile(
                   leading: const Icon(Icons.draw_outlined),
                   title: Text(l.signaturesTitle),

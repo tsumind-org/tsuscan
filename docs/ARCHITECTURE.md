@@ -4,7 +4,7 @@
 
 ```
 ┌──────────────────────── apps/app (Flutter: Android · iOS · Windows · macOS · Linux · Web) ────────────────────────┐
-│ Giao diện, i18n vi/en, điều hướng, camera (plugin), kho bí mật HĐH, sinh trắc, chia sẻ, in                        │
+│ Giao diện (chỉ vi), điều hướng, camera (plugin), kho bí mật HĐH, sinh trắc, chia sẻ, in                          │
 └───────────────┬───────────────────────────────────────────────────────────────────────────────┬──────────────────┘
                 │ flutter_rust_bridge (FFI; web: WASM)                                           │ mTLS 1.3 ghim vân tay,
 ┌───────────────▼───────────────────── crates/ (Rust, dùng chung mọi nền tảng) ─────────┐  │ chỉ mạng nội bộ (E4)
