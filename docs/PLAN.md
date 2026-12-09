@@ -168,9 +168,9 @@ Chép + đổi tên từ tsutmylink (`crates/tmylink-core/src/integrity/*`, `api
   `tsu-versions-2026` + `2026b`), giới hạn cỡ, cửa sổ 7 ngày, chống phát lại, đệm; mô tả gói + `.sig` khoá updater; tải có giới hạn,
   chuyển hướng chỉ tới `github.com`/`objects.githubusercontent.com`; test (a)-(f) mục 2.7 + `integrity.rs`
   (09/12/2026; TLS `aws-lc-rs` + X25519MLKEM768 như tsulink ADR-0009, không `ring`)
-- [ ] Đích fuzz cho bộ đọc bản kê và mô tả gói (`verify`, `verify_descriptor`, `Version::parse`) trong `fuzz/`; dựng chéo Android của
-  `aws-lc-sys` khi `tsuscan-ffi` nối crate, đo cỡ `.so`
-- [ ] Cầu FRB + Dart: modal khoá bản cũ, huy hiệu vàng/đỏ (mục 2.6, biểu tượng `templates/update-badge/`), modal bản không chính thức,
+- [x] Đích fuzz cho bộ đọc bản kê và mô tả gói (`verify`, `verify_descriptor`, `Version::parse`) trong `fuzz/`: `version_manifest`
+  (40 319 lượt/120 s), `update_descriptor` (25 051 lượt/120 s), 0 lỗi (10/12/2026)
+- [ ] Cầu FRB + Dart (kèm dựng chéo Android của `aws-lc-sys` khi `tsuscan-ffi` nối crate, đo cỡ `.so`): modal khoá bản cũ, huy hiệu vàng/đỏ (mục 2.6, biểu tượng `templates/update-badge/`), modal bản không chính thức,
   nút "Cập nhật ngay", `resume_route`; `test/update_gate_test.dart` (bản cũ thấy modal)
 - [ ] Android: flavor `github`/`play`, `REQUEST_INSTALL_PACKAGES` chỉ `src/github`, Kotlin chọn `arch` + so chứng thư + `PackageInstaller`
   (test JVM); cổng quyền CI tách theo flavor; R8 (`isMinifyEnabled`, quy tắc FRB) - APK release dựng được, có `libtsuscan_ffi.so`
