@@ -358,6 +358,8 @@ fn client(https_only: bool) -> Result<reqwest::Client, UpdateError> {
     let policy = reqwest::redirect::Policy::custom(move |a| {
         let ok = a.previous().len() < 5
             && (!https_only || a.url().scheme() == "https")
+            // Cổng lạ (vd. `github.com:8443`) không phải nơi phát hành chính thức.
+            && (!https_only || a.url().port().is_none())
             && a.url()
                 .host_str()
                 .is_some_and(|h| ALLOWED_HOSTS.contains(&h) || !https_only);
