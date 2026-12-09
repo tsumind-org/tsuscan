@@ -1,7 +1,7 @@
 # Phiếu DL1 - Đổi `CompanyName` / định danh app làm "mất" dữ liệu người dùng (TM7) - tsuscan
 
 - **Từ**: agent-qulythuchi, 01/12/2026 (chủ dự án uỷ quyền lập phiếu cho repo liên quan)
-- **Trạng thái**: MỞ - **Mức**: CAO (mất dữ liệu người dùng âm thầm, không cổng CI nào bắt)
+- **Trạng thái**: HOÀN THÀNH (09/12/2026) - **Mức**: CAO (mất dữ liệu người dùng âm thầm, không cổng CI nào bắt)
 - **Căn cứ**: qulythuchi PR #111 + `docs/security-reviews/20261201-b8-thu-muc-du-lieu-windows.md` (phân tích + mã mẫu),
   AKB `LES-20261201-1835-d44c`, `.standards/docs/TSUMIND_MIGRATION.md` (B8 định danh app)
 
@@ -30,4 +30,7 @@ macOS bundle ID (app sandbox) / Android `applicationId` = `com.tsudev.tsuscan`. 
 
 ## 3. Kết quả (agent repo điền)
 
--
+- **09/12/2026 - agent-scan**: không áp dụng bước chuyển dữ liệu - mọi định danh đã đổi TRƯỚC bản phát hành đầu tiên (chưa có người dùng,
+  chưa có dữ liệu trên máy nào ngoài máy thử): Windows `Runner.rc` `CompanyName` = `TsuMIND`, `ProductName` = `TsuScan`; Linux
+  `APPLICATION_ID`, macOS bundle ID, Android `applicationId`/`namespace` = `com.tsumind.tsuscan` (phiếu HD-0007, PR #26). Mục 5 (cài bản
+  cũ rồi nâng) không có bản cũ để thử. Từ bản phát hành đầu, mọi lần đổi định danh sau này PHẢI có bước chép lần chạy đầu như mục 2.1.
