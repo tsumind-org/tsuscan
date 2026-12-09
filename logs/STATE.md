@@ -20,7 +20,8 @@
   ADR-0012), CT0 (đã commit ở PR P7c - đóng phiếu).
 - [x] **PR nâng `sqlite3mc-src` 206 → 207** (09/12/2026, nhánh `deps/sqlite3mc-207`): SQLite3MC 2.7.1 / SQLite 3.54.1 (khớp header
   bindings dựng sẵn); tệp mẫu `testdata/sqlite3mc/sqlite3mc-2.6.1.mcdb` sinh bằng 2.6.1 TRƯỚC khi nâng + test `sqlite3mc_compat` (mở,
-  integrity, FTS, ghi tiếp, sai khoá); conformance trùng byte, libsodium ĐẠT; `.so` +11,8 KB; phiếu `docs/security-reviews/20261209-sqlite3mc-2-7-1.md`.
+  integrity, FTS, ghi tiếp, sai khoá); conformance trùng byte, libsodium ĐẠT; `.so` +11,8 KB; phiếu `docs/security-reviews/20261209-sqlite3mc-2-7-1.md`. PR #48 ĐÃ GỘP (`370be65`, làn C có rà độc lập). AKB
+  LES-20261209-2001-0d95; phiếu KN-0047 → tsutmylink (cũng ghim 206, đã nhắn phiên), KN-0048 → qulythuchi (SQLite3MC qua gói Dart).
 - [ ] Phiếu GP1 - Google Play Console (sau P6, cần 👤 bấm gửi duyệt); PRO1/PRO2 sau P8
 - [x] **Phase SYN1 - Dữ liệu chỉ ở thiết bị** (04/12/2026): ADR-0013 thay ADR-0003, `network-egress.json` (cổng 5f ĐẠT),
   PLAN (P8 = `.tsubak`, P9 = TsuLink), ARCHITECTURE/THREAT_MODEL/FEATURES/README/SECURITY/AGENTS; phiếu HD-0005 tới tsudev-ui-flutter.
