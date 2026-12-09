@@ -265,6 +265,7 @@ jobs:
           # Plugin Flutter cũng kéo phụ thuộc Gradle ⇒ khoá tính cả pubspec.lock.
           cache-dependency-path: |
             apps/app/android/**/*.gradle*
+            apps/app/android/gradle.properties
             apps/app/android/gradle/wrapper/gradle-wrapper.properties
             apps/app/pubspec.lock
       - name: Build Android APK (arm64, debug - ký phát hành ở P12)
