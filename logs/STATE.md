@@ -66,8 +66,9 @@
   `nguyentrangtinhsu`) có `TSUSCAN_UPDATER_KEY`, `TSUSCAN_APK_STORE`, `TSUSCAN_APK_STORE_PASSWORD`, `TSUSCAN_APK_KEY_ALIAS`; vân tay ghim
   `data/updater/jwks.json` + `data/android/apk-signing-cert.sha256`; sao lưu age ở ổ E: (`khoa-ky/`) + bản chép ổ G:. Cụm mật khẩu do chủ dự án giữ.
 - [ ] **Phase A2-A4 - bản thử nghiệm Android** (ADR-0016, chủ dự án duyệt 09/12/2026: Android trước Windows, Pre-release, agent tạo khoá):
-  A2 cổng phiên bản + cập nhật một chạm (chép tsutmylink), A3 `release.yml` + mô hình OCR lên Release, A4 tải về trên website. Chờ: WEB-0016
-  (đăng ký bản kê + token nâng `latest`), XD-0043 (bộ quy ước ghi ngoại lệ).
+  A2 cổng phiên bản + cập nhật một chạm (chép tsutmylink), A3 `release.yml` + mô hình OCR lên Release, A4 tải về trên website. WEB-0016 có Kết
+  quả 09/12/2026: không cần đăng ký (route nâng tự tạo mục `tsuscan/github` ở lần nâng đầu), token nâng `latest` RIÊNG tsuscan cấp ở
+  Phase VR1 của website chính, bản `-beta` không bị chặn. Còn chờ: XD-0043 (bộ quy ước ghi ngoại lệ).
 - [ ] P9 - Đồng bộ TsuLink trong app (ADR-0013 mục 2.4; chờ màn chung TL3/HD-0005)
 - [ ] P10 - Bản máy tính + máy scan thật
 - [ ] P12 - Phát hành + kênh cài (cần 👤 khóa ký Android)
