@@ -69,6 +69,12 @@ fn mo_duoc_moi_tep_mau_cu() {
         {
             let c = mo(&tam, KHOA_MAU);
             assert_eq!(
+                c.query_row("PRAGMA cipher", [], |r| r.get::<_, String>(0))
+                    .unwrap(),
+                "chacha20",
+                "{path:?}"
+            );
+            assert_eq!(
                 c.query_row("PRAGMA integrity_check", [], |r| r.get::<_, String>(0))
                     .unwrap(),
                 "ok",
