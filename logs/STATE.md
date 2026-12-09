@@ -84,7 +84,7 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| Phase A1 (ADR-0016) xong, PR #51-#53 đã gộp. **A2** đang làm, nhánh `feat/a2-cong-phien-ban`: mốc 1 (crate `tsuscan-integrity`) xong; kế tiếp: đích fuzz, rồi cầu FRB + Dart (chép `crates/tmylink-ffi/src/api/{integrity,update}.rs`, `services/update_gate.dart`, `features/update/*` từ tsutmylink `origin/main`). KHÔNG đụng Play Console trước 26/12/2026 | agent-scan | 09/12/2026 |
+| Phase A1 (ADR-0016) xong, PR #51-#53 đã gộp. **A2** đang làm: mốc 1 crate `tsuscan-integrity` ĐÃ GỘP (PR #54 `7c3e6e3`, làn C, rà độc lập opus ĐẠT; vá chặn cổng lạ khi chuyển hướng + gỡ `prefer-post-quantum` theo KN-0051R); đích fuzz `version_manifest`, `update_descriptor` chạy 120 s/đích, 0 lỗi (nhánh `feat/a2-fuzz-ban-ke`). Kế tiếp: cầu FRB + Dart (chép `crates/tmylink-ffi/src/api/{integrity,update}.rs`, `services/update_gate.dart`, `features/update/*`, `test/update_gate_test.dart` từ tsutmylink `origin/main`) + dựng chéo Android `aws-lc-sys`, đo `.so`. Bẫy: fuzz dựng lại cả cây có đo phủ (tract_core > 45 phút) khi Cargo.lock đổi - chạy nền qua `nang`. KHÔNG đụng Play Console trước 26/12/2026 | agent-scan | 09/12/2026 |
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
