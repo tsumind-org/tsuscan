@@ -18,8 +18,9 @@
 - [x] **Phiếu RQ1, KN5R, DP-0001, DP-0003** (04/12/2026, PR #19, #20): xem "Đã hoàn thành". Còn mở: HD3/HD4R/HD9R/HH1/KN9R (tự
   duyệt, huy hiệu, chi phí 0), NB1R (kiểm kê đường mạng - khai đường E2 tải mô hình OCR), UT1 (dừng iOS/macOS/Linux - phần CI đã làm ở
   ADR-0012), CT0 (đã commit ở PR P7c - đóng phiếu).
-- [ ] **PR nâng `sqlite3mc-src` 206 → 207** (SQLite3MC 2.7.1, MAJOR động cơ mã hoá kho): PR riêng, đọc changelog SQLite3MC, chạy lại
-  `gen_conformance` + `verify_libsodium.py`, test `PRAGMA cipher` = `chacha20`, đo `.so`; Dependabot sẽ mở lại PR - gom theo ADR-0004.
+- [x] **PR nâng `sqlite3mc-src` 206 → 207** (09/12/2026, nhánh `deps/sqlite3mc-207`): SQLite3MC 2.7.1 / SQLite 3.54.1 (khớp header
+  bindings dựng sẵn); tệp mẫu `testdata/sqlite3mc/sqlite3mc-2.6.1.mcdb` sinh bằng 2.6.1 TRƯỚC khi nâng + test `sqlite3mc_compat` (mở,
+  integrity, FTS, ghi tiếp, sai khoá); conformance trùng byte, libsodium ĐẠT; `.so` +11,8 KB; phiếu `docs/security-reviews/20261209-sqlite3mc-2-7-1.md`.
 - [ ] Phiếu GP1 - Google Play Console (sau P6, cần 👤 bấm gửi duyệt); PRO1/PRO2 sau P8
 - [x] **Phase SYN1 - Dữ liệu chỉ ở thiết bị** (04/12/2026): ADR-0013 thay ADR-0003, `network-egress.json` (cổng 5f ĐẠT),
   PLAN (P8 = `.tsubak`, P9 = TsuLink), ARCHITECTURE/THREAT_MODEL/FEATURES/README/SECURITY/AGENTS; phiếu HD-0005 tới tsudev-ui-flutter.
@@ -70,7 +71,7 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| (trống) - Phase ⏰ Play Console chưa được mở (KHÔNG đụng Play Console trước 26/12/2026); kế tiếp: chọn việc không bị chặn trong hàng đợi (PR `sqlite3mc-src` 207, HD-0018 chỉ tiếng Việt) hoặc P10; chờ website chính xử lý WEB-0013 | - | - |
+| (trống) - Phase ⏰ Play Console chưa được mở (KHÔNG đụng Play Console trước 26/12/2026); kế tiếp: HD-0018 chỉ tiếng Việt hoặc P10; chờ website chính xử lý WEB-0013 | - | - |
 
 ## Đã hoàn thành (mới nhất trên cùng)
 

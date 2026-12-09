@@ -59,7 +59,7 @@ Font **Inter** (Rasmus Andersson) - SIL OFL 1.1, đóng gói trong app: `apps/ap
 | --- | --- | --- | --- |
 | `third_party/libsqlite3-sys` (0.40.0) | MIT | rusqlite - github.com/rusqlite/rusqlite | Vá để biên dịch SQLite3MC (`TSUSCAN.md` trong thư mục) |
 | `apps/app/rust_builder/cargokit` | MIT OR Apache-2.0 | Cargokit (Matej Knopp) qua `flutter_rust_bridge_codegen integrate` | Build lõi Rust trong mọi bản build Flutter |
-| SQLite3MultipleCiphers 2.6.1 (qua crate `sqlite3mc-src`) | MIT (lớp mã hóa), SQLite: public domain | Ulrich Telle - github.com/utelle/SQLite3MultipleCiphers | Kho mã hóa trên máy |
+| SQLite3MultipleCiphers 2.7.1 (qua crate `sqlite3mc-src`) | MIT (lớp mã hóa), SQLite: public domain | Ulrich Telle - github.com/utelle/SQLite3MultipleCiphers | Kho mã hóa trên máy |
 
 ## Font trong `testdata/fonts/` (chỉ dùng sinh bộ mẫu test, không đóng gói vào app)
 
