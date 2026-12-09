@@ -31,9 +31,8 @@
 - [x] **Phiếu HD-0007** (05/12/2026, PR #26 squash `1d69430`): "TsuScan", `com.tsumind.tsuscan`, `scan.tsumind.com`, cổng tên nghiêm ngặt
   trong CI; gồm TM7/TM7XR/DL1/TMD1. Còn: PR #27 (`NOTICE`) ĐÃ GỘP 08/12 làn C; đổi tên check bắt buộc
   "Quy ước TsuMIND" + ruleset XONG 08/12 (PR #32); khoá `tsudev.pagesize` chờ phiếu XD-0010 ở bộ quy ước.
-- [ ] **👤/điều phối - 2 cảnh báo Scorecard THẬT** (#33 Branch-Protection, #36 Code-Review): ruleset `main` chưa bắt buộc người duyệt,
-  chưa áp cho admin, chưa bỏ duyệt cũ khi có commit mới. Sửa ruleset là hạ tầng nhạy (phiên điều phối) - KHÔNG bỏ qua cảnh báo. Từ
-  05/12 mọi PR đều có lượt Approve qua `duyet-pr.py` nên Code-Review sẽ tự lên điểm.
+- [x] **Cảnh báo Scorecard**: #36 Code-Review hết mở (09/12/2026); #33 Branch-Protection còn mở nhưng chỉ báo theo XD-0034 - ruleset `main` đã
+  bắt 1 người duyệt, `bypass_actors` = 0, phần còn lại là trần ADR-0011 của bộ quy ước. Không dismiss.
 - [x] **Phiếu HD-0018** (09/12/2026, nhánh `refactor/hd-0018-chi-tieng-viet`): gỡ EN, chỉ `vi`, bỏ mục Ngôn ngữ; 78 test đạt.
 - [ ] **Phiếu HD-0030** (thấp, cùng P9): `TsuLinkAccessControl` khi nối `tsulink` >= 0.12.0 - không bắt buộc.
 - [ ] **Phiếu tồn đọng** (nhận 02/12/2026, thứ tự đề xuất): (1) SEC3 + GH1 rà soát/dọn repo; (2) TM7 + TM7XR + DL1 + TMD1
@@ -65,6 +64,9 @@
 - [x] **Phase A1 - 2 khoá ký** (09/12/2026, chủ dự án tự chạy script): Environment `release` (chỉ thẻ `v*`, người duyệt
   `nguyentrangtinhsu`) có `TSUSCAN_UPDATER_KEY`, `TSUSCAN_APK_STORE`, `TSUSCAN_APK_STORE_PASSWORD`, `TSUSCAN_APK_KEY_ALIAS`; vân tay ghim
   `data/updater/jwks.json` + `data/android/apk-signing-cert.sha256`; sao lưu age ở ổ E: (`khoa-ky/`) + bản chép ổ G:. Cụm mật khẩu do chủ dự án giữ.
+- [ ] **👤 Giải mã thử 2 tệp sao lưu khoá ký** (trước bản phát hành đầu, A3): bước giải mã thử chỉ có trong script từ `e277ccc`, sau lúc khoá
+  được tạo ⇒ chưa có bằng chứng tệp `.age` mở được. Chủ dự án tự mở cả bản ổ E: và ổ G: trong terminal thật, đối chiếu khoá công khai/vân
+  tay đã ghim; agent không làm thay.
 - [ ] **Phase A2-A4 - bản thử nghiệm Android** (ADR-0016, chủ dự án duyệt 09/12/2026: Android trước Windows, Pre-release, agent tạo khoá):
   A2 cổng phiên bản + cập nhật một chạm (chép tsutmylink), A3 `release.yml` + mô hình OCR lên Release, A4 tải về trên website. WEB-0016 có Kết
   quả 09/12/2026: không cần đăng ký (route nâng tự tạo mục `tsuscan/github` ở lần nâng đầu), token nâng `latest` RIÊNG tsuscan cấp ở
@@ -79,10 +81,14 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| Phase A1 (ADR-0016) xong (còn phiếu WEB-0016 chờ website chính); kế tiếp **A2** (cổng phiên bản Android). PR #51 (HD-0018) + PR ADR-0016 chờ CI. KHÔNG đụng Play Console trước 26/12/2026 | agent-scan | 09/12/2026 |
+| Phase A1 (ADR-0016) xong, PR #51 + #52 đã gộp; kế tiếp **A2** (cổng phiên bản Android). KHÔNG đụng Play Console trước 26/12/2026 | agent-scan | 09/12/2026 |
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 09/12/2026 23:26 - Rà sâu lần 3: **0 vi phạm** (`logs/RA_QUET.md`) ⇒ được mở Phase A2.
+- 09/12/2026 - PR #52 (ADR-0016 + script khoá ký) ĐÃ GỘP `ecc845e`, làn C, rà độc lập ĐẠT. PR theo sau `fix/khoa-ky-chay-lai-an-toan`: kiểm
+  secret vô điều kiện trước khi sinh khoá updater, ghi `_STORE` sau cùng, từ chối đích sao lưu trên tmpfs. Phiếu LO-0028 → bộ quy ước:
+  status line mất hạn mức tài khoản, `ccx`/`cc-ls` chưa có bản gốc.
 - 09/12/2026 - Rà sâu lần 2 (HD-0061, `logs/RA_QUET.md`): 2 → 1 vi phạm. tsuguard 0; Scorecard CodeReviewID #36 lên 28/30 (cần thêm
   2 PR có duyệt ⇒ tự đóng, không dismiss). Đóng 5 phiếu cũ sau khi kiểm chứng: TM7, TM7XR, DL1 (HOÀN THÀNH qua HD-0007/PR #26, #32,
   #47), UI2 (HOÀN THÀNH - cổng perf CLS 0,000/bố cục/a11y 0 lỗi trên website P11), PRO1 (KHÔNG LÀM - bị ADR-0008 + ADR-0013 thay;

@@ -8,7 +8,7 @@
 #                                             # giữ bản rõ tạm ở ~/.config/tsumind/tsuscan-ky/ (700/600) tới khi chủ dự án chạy
 #                                             # scripts/sao-luu-khoa-ky.sh (mã hoá ra ổ ngoài rồi xoá bản rõ)
 #
-# 1. `keytool` sinh kho khoá PKCS12 (RSA 4096, hạn 30 năm) trong /dev/shm (RAM, không xuống đĩa), mật khẩu ngẫu nhiên.
+# 1. `keytool` sinh kho khoá PKCS12 (RSA 4096, hạn 30 năm) trong /dev/shm (tmpfs; máy bật swap vẫn có thể đẩy ra đĩa), mật khẩu ngẫu nhiên.
 # 2. Đẩy kho khoá (base64), mật khẩu, alias vào Environment `release` qua stdin - không in, không nằm trong tham số lệnh.
 # 3. Sao lưu `age -p` (BẮT BUỘC khi chủ dự án tự chạy - SECURITY_BASELINE 12.2: khoá ký phát hành có >= 1 bản sao lưu mã hoá
 #    ngoài máy; mất khoá APK ⇒ người dùng phải gỡ cài lại). Tệp .age chứa cả mật khẩu kho khoá.
@@ -25,6 +25,11 @@ MOI_TRUONG="release"
 TAI_KHOAN="${TAI_KHOAN:-tsumind-tsudev}"  # TMNC-EXCEPTION: tên tài khoản GitHub thật
 
 dung() { echo "DỪNG: $*" >&2; exit 1; }
+# Đích sao lưu: tuyệt đối, .age, chưa tồn tại, ngoài repo, thư mục có sẵn và không phải RAM (tmpfs mất khi khởi động lại).
+dich_hop_le() {
+  [[ "$1" == /*.age && ! -e "$1" && "$1" != "$PWD"/* && -d "$(dirname "$1")" ]] || return 1
+  case "$(stat -f -c %T "$(dirname "$1")")" in tmpfs|ramfs) return 1 ;; esac
+}
 
 # Chuỗi xác nhận: bỏ \r (Windows Terminal), khoảng trắng thừa/đặc biệt, chữ thường và dấu tiếng Việt do bộ gõ chèn
 # ("tạo khoá" ⇒ "TAO KHOA"). Chỉ là bước chống gõ nhầm, không phải bí mật.
@@ -87,30 +92,30 @@ if [[ $UY_QUYEN == 1 ]]; then
   bm="$HOME/.config/tsumind/tsuscan-ky"
   (umask 077; mkdir -p "$bm")
   chmod 700 "$bm"
-  [[ ! -e "$bm/$LOAI.p12" ]] || dung "$bm/$LOAI.p12 đã có"
+  [[ ! -e "$bm/$LOAI.p12" ]] || dung "$bm/$LOAI.p12 đã có (lần trước dở dang?) - 👤 chạy scripts/sao-luu-khoa-ky.sh rồi chạy lại"
   (umask 077; cp "$kho" "$bm/$LOAI.p12"; printf 'TSUSCAN_KY_ALIAS=%s\nTSUSCAN_KY_STORE_PASSWORD=%s\n' "$ALIAS" "$mk" > "$bm/$LOAI.env")
   chmod 600 "$bm/$LOAI.p12" "$bm/$LOAI.env"
   echo "(Chạy theo ủy quyền - bản rõ tạm ở $bm/$LOAI.{p12,env}. 👤 chạy scripts/sao-luu-khoa-ky.sh để mã hoá ra ổ ngoài.)"
 else
   while :; do
     read -r -p "Đường dẫn tệp sao lưu .age (tuyệt đối, NGOÀI repo, nên là ổ rời): " tep
-    [[ "$tep" == /*.age && ! -e "$tep" && "$tep" != "$PWD"/* ]] && break
-    echo "Cần đường dẫn tuyệt đối, đuôi .age, chưa tồn tại, ngoài repo."
+    dich_hop_le "$tep" && break
+    echo "Cần đường dẫn tuyệt đối, đuôi .age, chưa tồn tại, ngoài repo, thư mục đã có và không nằm trong RAM (/tmp, /dev/shm)."
   done
   # Gói kho khoá + mật khẩu + alias thành một tệp tar trong RAM rồi mã hoá bằng cụm mật khẩu chủ dự án nhập.
   printf 'alias=%s\nstore_password=%s\n' "$ALIAS" "$mk" > "$tam/thong-tin.txt"
   (umask 077; tar -C "$tam" -cf - kho thong-tin.txt | age -p -o "$tep")
   echo "Giải mã thử (nhập lại cụm mật khẩu)..."
   mkdir "$tam/kiem"
-  age -d "$tep" | tar -C "$tam/kiem" -xf -
-  cmp -s "$tam/kho" "$tam/kiem/kho" && cmp -s "$tam/thong-tin.txt" "$tam/kiem/thong-tin.txt" \
-    || dung "tệp sao lưu không khớp - KHÔNG ghi secret"
+  age -d "$tep" | tar -C "$tam/kiem" -xf - && cmp -s "$tam/kho" "$tam/kiem/kho" && cmp -s "$tam/thong-tin.txt" "$tam/kiem/thong-tin.txt" \
+    || dung "giải mã thử không đạt - KHÔNG ghi secret. Bỏ tệp $tep (lần chạy sau sinh khoá KHÁC)"
   echo "Đã sao lưu: $tep  (chép ra ngoài máy; giữ cụm mật khẩu ở nơi khác)."
 fi
 
-base64 -w0 "$kho" | gh secret set "${TIEN_TO}_STORE" --repo "$REPO" --env "$MOI_TRUONG"
 printf '%s' "$mk" | gh secret set "${TIEN_TO}_STORE_PASSWORD" --repo "$REPO" --env "$MOI_TRUONG"
 printf '%s' "$ALIAS" | gh secret set "${TIEN_TO}_KEY_ALIAS" --repo "$REPO" --env "$MOI_TRUONG"
+# _STORE ghi SAU CÙNG: là mốc "đã xong" mà bước kiểm đầu script dựa vào; hỏng trước đó thì chạy lại được từ đầu.
+base64 -w0 "$kho" | gh secret set "${TIEN_TO}_STORE" --repo "$REPO" --env "$MOI_TRUONG"
 unset mk
 
 mkdir -p data/android

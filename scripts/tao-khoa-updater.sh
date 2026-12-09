@@ -25,6 +25,11 @@ TAI_KHOAN="${TAI_KHOAN:-tsumind-tsudev}"  # TMNC-EXCEPTION: tên tài khoản Gi
 NGUOI_DUYET="${NGUOI_DUYET:-nguyentrangtinhsu}"
 
 dung() { echo "DỪNG: $*" >&2; exit 1; }
+# Đích sao lưu: tuyệt đối, .age, chưa tồn tại, ngoài repo, thư mục có sẵn và không phải RAM (tmpfs mất khi khởi động lại).
+dich_hop_le() {
+  [[ "$1" == /*.age && ! -e "$1" && "$1" != "$PWD"/* && -d "$(dirname "$1")" ]] || return 1
+  case "$(stat -f -c %T "$(dirname "$1")")" in tmpfs|ramfs) return 1 ;; esac
+}
 
 # Chuỗi xác nhận: bỏ \r (Windows Terminal), khoảng trắng thừa/đặc biệt, chữ thường và dấu tiếng Việt do bộ gõ chèn
 # ("tạo khoá" ⇒ "TAO KHOA"). Chỉ là bước chống gõ nhầm, không phải bí mật.
@@ -69,6 +74,10 @@ if ! gh api "$chinh_sach" --jq '.branch_policies[]|select(.type=="tag").name' | 
   gh api -X POST "$chinh_sach" -f name='v*' -f type=tag >/dev/null
 fi
 
+# Kiểm lại VÔ ĐIỀU KIỆN khi Environment chắc chắn đã có: lỗi mạng ở lần kiểm đầu không được dẫn tới ghi đè khoá.
+co=$(gh secret list --repo "$REPO" --env "$MOI_TRUONG" --json name --jq '.[].name') || dung "không đọc được danh sách secret"
+if grep -qx "$BI_MAT" <<<"$co"; then dung "secret $BI_MAT đã có ở Environment $MOI_TRUONG - không ghi đè"; fi
+
 khoa="$(openssl genpkey -algorithm ED25519)"
 trap 'unset khoa' EXIT
 x="$(printf '%s\n' "$khoa" | openssl pkey -in /dev/stdin -pubout -outform DER | tail -c 32 | base64 -w0 | tr '+/' '-_' | tr -d '=')"
@@ -78,7 +87,7 @@ if [[ $UY_QUYEN == 1 ]]; then
   bm="$HOME/.config/tsumind/tsuscan-ky"
   (umask 077; mkdir -p "$bm")
   chmod 700 "$bm"
-  [[ ! -e "$bm/updater.pem" ]] || dung "$bm/updater.pem đã có"
+  [[ ! -e "$bm/updater.pem" ]] || dung "$bm/updater.pem đã có (lần trước dở dang?) - 👤 chạy scripts/sao-luu-khoa-ky.sh rồi chạy lại"
   (umask 077; printf '%s\n' "$khoa" > "$bm/updater.pem")
   chmod 600 "$bm/updater.pem"
   echo "(Chạy theo ủy quyền - bản rõ tạm ở $bm/updater.pem. 👤 chạy scripts/sao-luu-khoa-ky.sh để mã hoá ra ổ ngoài.)"
@@ -86,12 +95,12 @@ else
   # SECURITY_BASELINE 12.2: khoá ký phát hành có >= 1 bản sao lưu mã hoá ngoài máy - bắt buộc như keystore APK.
   while :; do
     read -r -p "Đường dẫn tệp sao lưu .age (tuyệt đối, NGOÀI repo, nên là ổ rời): " tep
-    [[ "$tep" == /*.age && ! -e "$tep" && "$tep" != "$PWD"/* ]] && break
-    echo "Cần đường dẫn tuyệt đối, đuôi .age, chưa tồn tại, ngoài repo."
+    dich_hop_le "$tep" && break
+    echo "Cần đường dẫn tuyệt đối, đuôi .age, chưa tồn tại, ngoài repo, thư mục đã có và không nằm trong RAM (/tmp, /dev/shm)."
   done
   (umask 077; printf '%s\n' "$khoa" | age -p -o "$tep")
   echo "Giải mã thử (nhập lại cụm mật khẩu)..."
-  cmp -s <(age -d "$tep") <(printf '%s\n' "$khoa") || dung "tệp sao lưu không khớp khoá - KHÔNG ghi secret"
+  cmp -s <(age -d "$tep") <(printf '%s\n' "$khoa") || dung "giải mã thử không đạt - KHÔNG ghi secret. Bỏ tệp $tep (lần chạy sau sinh khoá KHÁC)"
   echo "Đã sao lưu: $tep  (chép ra ngoài máy; giữ cụm mật khẩu ở nơi khác)."
 fi
 
