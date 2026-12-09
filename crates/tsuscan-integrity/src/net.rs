@@ -19,7 +19,7 @@ pub(crate) fn mozilla_roots() -> Vec<reqwest::Certificate> {
 
 #[cfg(test)]
 mod tests {
-    /// Nhóm khoá lai hậu lượng tử phải đứng đầu: gỡ nhầm tính năng `prefer-post-quantum` thì test đỏ.
+    /// Nhóm khoá lai hậu lượng tử phải đứng đầu (mặc định của `aws_lc_rs` từ rustls 0.23.48; phiếu KN-0051R): bản nâng nào đổi thứ tự thì test đỏ.
     #[test]
     fn uu_tien_trao_doi_khoa_hau_luong_tu() {
         let p = rustls::crypto::aws_lc_rs::default_provider();

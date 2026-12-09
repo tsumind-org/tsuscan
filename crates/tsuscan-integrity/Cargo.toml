@@ -13,7 +13,7 @@ base64 = "0.23.1"
 ed25519-dalek = { version = "3.0.0", default-features = false, features = ["alloc", "zeroize", "fast"] }
 reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider"] }
 # aws-lc-rs thay ring: trao đổi khoá lai hậu lượng tử X25519MLKEM768 (cùng lựa chọn với tsulink ADR-0009).
-rustls = { version = "0.23.48", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std", "tls12"] }
+rustls = { version = "0.23.48", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json.workspace = true
 sha2 = "0.11.1"
