@@ -62,6 +62,13 @@
   API xác minh (chỉ siêu dữ liệu) - khoá Pages hết hạn **07/01/2027**, đã ghi sổ hạn máy (nhắc 24/12/2026, `~/so-han-tsumind.ics`);
   👤 tạo lại khoá trước hạn ⇒ cập nhật secret Environment `production` + `so-han.py them`. 09/12: chủ dự án tạo CNAME; lúc đầu `522` tới khi
   Pages xác minh, chạy lại deploy (run 48149159520) ⇒ `status=active`, `scan.tsumind.com -> 200`.
+- [ ] **👤 Tạo 2 khoá ký (Phase A1, ADR-0016)** - mở terminal thật (tmux), `cd ~/projects/tsuscan` rồi chạy lần lượt:
+  `./scripts/tao-khoa-updater.sh` và `./scripts/tao-keystore-android.sh apk` (gõ `TAO KHOA`, chọn tệp `.age` trên ổ ngoài, vd
+  `/mnt/e/tsudev-sao-luu/`). Xong báo agent "đã tạo khoá" ⇒ agent mở PR ghim `data/updater/jwks.json` + `data/android/apk-signing-cert.sha256`.
+  Agent chạy `--uy-quyen` bị bộ phân loại quyền tự động chặn 09/12/2026 - không lách. Không chặn A2 (khoá ghim ở cuối A2/A3).
+- [ ] **Phase A2-A4 - bản thử nghiệm Android** (ADR-0016, chủ dự án duyệt 09/12/2026: Android trước Windows, Pre-release, agent tạo khoá):
+  A2 cổng phiên bản + cập nhật một chạm (chép tsutmylink), A3 `release.yml` + mô hình OCR lên Release, A4 tải về trên website. Chờ: WEB-0016
+  (đăng ký bản kê + token nâng `latest`), XD-0043 (bộ quy ước ghi ngoại lệ).
 - [ ] P9 - Đồng bộ TsuLink trong app (ADR-0013 mục 2.4; chờ màn chung TL3/HD-0005)
 - [ ] P10 - Bản máy tính + máy scan thật
 - [ ] P12 - Phát hành + kênh cài (cần 👤 khóa ký Android)
@@ -72,7 +79,7 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| (trống) - Phase ⏰ Play Console chưa được mở (KHÔNG đụng Play Console trước 26/12/2026); kế tiếp: HD-0018 chỉ tiếng Việt hoặc P10; chờ website chính xử lý WEB-0013 | - | - |
+| Phase A1 (ADR-0016) - chờ 👤 tạo 2 khoá; kế tiếp **A2** (cổng phiên bản Android). PR #51 (HD-0018) + PR ADR-0016 chờ CI. KHÔNG đụng Play Console trước 26/12/2026 | agent-scan | 09/12/2026 |
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
