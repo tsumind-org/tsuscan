@@ -15,7 +15,7 @@
 | Stack | Lệnh |
 | --- | --- |
 | Lõi Rust | `cargo test --workspace` (một crate: `cargo test -p tsuscan-imaging`) |
-| Flutter | `export PATH="$HOME/tools/flutter-3.47.8/bin:$PATH"` (bản CI ghim) rồi `cd apps/app && flutter run -d windows` (máy Windows) hoặc `-d linux` (khung kiểm thử trên WSL); trước phát hành chạy thử gói x64 do CI dựng (`app-platforms.yml`, job `Windows`) |
+| Flutter | `export PATH="$HOME/tools/flutter-3.47.8/bin:$PATH"` (bản CI ghim) rồi `cd apps/app && flutter run -d windows` (máy Windows) hoặc `-d linux` (khung kiểm thử trên WSL); Android luôn thêm `--flavor github`; trước phát hành chạy thử gói x64 do CI dựng (`app-platforms.yml`, job `Windows`) |
 
 Test: `cargo test --workspace` + `cd apps/app && flutter test`. Cổng quy ước: `./scripts/check-standards.sh`.
 
