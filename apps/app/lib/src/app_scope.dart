@@ -36,6 +36,9 @@ class AppScope extends InheritedWidget {
     return s!;
   }
 
+  /// `null` khi kho chưa mở (màn khởi động, lỗi mở kho) - cổng cập nhật vẫn chạy ở đó.
+  static AppScope? maybeOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<AppScope>();
+
   @override
   bool updateShouldNotify(AppScope old) => repository != old.repository || settings != old.settings || lock != old.lock;
 }

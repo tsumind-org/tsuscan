@@ -745,5 +745,54 @@
       }
     }
   },
-  "backupCancelled": "Đã hủy, thư viện không đổi."
+  "backupCancelled": "Đã hủy, thư viện không đổi.",
+  "updateRequiredTitle": "Cần cập nhật ứng dụng",
+  "updateRequiredBody": "Đã có phiên bản {latest}. Để bảo vệ an toàn cho bạn và hệ thống, phiên bản {current} không còn được sử dụng. Vui lòng cập nhật lên phiên bản mới nhất.",
+  "@updateRequiredBody": {
+    "description": "Nguyên văn APP_INTEGRITY.md mục 2.2 - KHÔNG sửa câu chữ.",
+    "placeholders": {
+      "latest": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNow": "Cập nhật ngay",
+  "updateExportData": "Xuất dữ liệu",
+  "updateOpenFailed": "Không mở được trang tải bản mới. Hãy tải bản mới nhất tại scan.tsumind.com.",
+  "updateBadgeWarning": "Có phiên bản mới - cần cập nhật",
+  "updateBadgeCritical": "Đã cũ nhiều phiên bản - cần cập nhật ngay",
+  "updateDownloading": "Đang tải bản cập nhật: {percent}% ({received} / {total})",
+  "@updateDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCancel": "Hủy",
+  "updateInstalling": "Đang cài đặt - hãy xác nhận trên màn hình cài của Android.",
+  "updateRetry": "Thử lại",
+  "updateManualDownload": "Tải thủ công",
+  "updateErrorNetwork": "Không tải được bản cập nhật - hãy kiểm tra kết nối mạng rồi thử lại.",
+  "updateErrorVerify": "Bản cập nhật tải về không qua được bước kiểm tra an toàn nên chưa được cài.",
+  "updateErrorIo": "Không ghi được tệp cập nhật - bộ nhớ máy có thể đã đầy.",
+  "updateErrorNotNewer": "Bản cập nhật không mới hơn phiên bản đang chạy nên chưa được cài.",
+  "updateErrorPermission": "Cần cho phép TsuScan cài ứng dụng (màn cài đặt vừa mở) rồi bấm Thử lại.",
+  "updateErrorStorePending": "Cửa hàng chưa có bản mới - thường chỉ chậm vài giờ, hãy thử lại sau.",
+  "unofficialTitle": "Phiên bản không chính thức",
+  "unofficialBody": "Ứng dụng này đã bị sửa đổi hoặc không được tải từ nguồn chính thức nên không thể kết nối với hệ thống TsuMIND. Hãy tải bản chính thức tại tsumind.com.",
+  "@unofficialBody": {
+    "description": "Nguyên văn APP_INTEGRITY.md mục 2.3 - KHÔNG sửa câu chữ."
+  },
+  "unofficialDownload": "Tải bản chính thức",
+  "unofficialOpenFailed": "Không mở được trang tải. Hãy tải bản chính thức tại scan.tsumind.com."
 }

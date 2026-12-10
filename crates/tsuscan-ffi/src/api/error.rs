@@ -41,6 +41,18 @@ pub enum ApiErrorKind {
     BackupTooLarge,
     /// Đồng hồ của máy tạo tệp lệch tương lai quá xa - chỉnh giờ rồi thử lại.
     BackupClockDrift,
+    /// Cập nhật: phiên bản không hợp lệ hoặc không mới hơn bản đang chạy.
+    UpdateNotNewer,
+    /// Cập nhật: lỗi mạng, mã HTTP khác 200, chuyển hướng ra ngoài danh sách máy.
+    UpdateNetwork,
+    /// Cập nhật: mô tả/gói vượt trần cỡ.
+    UpdateTooLarge,
+    /// Cập nhật: chữ ký mô tả gói sai, thiếu hoặc khoá chưa ghim.
+    UpdateBadSignature,
+    /// Cập nhật: mô tả gói không dành cho bản này, hoặc tên tệp gói sai khuôn.
+    UpdateMismatch,
+    /// Cập nhật: SHA-256/cỡ của gói đã tải khác mô tả đã ký (tệp bị đổi).
+    UpdateHashMismatch,
     /// Lỗi khác (lỗi lập trình) - ghi nhận để sửa.
     Internal,
 }

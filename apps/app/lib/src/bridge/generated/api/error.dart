@@ -82,6 +82,24 @@ enum ApiErrorKind {
   /// Đồng hồ của máy tạo tệp lệch tương lai quá xa - chỉnh giờ rồi thử lại.
   backupClockDrift,
 
+  /// Cập nhật: phiên bản không hợp lệ hoặc không mới hơn bản đang chạy.
+  updateNotNewer,
+
+  /// Cập nhật: lỗi mạng, mã HTTP khác 200, chuyển hướng ra ngoài danh sách máy.
+  updateNetwork,
+
+  /// Cập nhật: mô tả/gói vượt trần cỡ.
+  updateTooLarge,
+
+  /// Cập nhật: chữ ký mô tả gói sai, thiếu hoặc khoá chưa ghim.
+  updateBadSignature,
+
+  /// Cập nhật: mô tả gói không dành cho bản này, hoặc tên tệp gói sai khuôn.
+  updateMismatch,
+
+  /// Cập nhật: SHA-256/cỡ của gói đã tải khác mô tả đã ký (tệp bị đổi).
+  updateHashMismatch,
+
   /// Lỗi khác (lỗi lập trình) - ghi nhận để sửa.
   internal,
 }

@@ -5,11 +5,13 @@
 pub mod annotate;
 pub mod backup;
 pub mod error;
+pub mod integrity;
 pub mod library;
 pub mod ocr;
 pub mod pin;
 pub mod scan;
 pub mod text;
+pub mod update;
 
 /// Khởi tạo cầu nối (flutter_rust_bridge gọi một lần khi Dart nạp thư viện).
 #[flutter_rust_bridge::frb(init)]

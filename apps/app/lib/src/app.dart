@@ -7,20 +7,26 @@ import 'bootstrap/platform.dart';
 import 'data/library_repository.dart';
 import 'features/lock/lock_screen.dart';
 import 'features/shell/home_shell.dart';
+import 'features/update/unofficial_gate.dart';
+import 'features/update/update_lock.dart';
 import 'services/app_lock.dart';
 import 'services/ocr_queue.dart';
 import 'services/settings_store.dart';
+import 'services/update_gate.dart';
 import 'ui/theme/app_theme.dart';
 import 'ui/widgets/feedback.dart';
 
 /// Gốc app: giao diện + ngôn ngữ theo cài đặt, mở kho, khóa app.
 class TsuScanApp extends StatefulWidget {
-  const TsuScanApp({super.key, required this.platform, required this.settings, this.lock});
+  const TsuScanApp({super.key, required this.platform, required this.settings, this.lock, this.clock});
   final PlatformBindings platform;
   final SettingsStore settings;
 
   /// Cho test truyền bộ khóa có đồng hồ giả.
   final AppLockController? lock;
+
+  /// Đồng hồ của lịch kiểm bản kê (test dùng đồng hồ giả để đo ngưỡng 30 phút ở nền).
+  final DateTime Function()? clock;
 
   @override
   State<TsuScanApp> createState() => _TsuScanAppState();
@@ -36,6 +42,10 @@ class _TsuScanAppState extends State<TsuScanApp> {
               biometric: widget.platform.biometric,
             )
         ..attach();
+  late final UpdateGateController _updates = UpdateGateController(
+    widget.platform.updates,
+    now: widget.clock ?? DateTime.now,
+  )..attach();
   final _changes = LibraryChanges();
   OcrQueue? _ocrQueue;
 
@@ -60,9 +70,22 @@ class _TsuScanAppState extends State<TsuScanApp> {
     });
   }
 
+  /// Cổng "bản không chính thức" + cổng phiên bản phủ Navigator gốc (dưới màn khoá app).
+  Widget _gates(Widget navigator) => UnofficialGate(
+    guard: widget.platform.guard,
+    urls: widget.platform.urls,
+    child: UpdateGateLayer(
+      controller: _updates,
+      updater: widget.platform.updater,
+      urls: widget.platform.urls,
+      child: navigator,
+    ),
+  );
+
   @override
   void dispose() {
     _lock.dispose();
+    _updates.dispose();
     _ocrQueue?.dispose();
     _changes.dispose();
     super.dispose();
@@ -101,9 +124,10 @@ class _TsuScanAppState extends State<TsuScanApp> {
               repository: repository,
               changes: _changes,
               ocrQueue: _ocrQueueFor(repository),
-              child: _LockGate(lock: _lock, child: navigator!),
+              child: _LockGate(lock: _lock, child: _gates(navigator!)),
             ),
-            _ => navigator!,
+            // Kho chưa mở / lỗi mở kho: cổng phiên bản vẫn chạy (bản cũ không được dùng tiếp), Xuất dữ liệu vô hiệu.
+            _ => _gates(navigator!),
           },
         ),
         home: FutureBuilder<LibraryOpenResult>(

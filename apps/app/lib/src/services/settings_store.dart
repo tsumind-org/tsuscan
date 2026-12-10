@@ -15,6 +15,7 @@ class SettingsStore extends ChangeNotifier {
   static const _kBiometric = 'app_lock_biometric';
   static const _kScanMode = 'scan_mode';
   static const _kAutoOcr = 'ocr_auto';
+  static const _kResumeTab = 'resume_tab';
 
   final SharedPreferences _prefs;
   ThemeChoice _theme;
@@ -37,6 +38,20 @@ class SettingsStore extends ChangeNotifier {
   Future<void> setAutoOcr(bool v) async {
     await _prefs.setBool(_kAutoOcr, v);
     notifyListeners();
+  }
+
+  /// Mục khung chính đang mở (khung chính báo mỗi lần đổi mục; chỉ trong bộ nhớ).
+  int currentTab = 0;
+
+  /// `resume_route` (`APP_INTEGRITY.md` mục 2.7 bước 4): ghi mục đang mở NGAY TRƯỚC khi giao gói cho trình cài, để lần mở
+  /// đầu tiên sau cập nhật quay lại đúng chỗ.
+  Future<void> saveResumeTab() => _prefs.setInt(_kResumeTab, currentTab);
+
+  /// Đọc rồi xoá `resume_route` (chỉ dùng một lần); không có/sai ⇒ `null`.
+  int? takeResumeTab(int tabs) {
+    final v = _prefs.getInt(_kResumeTab);
+    if (v != null) _prefs.remove(_kResumeTab);
+    return v != null && v >= 0 && v < tabs ? v : null;
   }
 
   /// Mốc bộ chọn số bản ghi (`DATA_TABLE.md` mục 2).
