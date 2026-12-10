@@ -174,9 +174,10 @@ Chép + đổi tên từ tsutmylink (`crates/tmylink-core/src/integrity/*`, `api
   nút "Cập nhật ngay" (KHÔNG modal xác nhận - luồng cập nhật một chạm, `PRODUCT_POLICY` 3.9 điểm 3; URL mở trình duyệt/cửa hàng vẫn qua danh sách trắng ghim trong mã - HD-0102), `resume_route`; `test/update_gate_test.dart` (bản cũ thấy modal)
   (10/12/2026: `flutter test` 107/107, `cargo test` + clippy sạch; `.so` arm64 đã strip 24 165 528 → 28 305 304 byte, +4,1 MB, NDK 28
   không cần cmake/NASM; huy hiệu ở mục Cài đặt của khung chính; kênh Kotlin `com.tsumind.tsuscan/update` + `/guard` làm ở mục kế)
-- [ ] Android: flavor `github`/`play`, `REQUEST_INSTALL_PACKAGES` chỉ `src/github`, Kotlin chọn `arch` + so chứng thư + `PackageInstaller`
+- [x] Android: flavor `github`/`play`, `REQUEST_INSTALL_PACKAGES` chỉ `src/github`, Kotlin chọn `arch` + so chứng thư + `PackageInstaller`
   (test JVM); cổng quyền CI tách theo flavor; R8 (`isMinifyEnabled`, quy tắc FRB) - APK release dựng được, có `libtsuscan_ffi.so`
-- [ ] `app-integrity.json` (`platforms: ["android"]`, `install_scope: "sandbox"`, `silent_update: true`, `update_gate`), `network-egress.json`
+  (10/12/2026: APK `githubRelease` arm64 52 139 068 byte, có lõi Rust; test JVM 6/6; quyền manifest gộp đúng theo flavor)
+- [x] `app-integrity.json` (`platforms: ["android"]`, `install_scope: "sandbox"`, `silent_update: true`, `update_gate`), `network-egress.json`
   thêm E1 bản kê + E2 Release; phiếu rà soát `docs/security-reviews/<ngày>-a2-cong-phien-ban.md`
 
 Tiêu chí: `cargo test`, `flutter test`, cổng 5e/5f ĐẠT; "Bản cũ mở lên có thấy yêu cầu cập nhật không?" - có, kèm test.
@@ -186,6 +187,7 @@ Tiêu chí: `cargo test`, `flutter test`, cổng 5e/5f ĐẠT; "Bản cũ mở l
 - [ ] `release.yml`: thẻ `v*` ⇒ kiểm thẻ/`versionCode` ⇒ test cổng ⇒ dựng 2 APK không bí mật ⇒ job ký (Environment `release`, `apksigner`
   v2+v3, đối chiếu vân tay ghim, ký mô tả gói) ⇒ SBOM + `attest-build-provenance` ⇒ Release NHÁP (Pre-release khi `-beta`) + VirusTotal
   dùng chung ⇒ sạch mới công bố; không `cache: gradle` ở job phát hành
+- [ ] `app-integrity.json`: điền `update_gate.since` = phiên bản phát hành đầu tiên
 - [ ] `kenh-phat-hanh.yml` (nâng `latest` kênh `github` khi công bố bản ổn định; chờ token từ phiếu WEB)
 - [ ] Mô hình OCR: Release `models-v1` (tải từ HF một lần, kiểm sha256 manifest), đổi `url`, bỏ `huggingface.co` khỏi `update_hosts`;
   `model_download.dart` chỉ chuyển hướng trong danh sách máy đã khai + test

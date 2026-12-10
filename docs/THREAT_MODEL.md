@@ -29,6 +29,7 @@
 | T4 | Người lấy được tệp `.tsubak` (P8) | Dò mật khẩu ngoại tuyến; sửa/cắt tệp để làm hỏng kho khi nhập | Đọc giấy tờ, phá kho |
 | T6 | Kẻ đứng giữa / máy chủ tệp mô hình bị chiếm (P7c) | Tráo, cắt, phóng to tệp mô hình; hạ cấp HTTP qua chuyển hướng | Mô hình độc, cạn đĩa |
 | T5 | Tệp độc (PDF/ảnh/phản hồi máy scan) | Dữ liệu không tin cậy vào bộ đọc | Chạy mã, treo app |
+| T7 | Kẻ đứng giữa / máy chủ bản kê hoặc Release bị chiếm, gói bị ký lại và phát tán lại (A2) | Giả/phát lại bản kê, tráo APK, hạ cấp, đưa URL lạ | Cài mã độc đọc được kho |
 
 ## 3. Biện pháp (P4)
 
@@ -48,6 +49,10 @@
 | T5 | Bộ đọc Rust an toàn bộ nhớ, giới hạn kích thước, fuzz | P1-P3; 9 đích `fuzz/`, chạy hằng tuần bằng `.github/workflows/fuzz.yml` |
 | T6 tráo/hỏng mô hình | Manifest nhúng lúc build (URL ghim commit, kích thước, SHA-256) là mỏ neo; Rust kiểm trước khi đổi tên nguyên tử và kiểm lại mỗi lần nạp engine; sai ⇒ xóa + `ModelIntegrity` | `tsuscan-ml` `ModelStore::install_from` tests |
 | T6 hạ cấp HTTP, tệp khổng lồ | Chỉ HTTPS mọi bước chuyển hướng (≤ 5), dừng khi vượt kích thước manifest, hủy ⇒ xóa `.part`; không định danh trong yêu cầu | `test/ocr_test.dart` (từ chối http); phiếu `docs/security-reviews/20261202-p7c-ocr.md` |
+| T7 giả/phát lại bản kê | JWS tách Ed25519 `verify_strict`, khoá ghim, trần cỡ, hết hạn 7 ngày, bỏ bản cũ hơn bản đệm; không chắc ⇒ không khoá | `tsuscan-integrity` `tests/integrity.rs`, `fetch::tests`, fuzz `version_manifest` |
+| T7 tráo/hạ cấp APK | Mô tả gói ký khoá updater + SHA-256, kiểm lại ngay trước khi cài; Kotlin so tên gói, `versionCode`, chứng thư ký với app đang chạy; chỉ nhận tệp trong `cache/update` | `update::tests`, fuzz `update_descriptor`, `UpdateRulesTest` |
+| T7 gói bị ký lại | Tự kiểm vân tay chứng thư ghim lúc dựng ⇒ modal không đóng được (chỉ cản người dùng thường, mã bị sửa thì gỡ được) | `GuardRulesTest`, `update_gate_test.dart` |
+| T7 URL lạ, chuyển hướng intent | URL mở ngoài qua danh sách trắng ghim trong mã; tải chỉ chuyển hướng tới 3 máy GitHub; chỉ mở màn `CONFIRM_INSTALL`, gỡ cờ cấp quyền URI | `update_gate_test.dart`, `fetch::tests`; phần receiver chỉ rà mã |
 | T2 qua chia sẻ | Chữ/vCard chỉ rời app khi người dùng bấm Chia sẻ (bảng chia sẻ HĐH); không xin quyền danh bạ | P7c |
 
 ### 3.1. Thay thuật toán (crypto-agility)

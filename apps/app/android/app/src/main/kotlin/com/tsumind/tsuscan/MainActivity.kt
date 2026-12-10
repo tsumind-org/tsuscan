@@ -20,6 +20,8 @@ class MainActivity : FlutterFragmentActivity() {
     private val io = Executors.newSingleThreadExecutor()
     private var pendingCreate: MethodChannel.Result? = null
     private var pendingOpen: Pair<MethodChannel.Result, String>? = null
+    private val update by lazy { UpdateBridge(this) }
+    private val guard by lazy { GuardBridge(this) }
 
     private val createDocument =
         registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
@@ -63,6 +65,14 @@ class MainActivity : FlutterFragmentActivity() {
                     else -> result.notImplemented()
                 }
             }
+
+        // Cập nhật một chạm (ADR-0016): mỗi flavor có `UpdateBridge` riêng - `github` cài APK bằng PackageInstaller,
+        // `play` dùng In-App Updates.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.tsumind.tsuscan/update")
+            .setMethodCallHandler { call, result -> update.handle(call, result) }
+        // Tự kiểm bản chính thức (APP_INTEGRITY.md 2.3).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.tsumind.tsuscan/guard")
+            .setMethodCallHandler { call, result -> guard.handle(call, result) }
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.tsumind.tsuscan/backup")
             .setMethodCallHandler { call, result ->
@@ -117,6 +127,14 @@ class MainActivity : FlutterFragmentActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    // Chỉ cho màn "cho phép cài ứng dụng" của UpdateBridge; hộp chọn tệp dùng ActivityResultContracts (mã >= 0x10000).
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        update.onActivityResult(requestCode, resultCode)
     }
 
     override fun onDestroy() {

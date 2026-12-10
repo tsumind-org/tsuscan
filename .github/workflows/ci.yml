@@ -268,9 +268,21 @@ jobs:
             apps/app/android/gradle.properties
             apps/app/android/gradle/wrapper/gradle-wrapper.properties
             apps/app/pubspec.lock
-      - name: Build Android APK (arm64, debug - ký phát hành ở P12)
+      - name: Build Android APK (arm64, debug - ký phát hành ở A3)
         working-directory: apps/app
-        run: flutter build apk --debug --target-platform android-arm64
+        run: flutter build apk --debug --flavor github --target-platform android-arm64
+      - name: Build bản release có R8 (arm64) và có lõi Rust trong APK
+        working-directory: apps/app
+        run: |
+          set -euo pipefail
+          flutter build apk --release --flavor github --target-platform android-arm64
+          unzip -l build/app/outputs/flutter-apk/app-github-release.apk | grep -q 'lib/arm64-v8a/libtsuscan_ffi.so' \
+            || { echo "::error::APK release thiếu libtsuscan_ffi.so"; exit 1; }
+      - name: Test JVM quy tắc cập nhật + tự kiểm (cả 2 flavor biên dịch được)
+        working-directory: apps/app/android
+        run: |
+          set -euo pipefail
+          ./gradlew -q :app:testGithubDebugUnitTest :app:compilePlayDebugKotlin -x cargokitCargoBuildTsuscan_ffiDebug
       - name: Kích thước APK
         working-directory: apps/app
         run: ls -l build/app/outputs/flutter-apk/*.apk
@@ -278,16 +290,23 @@ jobs:
         working-directory: apps/app/android
         run: |
           set -euo pipefail
-          # Plugin hay tự khai thêm quyền (ghi âm, bộ nhớ ngoài, mạng): chặn mọi quyền ngoài danh sách đã rà soát.
-          ./gradlew -q :app:processReleaseMainManifest -x cargokitCargoBuildTsuscan_ffiRelease
-          m=$(find ../build/app/intermediates/merged_manifest/release -name AndroidManifest.xml | head -1)
-          got=$(grep -oE '<uses-permission[^>]*android:name="[^"]+"' "$m" | sed -E 's/.*name="([^"]+)"/\1/' | sort)
-          # INTERNET (P7c): chỉ tải mô hình OCR theo manifest nhúng - docs/security-reviews/20261202-p7c-ocr.md.
-          want=$(printf '%s\n' android.permission.CAMERA android.permission.INTERNET android.permission.USE_BIOMETRIC \
-            android.permission.USE_FINGERPRINT com.tsumind.tsuscan.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION | sort)
-          echo "$got"
-          if [ "$got" != "$want" ]; then
-            echo "::error::Quyền Android lệch danh sách đã rà soát (docs/security-reviews/20261119-p6-camera.md, 20261202-p7c-ocr.md)"
-            diff <(echo "$want") <(echo "$got") || true
-            exit 1
-          fi
+          # Plugin hay tự khai thêm quyền (ghi âm, bộ nhớ ngoài, mạng): chặn mọi quyền ngoài danh sách đã rà soát,
+          # tách theo flavor. INTERNET: tải mô hình OCR (P7c) + kiểm/tải bản cập nhật (A2, E1/E2).
+          ./gradlew -q :app:processGithubReleaseMainManifest :app:processPlayReleaseMainManifest \
+            -x cargokitCargoBuildTsuscan_ffiRelease
+          chung=(android.permission.CAMERA android.permission.INTERNET android.permission.USE_BIOMETRIC
+            android.permission.USE_FINGERPRINT com.tsumind.tsuscan.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION)
+          for flavor in github play; do
+            m=$(find "../build/app/intermediates/merged_manifest/${flavor}Release" -name AndroidManifest.xml | head -1)
+            got=$(grep -oE '<uses-permission[^>]*android:name="[^"]+"' "$m" | sed -E 's/.*name="([^"]+)"/\1/' | sort)
+            them=()
+            # Cài bản cập nhật một chạm: CHỈ kênh github (chính sách Play).
+            if [ "$flavor" = github ]; then them=(android.permission.REQUEST_INSTALL_PACKAGES); fi
+            want=$(printf '%s\n' "${chung[@]}" "${them[@]}" | sort)
+            echo "== $flavor"; echo "$got"
+            if [ "$got" != "$want" ]; then
+              echo "::error::Quyền Android ($flavor) lệch danh sách đã rà soát (docs/security-reviews)"
+              diff <(echo "$want") <(echo "$got") || true
+              exit 1
+            fi
+          done
