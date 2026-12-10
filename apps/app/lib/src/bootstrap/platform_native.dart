@@ -43,6 +43,8 @@ Future<PlatformBindings> loadPlatform() async {
           tempDir: AndroidAppUpdater.tempDirFor((await getApplicationCacheDirectory()).path),
         )
       : const ManualAppUpdater();
+  // Dọn APK còn lại của lượt cập nhật trước (hệ điều hành dừng app khi thay gói nên không dọn được lúc đó).
+  updater.clean();
   return _NativeBindings(
     SecureKeyStorage(),
     '${support.path}${sep}library',

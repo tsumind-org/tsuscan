@@ -276,7 +276,8 @@ jobs:
         run: |
           set -euo pipefail
           flutter build apk --release --flavor github --target-platform android-arm64
-          unzip -l build/app/outputs/flutter-apk/app-github-release.apk | grep -q 'lib/arm64-v8a/libtsuscan_ffi.so' \
+          noi_dung=$(unzip -l build/app/outputs/flutter-apk/app-github-release.apk)
+          grep -q 'lib/arm64-v8a/libtsuscan_ffi.so' <<<"$noi_dung" \
             || { echo "::error::APK release thiếu libtsuscan_ffi.so"; exit 1; }
       - name: Test JVM quy tắc cập nhật + tự kiểm (cả 2 flavor biên dịch được)
         working-directory: apps/app/android
@@ -297,8 +298,9 @@ jobs:
           chung=(android.permission.CAMERA android.permission.INTERNET android.permission.USE_BIOMETRIC
             android.permission.USE_FINGERPRINT com.tsumind.tsuscan.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION)
           for flavor in github play; do
-            m=$(find "../build/app/intermediates/merged_manifest/${flavor}Release" -name AndroidManifest.xml | head -1)
-            got=$(grep -oE '<uses-permission[^>]*android:name="[^"]+"' "$m" | sed -E 's/.*name="([^"]+)"/\1/' | sort)
+            m="../build/app/intermediates/merged_manifest/${flavor}Release/process${flavor^}ReleaseMainManifest/AndroidManifest.xml"
+            # Gộp dòng trước khi tìm: phần tử nhiều thuộc tính được viết trên nhiều dòng.
+            got=$(tr '\n' ' ' < "$m" | grep -oE '<uses-permission[^>]*android:name="[^"]+"' | sed -E 's/.*name="([^"]+)"/\1/' | sort)
             them=()
             # Cài bản cập nhật một chạm: CHỈ kênh github (chính sách Play).
             if [ "$flavor" = github ]; then them=(android.permission.REQUEST_INSTALL_PACKAGES); fi

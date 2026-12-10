@@ -83,6 +83,9 @@ abstract interface class AppUpdater {
   /// Kiểm lại gói rồi giao cho trình cài của hệ điều hành (`apk`) hoặc In-App Updates (`play`).
   Future<void> install(UpdatePackage? package);
 
+  /// Mở lại màn xác nhận cài đang chờ (người dùng rời màn đó, hoặc Android chặn mở khi app ở nền).
+  Future<void> reconfirm();
+
   /// Dọn tệp tạm (sau huỷ/lỗi và lần mở đầu tiên sau cập nhật).
   void clean();
 }
@@ -99,6 +102,8 @@ final class ManualAppUpdater implements AppUpdater {
   @override
   Future<void> install(UpdatePackage? package) async => throw const UpdateFailure(UpdateCodes.io);
   @override
+  Future<void> reconfirm() async {}
+  @override
   void clean() {}
 }
 
@@ -112,6 +117,9 @@ abstract interface class AndroidUpdateChannel {
 
   /// In-App Updates `IMMEDIATE` (kênh `play`).
   Future<void> play();
+
+  /// Mở lại màn xác nhận của phiên cài đang chờ; không có phiên ⇒ không làm gì.
+  Future<void> confirm();
 }
 
 final class MethodAndroidUpdateChannel implements AndroidUpdateChannel {
@@ -126,6 +134,9 @@ final class MethodAndroidUpdateChannel implements AndroidUpdateChannel {
 
   @override
   Future<void> play() => _c.invokeMethod<void>('play');
+
+  @override
+  Future<void> confirm() => _c.invokeMethod<void>('confirm');
 }
 
 /// Phần lõi Rust (test thay bằng bản giả).
@@ -200,9 +211,12 @@ final class AndroidAppUpdater implements AppUpdater {
   Stream<UpdateProgressEvent> download(String latest) async* {
     final api.UpdateTarget target;
     try {
-      target = _target = await bridge.arch() == 'arm64'
-          ? api.UpdateTarget.androidArm64
-          : api.UpdateTarget.androidUniversal;
+      // Cầu của flavor `play` trả `play`: dựng lệch `TSUSCAN_CHANNEL` ⇒ dừng TRƯỚC khi tải.
+      target = _target = switch (await bridge.arch()) {
+        'arm64' => api.UpdateTarget.androidArm64,
+        'universal' => api.UpdateTarget.androidUniversal,
+        _ => throw const UpdateFailure(UpdateCodes.io),
+      };
     } on Object {
       throw const UpdateFailure(UpdateCodes.io);
     }
@@ -228,6 +242,17 @@ final class AndroidAppUpdater implements AppUpdater {
     } on MissingPluginException {
       // Flavor và `TSUSCAN_CHANNEL` lệch nhau lúc dựng ⇒ cầu không có phương thức.
       throw const UpdateFailure(UpdateCodes.io);
+    }
+  }
+
+  @override
+  Future<void> reconfirm() async {
+    try {
+      await bridge.confirm();
+    } on PlatformException {
+      // Không mở lại được: người dùng còn "Tải thủ công".
+    } on MissingPluginException {
+      // Như trên.
     }
   }
 

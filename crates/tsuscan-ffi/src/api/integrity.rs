@@ -61,22 +61,38 @@ fn now() -> i64 {
 
 /// Kênh lạ ⇒ `github`; nền tảng lạ ⇒ `None` (không biết thì không khoá).
 fn target(channel: &str, platform: &str) -> Option<(Channel, Platform)> {
-    Some((Channel::parse(channel).unwrap_or(Channel::Github), Platform::parse(platform)?))
+    Some((
+        Channel::parse(channel).unwrap_or(Channel::Github),
+        Platform::parse(platform)?,
+    ))
 }
 
 /// Quyết định chỉ từ bản đệm - không mạng, dùng ngay khi mở app.
 #[flutter_rust_bridge::frb(sync)]
 #[must_use]
-pub fn update_gate_cached(cache_dir: String, current: String, channel: String, platform: String) -> UpdateGateDto {
+pub fn update_gate_cached(
+    cache_dir: String,
+    current: String,
+    channel: String,
+    platform: String,
+) -> UpdateGateDto {
     let Some((c, p)) = target(&channel, &platform) else {
         return dto(Gate::open(), false);
     };
-    dto(fetch::cached(&Cache::new(cache_dir), now(), &current, c, p), false)
+    dto(
+        fetch::cached(&Cache::new(cache_dir), now(), &current, c, p),
+        false,
+    )
 }
 
 /// Một lượt kiểm (E1: hai GET tới tsumind.com, thời hạn 5 giây). Lỗi mạng ⇒ quyết định theo bản đệm còn hạn.
 #[must_use]
-pub fn update_gate_check(cache_dir: String, current: String, channel: String, platform: String) -> UpdateGateDto {
+pub fn update_gate_check(
+    cache_dir: String,
+    current: String,
+    channel: String,
+    platform: String,
+) -> UpdateGateDto {
     let Some((c, p)) = target(&channel, &platform) else {
         return dto(Gate::open(), false);
     };
@@ -94,9 +110,18 @@ mod tests {
 
     #[test]
     fn kenh_la_la_github_nen_tang_la_thi_khong() {
-        assert_eq!(target("github", "android"), Some((Channel::Github, Platform::Android)));
-        assert_eq!(target("play", "android"), Some((Channel::Play, Platform::Android)));
-        assert_eq!(target("lạ", "android"), Some((Channel::Github, Platform::Android)));
+        assert_eq!(
+            target("github", "android"),
+            Some((Channel::Github, Platform::Android))
+        );
+        assert_eq!(
+            target("play", "android"),
+            Some((Channel::Play, Platform::Android))
+        );
+        assert_eq!(
+            target("lạ", "android"),
+            Some((Channel::Github, Platform::Android))
+        );
         assert_eq!(target("github", "beos"), None);
     }
 

@@ -9,7 +9,8 @@ import java.io.File
 // (`GuardBridge`, APP_INTEGRITY.md 2.3).
 
 internal fun packageInfo(pm: PackageManager, own: String, file: File?): PackageInfo? {
-    val flags = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else {
+    // `getPackageArchiveInfo` trên API 28 trả `signingInfo` null ⇒ chỉ dùng đường mới từ 29.
+    val flags = if (Build.VERSION.SDK_INT >= 29) PackageManager.GET_SIGNING_CERTIFICATES else {
         @Suppress("DEPRECATION")
         PackageManager.GET_SIGNATURES
     }
@@ -31,7 +32,7 @@ internal fun versionCode(p: PackageInfo): Long =
     }
 
 internal fun signers(p: PackageInfo): List<ByteArray> {
-    if (Build.VERSION.SDK_INT >= 28) {
+    if (Build.VERSION.SDK_INT >= 29) {
         val s = p.signingInfo ?: return emptyList()
         val certs = if (s.hasMultipleSigners()) s.apkContentsSigners else s.signingCertificateHistory
         // Lịch sử xoay khoá: so chứng thư hiện hành (phần tử cuối) - khoá ký không xoay (D-06).

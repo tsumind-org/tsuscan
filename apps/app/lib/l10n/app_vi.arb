@@ -781,6 +781,7 @@
   "updateCancel": "Hủy",
   "updateInstalling": "Đang cài đặt - hãy xác nhận trên màn hình cài của Android.",
   "updateRetry": "Thử lại",
+  "updateReconfirm": "Mở lại màn xác nhận cài",
   "updateManualDownload": "Tải thủ công",
   "updateErrorNetwork": "Không tải được bản cập nhật - hãy kiểm tra kết nối mạng rồi thử lại.",
   "updateErrorVerify": "Bản cập nhật tải về không qua được bước kiểm tra an toàn nên chưa được cài.",

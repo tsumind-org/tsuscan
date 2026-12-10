@@ -73,6 +73,10 @@ final class FakeAppUpdater implements AppUpdater {
   Object? installError;
   int cancels = 0;
   int cleans = 0;
+  int reconfirms = 0;
+
+  @override
+  Future<void> reconfirm() async => reconfirms++;
 
   @override
   Stream<UpdateProgressEvent> download(String latest) => (stream = StreamController<UpdateProgressEvent>()).stream;
@@ -263,6 +267,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(r.updater.cleans, 1);
     expect(find.byKey(const ValueKey('update-now')), findsOneWidget);
+  });
+
+  testWidgets('đang cài không bao giờ kẹt: mở lại màn xác nhận, tải thủ công, xuất dữ liệu', (tester) async {
+    final r = await _pump(tester, cached: _gate());
+    await tester.tap(find.text(_now));
+    await tester.pump();
+    r.updater.stream!.add(UpdateProgressEvent(10, 10, _pkg));
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(const ValueKey('update-manual')), findsOneWidget);
+    expect(find.byKey(const ValueKey('update-export')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('update-reconfirm')));
+    expect(r.updater.reconfirms, 1);
   });
 
   testWidgets('chưa cấp quyền cài ⇒ câu hướng dẫn cho phép cài', (tester) async {
@@ -482,6 +499,7 @@ void main() {
         'https://user@tsumind.com/',
         'https://scan.tsumind.com:8443/',
         'https://github.com/ke-gian/tsuscan',
+        'https://github.com/tsumind-org/%2E%2E/ke-gian/tsuscan',
         'https://github.com/tsumind-org',
         'https://github.com/',
         'https://raw.githubusercontent.com/tsumind-org/tsuscan/main/x',

@@ -2185,6 +2185,12 @@ abstract class AppLocalizations {
   /// **'Thử lại'**
   String get updateRetry;
 
+  /// No description provided for @updateReconfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở lại màn xác nhận cài'**
+  String get updateReconfirm;
+
   /// No description provided for @updateManualDownload.
   ///
   /// In vi, this message translates to:

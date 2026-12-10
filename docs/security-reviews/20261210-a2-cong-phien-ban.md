@@ -61,10 +61,16 @@
 - Flavor `play` chưa ghim vân tay (chưa có khoá Play App Signing) ⇒ không tự kiểm tới Phase Play Console.
 - Phải khớp `--flavor play` với `--dart-define=TSUSCAN_CHANNEL=play`; `release.yml` (A3) đặt cả hai.
 
+- Bản release bật R8 + thu gọn tài nguyên chưa chạy trên thiết bị (plugin giữ khoá CSDL, sinh trắc) ⇒ A4.
+- Màn xác nhận cài và đường Android 8-9 chưa thử trên máy thật ⇒ A4.
+- Tệp APK được đọc lại giữa lần băm và lần chép vào phiên cài: chỉ tiến trình cùng uid tráo được, Android kiểm chữ ký lại.
+- Rà độc lập (Opus, 10/12/2026): đạt có điều kiện, không lỗi chặn gộp; đã sửa kẹt "Đang cài", cổng quyền CI xanh giả,
+  Android 8-9, lệch kênh, `%2E%2E`.
+
 ## 7. Kết luận của người rà soát
 
 - [ ] Đạt - được merge
-- [ ] Đạt có điều kiện
+- [x] Đạt có điều kiện
 - [ ] Không đạt
 
-Chưa kết luận: chờ bản dựng, test JVM và CI.
+Điều kiện: các mục ở mục 6 kiểm ở A4 trước bản phát hành ổn định.

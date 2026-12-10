@@ -168,7 +168,11 @@ pub fn update_download(
 /// # Errors
 /// `UpdateMismatch` khi tên/phiên bản sai khuôn; `UpdateHashMismatch`/`Storage` khi tệp bị đổi hoặc thiếu.
 #[frb(sync)]
-pub fn update_checked_path(temp_dir: String, target: UpdateTarget, package: UpdatePackage) -> Result<String, ApiError> {
+pub fn update_checked_path(
+    temp_dir: String,
+    target: UpdateTarget,
+    package: UpdatePackage,
+) -> Result<String, ApiError> {
     install::checked_installer(Path::new(&temp_dir), target.into(), &package.into())
         .map(|p| p.to_string_lossy().into_owned())
         .map_err(api_err)
@@ -189,8 +193,14 @@ mod tests {
     #[test]
     fn loai_loi_on_dinh() {
         assert_eq!(api_err(UpdateError::Cancelled).kind, ApiErrorKind::Cancelled);
-        assert_eq!(api_err(UpdateError::BadSignature).kind, ApiErrorKind::UpdateBadSignature);
-        assert_eq!(api_err(UpdateError::HashMismatch).kind, ApiErrorKind::UpdateHashMismatch);
+        assert_eq!(
+            api_err(UpdateError::BadSignature).kind,
+            ApiErrorKind::UpdateBadSignature
+        );
+        assert_eq!(
+            api_err(UpdateError::HashMismatch).kind,
+            ApiErrorKind::UpdateHashMismatch
+        );
         assert_eq!(api_err(UpdateError::Io).kind, ApiErrorKind::Storage);
     }
 

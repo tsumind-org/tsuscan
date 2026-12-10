@@ -1204,6 +1204,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get updateRetry => 'Thử lại';
 
   @override
+  String get updateReconfirm => 'Mở lại màn xác nhận cài';
+
+  @override
   String get updateManualDownload => 'Tải thủ công';
 
   @override

@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInstaller
 import android.net.Uri
 import android.os.Build
@@ -33,6 +34,16 @@ class UpdateBridge(private val activity: Activity) {
                 } else {
                     install(call.argument<String>("path"), result)
                 }
+            }
+            "confirm" -> {
+                pendingConfirm?.let {
+                    try {
+                        activity.startActivity(it)
+                    } catch (e: Exception) {
+                        finishInstall(pendingSession, "update.io")
+                    }
+                }
+                result.success(null)
             }
             else -> result.notImplemented()
         }
@@ -103,6 +114,16 @@ class UpdateBridge(private val activity: Activity) {
             if (Build.VERSION.SDK_INT >= 34) setPackageSource(PackageInstaller.PACKAGE_SOURCE_DOWNLOADED_FILE)
         }
         val id = installer.createSession(params)
+        try {
+            write(installer, id, file)
+        } catch (e: Exception) {
+            // Không để phiên cài dở nằm lại trong hệ thống.
+            runCatching { installer.abandonSession(id) }
+            throw e
+        }
+    }
+
+    private fun write(installer: PackageInstaller, id: Int, file: File) {
         installer.openSession(id).use { s ->
             s.openWrite("base.apk", 0, file.length()).use { out ->
                 file.inputStream().use { it.copyTo(out) }
@@ -139,11 +160,15 @@ class InstallResultReceiver : BroadcastReceiver() {
                     intent.getParcelableExtra(Intent.EXTRA_INTENT)
                 }
                 // Chống chuyển hướng intent: chỉ mở màn xác nhận cài của hệ điều hành, bỏ mọi cờ cấp quyền URI.
-                if (confirm == null || confirm.action != CONFIRM_INSTALL) {
+                // Android 8-9 dùng CONFIRM_PERMISSIONS. Màn đích phải thuộc app hệ thống.
+                val system = confirm?.resolveActivityInfo(context.packageManager, 0)?.applicationInfo?.flags
+                    ?.and(ApplicationInfo.FLAG_SYSTEM)
+                if (confirm == null || confirm.action !in CONFIRM_ACTIONS || system == null || system == 0) {
                     finishInstall(session, "update.io")
                     return
                 }
                 confirm.flags = (confirm.flags and GRANT_FLAGS.inv()) or Intent.FLAG_ACTIVITY_NEW_TASK
+                pendingConfirm = confirm
                 try {
                     context.startActivity(confirm)
                 } catch (e: Exception) {
@@ -158,7 +183,8 @@ class InstallResultReceiver : BroadcastReceiver() {
     }
 
     private companion object {
-        const val CONFIRM_INSTALL = "android.content.pm.action.CONFIRM_INSTALL"
+        val CONFIRM_ACTIONS =
+            setOf("android.content.pm.action.CONFIRM_INSTALL", "android.content.pm.action.CONFIRM_PERMISSIONS")
         const val GRANT_FLAGS = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
             Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or Intent.FLAG_GRANT_PREFIX_URI_PERMISSION
     }
@@ -167,6 +193,7 @@ class InstallResultReceiver : BroadcastReceiver() {
 /** Kết quả đang chờ của lượt cài (một lượt một lúc) + mã phiên `PackageInstaller` của nó. */
 internal var pendingResult: MethodChannel.Result? = null
 @Volatile internal var pendingSession: Int? = null
+private var pendingConfirm: Intent? = null
 
 /** Trả kết quả đúng một lần; `session` null = lỗi trước khi mở phiên. Chạy trên luồng chính. */
 internal fun finishInstall(session: Int?, code: String?) {
@@ -174,5 +201,6 @@ internal fun finishInstall(session: Int?, code: String?) {
     val r = pendingResult ?: return
     pendingResult = null
     pendingSession = null
+    pendingConfirm = null
     if (code == null) r.success(true) else r.error(code, "không cài", null)
 }

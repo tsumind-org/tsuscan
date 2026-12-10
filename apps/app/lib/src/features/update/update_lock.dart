@@ -157,12 +157,14 @@ class _UpdateLockModalState extends State<UpdateLockModal> {
       await _updater.install(pkg);
       // Android trả về ngay sau khi mở màn xác nhận; app bị dừng khi thay gói. Còn chạy ⇒ ở lại bước "đang cài".
     } on Object catch (e) {
+      final code = updateCodeOf(e);
+      // `busy`: lượt cài trước còn đang chép APK ⇒ không xoá, ở lại bước "đang cài" để mở lại màn xác nhận.
+      if (code == UpdateCodes.busy) return;
       _updater.clean();
       if (mounted) {
-        final code = updateCodeOf(e);
         setState(() {
           // Người dùng từ chối ở màn xác nhận của hệ điều hành/cửa hàng ⇒ về modal, không báo lỗi.
-          _step = code == UpdateCodes.cancelled || code == UpdateCodes.busy ? _Step.idle : _Step.failed;
+          _step = code == UpdateCodes.cancelled ? _Step.idle : _Step.failed;
           _error = code;
         });
       }
@@ -241,6 +243,20 @@ class _UpdateLockModalState extends State<UpdateLockModal> {
           const LinearProgressIndicator(key: ValueKey('update-installing')),
           gap,
           Semantics(liveRegion: true, child: Text(l.updateInstalling, textAlign: TextAlign.center)),
+          const SizedBox(height: TsSpace.s4),
+          // Không bao giờ để modal khoá không có lối ra: màn xác nhận có thể không hiện hoặc đã bị bỏ qua.
+          if (_updater.route == UpdateRoute.apk) ...[
+            FilledButton(
+              key: const ValueKey('update-reconfirm'),
+              autofocus: true,
+              onPressed: _updater.reconfirm,
+              child: Text(l.updateReconfirm),
+            ),
+            gap,
+          ],
+          OutlinedButton(key: const ValueKey('update-manual'), onPressed: _manual, child: Text(l.updateManualDownload)),
+          gap,
+          export,
         ];
       case _Step.failed:
         return [

@@ -21,6 +21,8 @@ Uri? allowedExternalUri(String raw) {
       final host = u.host.toLowerCase();
       final labels = host.split('.');
       if (labels.any((l) => l.isEmpty)) return null;
+      // `%2E%2E` còn nguyên sau khi phân tích, trình duyệt lại hiểu là `..` ⇒ thoát khỏi `tsumind-org`.
+      if (u.pathSegments.any((s) => s == '.' || s == '..')) return null;
       final ok = switch (host) {
         'tsumind.com' => true,
         _ when labels.length > 2 && labels[labels.length - 2] == 'tsumind' && labels.last == 'com' => true,
