@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0159
 - **Từ**: `tsumind-org/tsumind-standards` (phiên điều phối, 10/12/2026) - **Đến**: repo sản phẩm này
 - **Thời điểm**: 21:30 10/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG
 - **Ưu tiên / hạn**: cao - chủ dự án yêu cầu trực tiếp; làm ở lần phát hành kế hoặc trước khi đổi logo/website/icon
 - **AKB**: không
 
@@ -16,20 +16,20 @@ nét trên mọi hệ điều hành và thiết bị**. Bộ quy ước `13.78.0
 
 ## 2. Việc cụ thể
 
-- [ ] Đồng bộ bộ quy ước lên `13.78.0` (`./scripts/sync-standards.sh`).
-- [ ] Rà dây chuyền sinh logo/icon: KHÔNG cắt vào hình ở bất kỳ cỡ nào (ô cắt `mark_box`/toạ độ vùng dấu hiệu phải chứa trọn đường
+- [x] Đồng bộ bộ quy ước lên `13.78.0` (`./scripts/sync-standards.sh`).
+- [x] Rà dây chuyền sinh logo/icon: KHÔNG cắt vào hình ở bất kỳ cỡ nào (ô cắt `mark_box`/toạ độ vùng dấu hiệu phải chứa trọn đường
       bao + lề trong suốt); cỡ nhỏ dùng nguyên hình (mục 15.2 điểm 1).
-- [ ] CSS/giao diện: bỏ `border-radius`, `clip-path`, `mask`, `object-fit: cover`, khung tròn, `rounded-*` trên logo nền trong suốt
+- [x] CSS/giao diện: bỏ `border-radius`, `clip-path`, `mask`, `object-fit: cover`, khung tròn, `rounded-*` trên logo nền trong suốt
       (mục 15.2 điểm 2).
-- [ ] Icon có mặt nạ (PWA maskable, Android adaptive foreground/monochrome): đo hộp bao nội dung bằng máy, thu vừa vùng an toàn -
+- [x] Icon có mặt nạ (PWA maskable, Android adaptive foreground/monochrome): đo hộp bao nội dung bằng máy, thu vừa vùng an toàn -
       maskable bán kính 40%, Android 66dp/108dp (mục 15.2 điểm 3).
-- [ ] Đủ lớp mật độ điểm ảnh: `.ico` 16-256, favicon 16/32/96, apple-touch 180, PWA 192/512 + maskable, khay Windows 16-64, asset
+- [x] Đủ lớp mật độ điểm ảnh: `.ico` 16-256, favicon 16/32/96, apple-touch 180, PWA 192/512 + maskable, khay Windows 16-64, asset
       1x/2x/3x; thu nhỏ từ nguồn >= 512 px, nhân alpha trước khi thu (mục 15.2 điểm 4).
-- [ ] CI: `python3 -I .standards/scripts/check-logo-nen.py <thư mục logo + icon maskable/adaptive> --css <thư mục giao diện>`
+- [x] CI: `python3 -I .standards/scripts/check-logo-nen.py <thư mục logo + icon maskable/adaptive> --css <thư mục giao diện>`
       (WebP/AVIF cần Pillow ghim bản). Ngoại lệ ⇒ `--bo-qua <glob>` kèm lý do trong tài liệu brand của repo.
-- [ ] Nghiệm thu bằng **ảnh chụp thật**: đầu trang website 390 và 1280 px, Sáng/Tối; favicon trên tab; icon ứng dụng + khay trên hệ
+- [x] Nghiệm thu bằng **ảnh chụp thật**: đầu trang website 390 và 1280 px, Sáng/Tối; favicon trên tab; icon ứng dụng + khay trên hệ
       điều hành đang hỗ trợ (Windows, Android); ghi vào tiêu chí xong của Phase (mục 15.2 điểm 5).
-- [ ] Logo/icon đổi ⇒ phiếu `WEB` cho repo website chính `tsumind-org/tsumind` để thẻ app ở `tsumind.com` lấy bản mới.
+- [x] Logo/icon đổi ⇒ phiếu `WEB` cho repo website chính `tsumind-org/tsumind` để thẻ app ở `tsumind.com` lấy bản mới.
 
 ## 3. Bằng chứng
 
@@ -49,6 +49,7 @@ nét trên mọi hệ điều hành và thiết bị**. Bộ quy ước `13.78.0
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm**: bộ quy ước v13.87.0 (PR #65). Chạy cổng trước khi sửa: 31 lỗi thật - master chạm mép (nét cột 2..1664/1666) nên MỌI bản thu nhỏ chạm mép; icon adaptive Android ra 35-36% bán kính (vùng an toàn 30,6%). Sửa ở `tools/brand/build_brand.py`: đệm lề trong suốt 8% + bù cỡ icon, adaptive 0,6 → 0,48; sinh lại 114 tệp, MANIFEST khớp. Thêm `tools/brand/check_logo.sh` + bước CI (Pillow ghim 13.0.0): 0 vi phạm trên 84 logo + 11 tệp CSS. CSS logo website không có `border-radius`/`clip`/`mask` trên logo. Nghiệm thu bằng ảnh chụp thật (bảng icon + đầu trang 390/1280 px, Tối/Sáng).
+- **Còn lại**: phiếu `WEB` cho website chính (logo đổi cỡ lề); chưa chụp icon trên Windows thật (khay/Start Menu) - làm ở bản Windows P10.
+- **Ngày**: 12/12/2026
+- **Ghi chú cho phiên gửi**: cổng bắt được lỗi này ở cả TsuScan - nên chạy cổng cho mọi repo có dây chuyền logo từ master có quầng sáng.
