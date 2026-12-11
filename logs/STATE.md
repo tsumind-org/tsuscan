@@ -67,6 +67,7 @@
 - [ ] **👤 Giải mã thử 2 tệp sao lưu khoá ký** (trước bản phát hành đầu, A3): bước giải mã thử chỉ có trong script từ `e277ccc`, sau lúc khoá
   được tạo ⇒ chưa có bằng chứng tệp `.age` mở được. Chủ dự án tự mở cả bản ổ E: và ổ G: trong terminal thật, đối chiếu khoá công khai/vân
   tay đã ghim; agent không làm thay.
+- [ ] **Phase A4** (11/12/2026): PR #61 (website: khối Tải về APK arm64 + universal có SHA-256/vân tay/hướng dẫn, nhật ký beta.1, `/privacy/` E1/E2 + quyền cài gói, bỏ Linux/macOS/iOS khỏi website + README) ĐÃ GỘP, deploy xong, `scan.tsumind.com` hiện bản beta.1, liên kết APK 200. PR #62 vá css-what (Dependabot #3) ĐÃ GỘP. Phiếu `WEB-0028` gửi website chính. **Còn**: (1) chạy APK release (R8) + "Cập nhật ngay" trên máy ảo Android 8/9: máy chưa có emulator (`~/tools/android-sdk/emulator` thiếu; có /dev/kvm) ⇒ cài system-image + emulator; (2) 👤 cắm Galaxy M32 cài từ website, chạy P7a/P7b/P7c, thử "Cập nhật ngay" khi có `-beta.2`; (3) HD-0181 còn phần sync `13.79.0` + cổng `check-nen-tang-dung.py` trong CI; HD-0102/HD-0123/HD-0159 chưa làm.
 - [ ] **Phiếu HD-0102** (cao, nhận 10/12/2026, gộp vào bản phát hành kế = A3): sync bộ quy ước `13.73.0` (ADR-0030); gỡ Pro gần như chỉ còn
   `docs/store/IDENTITY.md` dòng Thanh toán; nút "Ủng hộ" (Cài đặt + Giới thiệu, bỏ khi dựng flavor `play`); **modal xác nhận trước mọi lối ra
   ngoài app** + danh sách trắng ghim trong mã (mục 3.9); riêng nút "Cập nhật ngay" của modal khoá KHÔNG thêm modal (3.9 điểm 3), chỉ lọc URL qua danh sách trắng; website: nút
