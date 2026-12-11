@@ -3,6 +3,7 @@ name: CI
 on:
   push: { branches: [main] }
   pull_request:
+  workflow_call: # release.yml gọi lại làm cổng trước khi dựng bản phát hành
   workflow_dispatch: # ci-cho.sh kích lại khi GitHub Actions sự cố (GIT_WORKFLOW.md 4.6)
 permissions: { contents: read }
 concurrency:
@@ -27,6 +28,8 @@ jobs:
         run: NAMING_LEGACY=full NAMING_STRICT=1 .standards/scripts/check-naming.sh
       - name: Tài sản nhận diện khớp ảnh gốc (BRAND_ASSETS.md mục 12, 15)
         run: python3 -I tools/brand/build_brand.py --check
+      - name: Test công cụ phát hành (mô tả gói cập nhật)
+        run: python3 -I -m unittest discover -s packaging/tools -p 'test_*.py'
 
   gitleaks:
     name: Quét lộ bí mật (gitleaks)

@@ -1,0 +1,251 @@
+# TsuScan: phát hành bản thử nghiệm Android khi đẩy thẻ `vYY.M.DDNN-beta.N` (hoặc `-rc.N`, bản ổn định `vYY.M.DDNN`) - Phase A3, ADR-0016.
+# Chuẩn: VERSIONING.md 2.2, APP_INTEGRITY.md 2.7 + 8.1, DISTRIBUTION_TRUST.md 1.3 + 2 + 3, ADR-0009 bộ quy ước (Windows x64 sẽ thêm ở
+# P10 - KHÔNG job Linux/macOS/iOS). Mẫu đã chạy thật: tsutmylink release.yml (ADR-0012).
+#
+# Luồng: thẻ khớp `version:` + `versionCode` của apps/app/pubspec.yaml → cổng (ci.yml gọi lại nguyên bản) → dựng 2 APK KHÔNG có bí mật
+# (chỉ ký khoá debug) → job ký (Environment `release`: chỉ thẻ v*, có người duyệt) chạy apksigner v2+v3, đối chiếu vân tay ghim, ký mô tả
+# gói cập nhật một chạm → SBOM + SHA256SUMS + Sigstore + chứng thực nguồn gốc → Release NHÁP → VirusTotal (workflow dùng chung)
+# → sạch mới công bố (CHỈ bản Pre-release; bản ổn định luôn để nháp cho chủ dự án công bố).
+#
+# KHÔNG `cache: gradle` ở mọi job phát hành (cache độc hại → APK phát hành). Bản kê chung chỉ nâng `latest` SAU khi Release đã công bố
+# (kenh-phat-hanh.yml); Release nháp ⇒ máy chủ từ chối nên không có job nâng latest ở đây.
+name: Phát hành
+on:
+  push: { tags: ['v*'] }
+permissions: { contents: read }
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  # Cùng bản ghim với ci.yml - đổi cả hai cùng lúc.
+  FLUTTER_VERSION: '3.47.8'
+  FLUTTER_COMMIT: '737ba8f885dc774b53b442759999a312c9461e4e'
+  FRB_VERSION: '2.13.0'
+
+jobs:
+  version:
+    name: Phiên bản từ thẻ
+    runs-on: ubuntu-24.04
+    outputs:
+      v: ${{ steps.v.outputs.v }}
+      base: ${{ steps.v.outputs.base }}
+      pre: ${{ steps.v.outputs.pre }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - id: v
+        run: |
+          set -euo pipefail
+          t="$GITHUB_REF_NAME"
+          [[ "$t" =~ ^v([0-9]{2})\.([1-9][0-9]?)\.([0-3][0-9])([0-9]{2})(-(beta|rc)\.[0-9]+)?$ ]] \
+            || { echo "::error::Thẻ sai khuôn vYY.M.DDNN[-beta.N|-rc.N] (VERSIONING.md 2.2): $t"; exit 1; }
+          base="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.${BASH_REMATCH[3]}${BASH_REMATCH[4]}"
+          pub=$(sed -nE 's/^version: *([0-9]{2}\.[0-9]{1,2}\.[0-9]{4})\+.*/\1/p' apps/app/pubspec.yaml)
+          [ "$pub" = "$base" ] || { echo "::error::Thẻ $t ≠ version: $pub của apps/app/pubspec.yaml"; exit 1; }
+          dart=$(sed -nE "s/^const appVersion = String.fromEnvironment\('TSUSCAN_APP_VERSION', defaultValue: '([^']+)'\);.*/\1/p" apps/app/lib/src/app_version.dart)
+          [ "$dart" = "$base" ] || { echo "::error::Thẻ $t ≠ defaultValue $dart của app_version.dart"; exit 1; }
+          # Android versionCode = YY·10⁶ + M·10⁴ + DDNN (ADR-0016 mục 2.3) - luôn tăng qua năm.
+          code=$(sed -nE 's/^version: *[0-9.]+\+([0-9]+) *$/\1/p' apps/app/pubspec.yaml)
+          want=$(( 10#${BASH_REMATCH[1]} * 1000000 + 10#${BASH_REMATCH[2]} * 10000 + 10#${BASH_REMATCH[3]}${BASH_REMATCH[4]} ))
+          [ "$code" = "$want" ] || { echo "::error::versionCode +$code của pubspec.yaml ≠ $want (ADR-0016 mục 2.3)"; exit 1; }
+          {
+            echo "v=${t#v}"
+            echo "base=$base"
+            echo "pre=$([ -n "${BASH_REMATCH[5]}" ] && echo true || echo false)"
+          } >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
+
+  cong-ci:
+    name: Cổng - quy ước, gitleaks, lõi Rust, ML, app
+    needs: version
+    permissions: { contents: read }
+    uses: ./.github/workflows/ci.yml
+
+  android:
+    name: Dựng Android (APK github, chưa ký phát hành)
+    needs: [version, cong-ci]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      V: ${{ needs.version.outputs.v }}
+      BASE: ${{ needs.version.outputs.base }}
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Flutter (ghim tag + commit)
+        run: |
+          set -euo pipefail
+          git clone --depth 1 -b "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          test "$(git -C "$RUNNER_TEMP/flutter" rev-parse HEAD)" = "$FLUTTER_COMMIT"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: '17' }
+      - name: Dựng APK arm64 + universal (kênh github, cùng versionCode)
+        working-directory: apps/app
+        run: |
+          set -euo pipefail
+          mkdir -p ../../out-android
+          flutter pub get
+          # Ký hiệu gỡ lỗi Dart ra ngoài repo, không lên Release (APP_INTEGRITY 5.2). Hai APK cùng versionCode (không --split-per-abi).
+          chung=(--release --flavor github --build-name="$BASE" --dart-define=TSUSCAN_APP_VERSION="$BASE"
+            --dart-define=TSUSCAN_CHANNEL=github --split-debug-info="$RUNNER_TEMP/ky-hieu")
+          flutter build apk "${chung[@]}" --target-platform android-arm64
+          cp build/app/outputs/flutter-apk/app-github-release.apk "../../out-android/tsuscan_${V}_android-arm64.apk"
+          flutter build apk "${chung[@]}" --target-platform android-arm64,android-arm,android-x64
+          cp build/app/outputs/flutter-apk/app-github-release.apk "../../out-android/tsuscan_${V}_android-universal.apk"
+          ls -l ../../out-android
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        # Tên KHÔNG bắt đầu bằng `build-` ⇒ job publish không bao giờ gom nhầm tệp chưa ký phát hành.
+        with: { name: android-chua-ky, path: out-android/*, if-no-files-found: error, retention-days: 1 }
+
+  # Khoá APK + khoá updater (ADR-0016 mục 2.2) chỉ lộ cho job này: Environment `release` chỉ nhận thẻ v* và có người duyệt. Chỉ
+  # apksigner/keytool/openssl chạm khoá; không chạy mã bên thứ ba nào ngoài action tải/đẩy tệp.
+  ky:
+    name: Ký APK + mô tả gói cập nhật (chờ duyệt)
+    needs: [version, android]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: release
+    permissions: { contents: read }
+    env:
+      V: ${{ needs.version.outputs.v }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { path: android, name: android-chua-ky }
+      # Vân tay chứng thư sau khi ký PHẢI bằng data/android/apk-signing-cert.sha256 - lệch ⇒ dừng, không Release.
+      - name: Ký APK bằng khoá APK (v2+v3), đối chiếu vân tay ghim
+        env:
+          STORE: ${{ secrets.TSUSCAN_APK_STORE }}
+          STORE_PASSWORD: ${{ secrets.TSUSCAN_APK_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.TSUSCAN_APK_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          ghim=$(tr -d '[:space:]' < data/android/apk-signing-cert.sha256 2>/dev/null || true)
+          [[ "$ghim" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::data/android/apk-signing-cert.sha256 thiếu hoặc sai khuôn - dừng"; exit 1; }
+          [ -n "$STORE" ] || { echo "::error::Thiếu secret TSUSCAN_APK_STORE ở Environment release"; exit 1; }
+          mkdir -p dist
+          umask 077
+          printf '%s' "$STORE" | base64 -d > "$RUNNER_TEMP/kho-apk"
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          echo "apksigner: $("$bt/apksigner" --version) ($bt)"
+          kho_vt=$(keytool -exportcert -keystore "$RUNNER_TEMP/kho-apk" -storetype PKCS12 -storepass:env STORE_PASSWORD \
+            -alias "$KEY_ALIAS" 2>/dev/null | sha256sum | cut -d' ' -f1) \
+            || { echo "::error::keytool không đọc được chứng thư từ kho khoá (sai mật khẩu/alias hoặc kho hỏng) - dừng"; exit 1; }
+          echo "Vân tay chứng thư trong kho khoá: $kho_vt - ghim: $ghim"
+          [ "$kho_vt" = "$ghim" ] || { echo "::error::Kho khoá chứa chứng thư $kho_vt ≠ vân tay ghim $ghim - secret và tệp ghim không cùng khoá; dừng"; exit 1; }
+          for arch in arm64 universal; do
+            f="tsuscan_${V}_android-${arch}.apk"
+            "$bt/apksigner" sign --ks "$RUNNER_TEMP/kho-apk" --ks-type PKCS12 --ks-key-alias "$KEY_ALIAS" \
+              --ks-pass env:STORE_PASSWORD --key-pass env:STORE_PASSWORD \
+              --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --out "dist/$f" "android/$f"
+            "$bt/apksigner" verify --verbose "dist/$f" | grep -E 'v2 scheme.*true|v3 scheme.*true' | wc -l | grep -qx 2 \
+              || { echo "::error::$f thiếu chữ ký v2/v3 - dừng"; exit 1; }
+            # build-tools <= 36: "Signer #1 certificate SHA-256 digest: <hex>"; 37: "V3.0 Signer: certificate SHA-256 digest: <hex>".
+            # Bỏ Source Stamp, gộp trùng giữa các lược đồ, bắt buộc đúng MỘT vân tay.
+            certs=$("$bt/apksigner" verify --print-certs "dist/$f" | grep -vi 'stamp' \
+              | sed -nE 's/^.*[Ss]igner.* certificate SHA-256 digest: ([0-9a-f]{64})[[:space:]]*$/\1/p' | sort -u)
+            [ "$(printf '%s\n' "$certs" | grep -c .)" = 1 ] && [ "$certs" = "$ghim" ] \
+              || { echo "::error::$f ký ra chứng thư [$(echo $certs)] khác vân tay ghim $ghim (hoặc nhiều người ký) - dừng"; exit 1; }
+          done
+      - name: Xoá kho khoá
+        if: always()
+        run: rm -f "$RUNNER_TEMP/kho-apk"
+      - name: Sinh + ký mô tả gói (APP_INTEGRITY 2.7.1) cho hai APK
+        env:
+          TSUSCAN_UPDATER_KEY: ${{ secrets.TSUSCAN_UPDATER_KEY }}
+        run: python3 -I packaging/tools/mo_ta_goi.py --version "$V" --dist dist --out mo-ta --dich android-arm64,android-universal
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: build-mo-ta, path: mo-ta/*, if-no-files-found: error }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: build-android, path: 'dist/*.apk', if-no-files-found: error }
+
+  publish:
+    name: SBOM, ký, chứng thực, tạo Release nháp
+    needs: [version, ky]
+    runs-on: ubuntu-24.04
+    permissions: { contents: write, id-token: write, attestations: write }
+    env:
+      V: ${{ needs.version.outputs.v }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { path: dist, pattern: 'build-*', merge-multiple: true }
+      - name: SBOM CycloneDX (Cargo.lock + pubspec.lock của mã nguồn)
+        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: dist/tsuscan_${{ needs.version.outputs.v }}_sbom.cdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - name: SHA256SUMS
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          sha256sum -- * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+      - name: Ký SHA256SUMS bằng Sigstore (keyless, danh tính = workflow này)
+        working-directory: dist
+        run: cosign sign-blob --yes --bundle SHA256SUMS.txt.sigstore.json SHA256SUMS.txt
+      - name: Chứng thực nguồn gốc bản dựng (SLSA)
+        id: prov
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with: { subject-path: 'dist/tsuscan_*' }
+      - name: Bundle chứng thực để kiểm ngoại tuyến
+        env: { B: '${{ steps.prov.outputs.bundle-path }}' }
+        run: cp "$B" "dist/tsuscan_${V}_provenance.intoto.jsonl"
+      - name: Tạo bản phát hành (NHÁP)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRE: ${{ needs.version.outputs.pre }}
+        run: |
+          set -euo pipefail
+          cat > notes.md <<EOF
+          TsuScan $V - quét tài liệu, OCR tiếng Việt, xử lý ngay trên thiết bị. Dữ liệu mã hoá, chỉ nằm trên điện thoại của bạn.
+
+          **Bản thử nghiệm Android** (Android 8.0 trở lên). Windows: sắp có.
+          - \`tsuscan_${V}_android-arm64.apk\` - hầu hết điện thoại đời mới.
+          - \`tsuscan_${V}_android-universal.apk\` - máy 32-bit, máy ảo, khi không chắc chọn tệp nào.
+          APK ký bằng khoá riêng của TsuScan; app tự kiểm bản mới và cập nhật bằng nút **Cập nhật ngay**. Cần cho phép cài từ nguồn này
+          lần đầu.
+
+          **Kiểm chứng tệp tải về**
+          - \`sha256sum -c SHA256SUMS.txt --ignore-missing\`
+          - \`cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json --certificate-identity-regexp '^https://github.com/tsumind-org/tsuscan/.github/workflows/release.yml@refs/tags/v' --certificate-oidc-issuer https://token.actions.githubusercontent.com\`
+          - \`gh attestation verify <tệp> --repo tsumind-org/tsuscan\`
+          - Vân tay chứng thư ký: nội dung \`data/android/apk-signing-cert.sha256\` trong mã nguồn (\`apksigner verify --print-certs\`).
+          EOF
+          sed -i 's/^          //' notes.md
+          args=(--draft --title "TsuScan $V" --notes-file notes.md --verify-tag)
+          [ "$PRE" = true ] && args+=(--prerelease)
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" "${args[@]}"
+
+  # Quét VirusTotal bản NHÁP trước khi công bố (DISTRIBUTION_TRUST mục 3). Workflow dùng chung của tsumind-org ghim SHA; có engine gắn
+  # cờ ⇒ giữ nháp + báo đỏ. Chưa có VT_API_KEY ⇒ job xanh, flagged=skipped ⇒ KHÔNG tự công bố.
+  virustotal:
+    needs: publish
+    permissions:
+      contents: write
+    uses: tsumind-org/.github/.github/workflows/virustotal.yml@8a393ebd89349300637c8c57e89c12492b174e4d # main 18/11/2026
+    with:
+      tag: ${{ github.ref_name }}
+    secrets:
+      VT_API_KEY: ${{ secrets.VT_API_KEY }}
+
+  # Chỉ bản Pre-release (-beta/-rc) và chỉ khi VirusTotal xác nhận SẠCH mới tự công bố (ADR-0016). Bản ổn định luôn nháp: chủ dự án công bố.
+  cong-bo:
+    name: Công bố bản thử nghiệm (VirusTotal sạch)
+    needs: [version, virustotal]
+    if: needs.version.outputs.pre == 'true' && needs.virustotal.outputs.flagged == 'false'
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    steps:
+      - name: Bỏ trạng thái nháp
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --latest=false

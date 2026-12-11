@@ -6,6 +6,7 @@
   "install_scope": "sandbox",
   "silent_update": true,
   "update_gate": {
+    "since": "26.12.1101",
     "test": "apps/app/test/update_gate_test.dart",
     "silent_test": "crates/tsuscan-integrity/src/update.rs",
     "badge": {

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -103,6 +104,53 @@ void main() {
       );
       expect(part.existsSync(), isFalse);
     });
+
+    test('chuyển hướng tới máy chủ ngoài danh sách đã khai ⇒ từ chối, không yêu cầu thêm, không tạo tệp', () async {
+      final dir = await Directory.systemTemp.createTemp('tsuscan-model-');
+      addTearDown(() => dir.delete(recursive: true));
+      for (final diaChi in [
+        'https://huggingface.co/x.onnx',
+        'https://evil.example/x.onnx',
+        'https://github.com.evil.example/x',
+      ]) {
+        final client = _FakeClient(diaChi);
+        final part = File('${dir.path}/.ocr-det.part');
+        final stream = ModelDownloader(clientFactory: () => client).download(
+          url: Uri.parse('https://github.com/tsumind-org/tsuscan/releases/download/models-v1/m.onnx'),
+          destination: part,
+          expectedSize: 10,
+        );
+        await expectLater(
+          stream,
+          emitsError(
+            isA<OcrDownloadException>().having((e) => e.reason, 'reason', OcrDownloadFailure.insecureRedirect),
+          ),
+        );
+        expect(client.requested, ['github.com'], reason: diaChi);
+        expect(part.existsSync(), isFalse);
+      }
+    });
+
+    test('chuyển hướng github.com → release-assets.githubusercontent.com được theo', () async {
+      final dir = await Directory.systemTemp.createTemp('tsuscan-model-');
+      addTearDown(() => dir.delete(recursive: true));
+      final client = _FakeClient('https://release-assets.githubusercontent.com/abc', body: List.filled(10, 7));
+      final part = File('${dir.path}/.ocr-det.part');
+      var got = 0;
+      final done = Completer<void>();
+      // Như RustOcrBackend: nghe tới hết luồng (không huỷ đăng ký) rồi mới đọc tệp.
+      ModelDownloader(clientFactory: () => client)
+          .download(
+            url: Uri.parse('https://github.com/tsumind-org/tsuscan/releases/download/models-v1/m.onnx'),
+            destination: part,
+            expectedSize: 10,
+          )
+          .listen((n) => got = n, onError: done.completeError, onDone: done.complete);
+      await done.future;
+      expect(got, 10);
+      expect(client.requested, ['github.com', 'release-assets.githubusercontent.com']);
+      expect(part.readAsBytesSync(), List.filled(10, 7));
+    });
   });
 
   testWidgets('Cài đặt › Nhận dạng chữ: dung lượng, tải, xóa mô hình', (tester) async {
@@ -199,4 +247,76 @@ void main() {
     expect(FakeOcrBackend().businessCardVcard('x'), contains('BEGIN:VCARD'));
     expect(FakeOcrBackend().businessCardVcard(''), isNull);
   });
+}
+
+/// HttpClient giả: máy chủ đầu chuyển hướng tới [redirectTo]; máy chủ sau trả [body] (200).
+final class _FakeClient implements HttpClient {
+  _FakeClient(this.redirectTo, {this.body = const []});
+  final String redirectTo;
+  final List<int> body;
+  final requested = <String>[];
+
+  @override
+  Future<HttpClientRequest> getUrl(Uri url) async {
+    requested.add(url.host);
+    return _FakeRequest(first: requested.length == 1, redirectTo: redirectTo, body: body);
+  }
+
+  @override
+  void close({bool force = false}) {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null; // userAgent, connectionTimeout, idleTimeout: đặt tuỳ ý
+}
+
+final class _FakeRequest implements HttpClientRequest {
+  _FakeRequest({required this.first, required this.redirectTo, required this.body});
+  final bool first;
+  final String redirectTo;
+  final List<int> body;
+
+  @override
+  Future<HttpClientResponse> close() async => _FakeResponse(first ? 302 : 200, first ? redirectTo : null, body);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null; // followRedirects, persistentConnection
+}
+
+final class _FakeHeaders implements HttpHeaders {
+  _FakeHeaders(this.location);
+  final String? location;
+
+  @override
+  String? value(String name) => name == HttpHeaders.locationHeader ? location : null;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+final class _FakeResponse extends Stream<List<int>> implements HttpClientResponse {
+  _FakeResponse(this.statusCode, String? location, this._body) : headers = _FakeHeaders(location);
+  @override
+  final int statusCode;
+  @override
+  final HttpHeaders headers;
+  final List<int> _body;
+
+  @override
+  bool get isRedirect => statusCode == 302;
+  @override
+  int get contentLength => isRedirect ? 0 : _body.length;
+
+  @override
+  StreamSubscription<List<int>> listen(
+    void Function(List<int>)? onData, {
+    Function? onError,
+    void Function()? onDone,
+    bool? cancelOnError,
+  }) => Stream<List<int>>.value(_body).listen(onData, onError: onError, onDone: onDone, cancelOnError: cancelOnError);
+
+  @override
+  Future<S> drain<S>([S? futureValue]) async => futureValue as S;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
 }

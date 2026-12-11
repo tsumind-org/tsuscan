@@ -6,7 +6,8 @@ import '../data/ocr.dart';
 /// Tải byte một mô hình về tệp tạm (ADR-0011 mục 2). Dart CHỈ tải; kiểm toàn vẹn (kích thước + sha256 theo manifest
 /// nhúng) và đổi tên nguyên tử do lõi Rust làm ở `ocrInstallModel`.
 ///
-/// Rào chắn: chỉ HTTPS, tự theo chuyển hướng (tối đa [maxRedirects]) và mỗi bước cũng phải HTTPS; dừng ngay khi vượt
+/// Rào chắn: chỉ HTTPS, tự theo chuyển hướng (tối đa [maxRedirects]) và mỗi bước cũng phải HTTPS VÀ thuộc [allowedHosts]
+/// (khớp `update_hosts` của `network-egress.json`; bước đầu là URL của manifest nhúng nên không kiểm); dừng ngay khi vượt
 /// kích thước manifest; không gửi header định danh (không cookie, User-Agent chung); hủy được giữa chừng (tệp `.part`
 /// bị xóa). Mọi lần tải do người dùng chủ động bấm.
 final class ModelDownloader {
@@ -14,6 +15,10 @@ final class ModelDownloader {
 
   static const maxRedirects = 5;
   static const userAgent = 'TsuScan-ModelFetch/1';
+
+  /// Máy chủ được phép nhận yêu cầu sau một chuyển hướng: GitHub Releases + CDN của nó. Khớp `update_hosts` trong
+  /// `network-egress.json` (cổng 5f); đổi một nơi ⇒ đổi cả hai.
+  static const allowedHosts = {'github.com', 'release-assets.githubusercontent.com', 'objects.githubusercontent.com'};
 
   final HttpClient Function() _clientFactory;
 
@@ -24,6 +29,8 @@ final class ModelDownloader {
     IOSink? sink;
     StreamSubscription<List<int>>? body;
     var cancelled = false;
+    // Luồng đóng xong ⇒ Dart vẫn gọi onCancel (trước onDone): lúc đó KHÔNG được xóa tệp vừa tải.
+    var finished = false;
 
     Future<void> cleanup({required bool deleteFile}) async {
       await body?.cancel();
@@ -84,6 +91,7 @@ final class ModelDownloader {
         await done.future;
         await sink!.flush();
         await cleanup(deleteFile: false);
+        finished = true;
         if (!cancelled) await controller.close();
       } on Object catch (e, st) {
         await cleanup(deleteFile: true);
@@ -97,6 +105,7 @@ final class ModelDownloader {
     controller = StreamController<int>(
       onListen: () => unawaited(run()),
       onCancel: () async {
+        if (finished) return;
         cancelled = true;
         await cleanup(deleteFile: true);
       },
@@ -118,6 +127,9 @@ final class ModelDownloader {
       await response.drain<void>();
       if (location == null) throw const OcrDownloadException(OcrDownloadFailure.httpStatus);
       url = url.resolve(location);
+      if (!allowedHosts.contains(url.host.toLowerCase())) {
+        throw const OcrDownloadException(OcrDownloadFailure.insecureRedirect);
+      }
     }
     throw const OcrDownloadException(OcrDownloadFailure.tooManyRedirects);
   }
