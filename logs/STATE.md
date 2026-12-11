@@ -81,7 +81,7 @@
 - [ ] **Phiếu HD-0142** (vừa, nhận 10/12/2026): chuẩn giao diện app chung (sync `>= 13.77.0`, `DESIGN_SYSTEM.md` 5.1) - làm ở lần phát
   hành kế có sửa giao diện.
 - [x] **Phase A2** (10/12/2026): cổng phiên bản + cập nhật một chạm Android; `cargo test` 276, `flutter test` 107, test JVM 6, cổng
-  5e/5f đạt. **Bước kế: Phase A3** (`docs/PLAN.md`). Bẫy: tài sản chép từ `.standards/` mang quyền 0444 ⇒ dựng Android lần hai hỏng.
+  5e/5f đạt; PR #56 ĐÃ GỘP 11/12/2026 (làn C, rà độc lập Opus: đạt có điều kiện, mục còn lại ở A4). **Bước kế: Phase A3** (`docs/PLAN.md`). Bẫy: tài sản chép từ `.standards/` mang quyền 0444 ⇒ dựng Android lần hai hỏng; `default-flavor` trong pubspec đổi cả đường ra bản Linux/Windows ⇒ không dùng, Android luôn `--flavor github`.
 - [ ] **Phase A2-A4 - bản thử nghiệm Android** (ADR-0016, chủ dự án duyệt 09/12/2026: Android trước Windows, Pre-release, agent tạo khoá):
   A2 cổng phiên bản + cập nhật một chạm (chép tsutmylink), A3 `release.yml` + mô hình OCR lên Release, A4 tải về trên website. WEB-0016 có Kết
   quả 09/12/2026: không cần đăng ký (route nâng tự tạo mục `tsuscan/github` ở lần nâng đầu), token nâng `latest` RIÊNG tsuscan cấp ở
