@@ -200,12 +200,12 @@ Tiêu chí: Release thử `v26.12.DDNN-beta.1` công bố, 2 APK ký đúng vân
 
 - [x] `apps/site`: khối Tải về - nút APK arm64 (+ universal), dung lượng, SHA-256, vân tay chứng thư, hướng dẫn "cho phép cài từ nguồn này",
   nhãn "Bản thử nghiệm"; nhật ký phiên bản; `/privacy/` thêm E1/E2 (kiểm bản kê, tải bản cập nhật)
-- [ ] Phiếu `WEB` tới website chính (trạng thái nền tảng Android: thử nghiệm)
-- [ ] Chạy thử APK release có R8: mở kho, khoá sinh trắc, quét, xuất `.tsubak`; "Cập nhật ngay" trên máy Android 8/9 (máy ảo) và
-  khi rời màn xác nhận cài
-- [ ] 👤 cắm điện thoại: cài từ website, chạy P7a/P7b/P7c (phiếu `20261124-08`), thử "Cập nhật ngay" khi có `-beta.2`
+- [x] Phiếu `WEB` tới website chính (trạng thái nền tảng Android: thử nghiệm) - `WEB-0028`, 11/12/2026
+- [x] Chạy thử APK release có R8 trên Galaxy M32 (11/12/2026): mở kho, nhập ảnh, OCR, xoay, thùng rác (hoàn tác, khôi phục, xoá hẳn), chú thích + chữ ký, che thông tin, quét camera chế độ Tài liệu
+- [x] 👤 Cài từ website trên Galaxy M32 (APK universal trùng SHA-256 với Release, vân tay = ghim), chạy P7a/P7b/P7c ở phạm vi trên (chi tiết `logs/STATE.md`)
+- [ ] Còn lại, chuyển sang bản `-beta.2`: "Cập nhật ngay" (cần bản mới hơn trong bản kê), Android 8/9 trên máy ảo `a9` (chờ nhóm `kvm` sau `wsl --shutdown`), cài đè bản cũ (nâng lược đồ), sách/CCCD/danh thiếp/QR, chuyển-tách-ghép trang, kính lúp sửa góc, hiệu năng 12 MP
 
-Tiêu chí: tải APK từ `scan.tsumind.com` cài được trên Galaxy M32, mở kho, chụp + OCR chạy.
+Tiêu chí (ĐẠT 11/12/2026): tải APK từ `scan.tsumind.com` cài được trên Galaxy M32, mở kho, chụp + OCR chạy.
 
 ## Phase ⏰ Play Console (sau 25/12/2026) - phiếu `DP-0010.tsuscan`
 
