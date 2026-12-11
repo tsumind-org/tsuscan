@@ -50,7 +50,7 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
 | Giao diện, token, component | [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) |
 | **Hỏi chủ dự án chọn giao diện/bố cục**: một tệp HTML chứa MỌI mẫu, lưu Downloads + tự mở trình duyệt | [`docs/AGENT_PROTOCOL.md`](docs/AGENT_PROTOCOL.md) mục 6.5 điểm 4a, `scripts/mau-giao-dien.sh` |
 | Bảng bản ghi, bộ chọn số bản ghi | [`docs/DATA_TABLE.md`](docs/DATA_TABLE.md) |
-| Logo, favicon, icon ứng dụng | [`docs/BRAND_ASSETS.md`](docs/BRAND_ASSETS.md) |
+| Logo, favicon, icon ứng dụng; **logo giao diện không nền, không chữ** (mục 15.1, cổng `check-logo-nen.py`); **hiện trọn vẹn, sắc nét mọi hệ điều hành/thiết bị - không cắt vào hình, không bo bằng CSS, vùng an toàn maskable, ảnh chụp thật** (mục 15.2) | [`docs/BRAND_ASSETS.md`](docs/BRAND_ASSETS.md) |
 | **Sổ tay thương hiệu TsuMIND**: màu, phông, vùng an toàn, điều cấm | [`docs/BRAND_GUIDELINES.md`](docs/BRAND_GUIDELINES.md) |
 | **Đặt tên** thương hiệu, repo, tệp, biến, hàm, định danh (TsuMIND) | [`docs/NAMING_CONVENTION.md`](docs/NAMING_CONVENTION.md) |
 | **Chuyển đổi TsuDEV → TsuMIND**: tên miền `tsumind.com`, Phase TM1-TM11 | [`docs/TSUMIND_MIGRATION.md`](docs/TSUMIND_MIGRATION.md), [`docs/PLAN.md`](docs/PLAN.md) |
@@ -64,13 +64,14 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
 | Cài đặt bằng lệnh (winget, Scoop, APT/RPM, Homebrew) | [`docs/PACKAGING.md`](docs/PACKAGING.md) |
 | **Cài không bị chặn**: cửa hàng, ký mã, chống báo nhầm | [`docs/DISTRIBUTION_TRUST.md`](docs/DISTRIBUTION_TRUST.md) |
 | **Apple (iOS, iPadOS, macOS)**: CI/CD từ Ubuntu, ký, TestFlight, bí mật `APPLE_*` | [`docs/APPLE_CICD.md`](docs/APPLE_CICD.md) |
-| **Chính sách sản phẩm**: **chỉ tiếng Việt** (ADR-0021), giao diện theo hệ thống, KHÔNG quảng cáo, Pro + Ủng hộ, huy hiệu, iOS, website có hình/video, **dữ liệu chỉ ở thiết bị - không đồng bộ đám mây** | [`docs/PRODUCT_POLICY.md`](docs/PRODUCT_POLICY.md) |
+| **Chính sách sản phẩm**: **chỉ tiếng Việt** (ADR-0021), giao diện theo hệ thống, KHÔNG quảng cáo, **không bán gì - chỉ Ủng hộ** (ADR-0030), **modal trước khi ra ngoài app**, iOS, website có hình/video, **dữ liệu chỉ ở thiết bị - không đồng bộ đám mây** | [`docs/PRODUCT_POLICY.md`](docs/PRODUCT_POLICY.md) |
 | **Toàn vẹn ứng dụng**: bản kê có chữ ký, **bắt buộc cập nhật bản mới nhất (modal khoá)**, **cập nhật một chạm**, làm rối mã PRIVATE | [`docs/APP_INTEGRITY.md`](docs/APP_INTEGRITY.md) |
 | **Vị trí cài đặt + dữ liệu**: cài theo người dùng, `TsuMIND\<Sp>`, cấm Documents/OneDrive | [`docs/INSTALL_LOCATIONS.md`](docs/INSTALL_LOCATIONS.md) |
 | **Trạm điều hành + cổng xác thực tập trung**: `console.` sau Cloudflare Access, `id.` cho đăng nhập, website công khai CHỈ ĐỌC, website sản phẩm không có trang quản trị riêng | [`docs/CONTROL_PLANE.md`](docs/CONTROL_PLANE.md) |
 | **An toàn ổ đĩa, VHDX, WSL** (sản phẩm chạm phân vùng/Windows; agent không `wsl --shutdown`) | [`docs/DISK_AND_WSL_SAFETY.md`](docs/DISK_AND_WSL_SAFETY.md) |
 | **Đồng bộ giữa thiết bị** qua Wi-Fi nội bộ/Bluetooth/QR (TsuLink), không internet | [`docs/LOCAL_SYNC.md`](docs/LOCAL_SYNC.md) |
 | **Nộp duyệt** cửa hàng/antivirus: đề xuất phiên agent tự điền biểu mẫu | [`docs/STORE_SUBMISSION.md`](docs/STORE_SUBMISSION.md) |
+| **Cấp quyền API cho agent**: chủ dự án tạo token/ứng dụng một lần (GitHub App/OAuth, Google Cloud, Cloudflare, Telegram) | [`docs/API_ACCESS.md`](docs/API_ACCESS.md) |
 | **Kho tri thức agent (AKB)** ngoài repo: lỗi, mẹo, quyết định dùng chung mọi dự án - `akb start` / `akb search` | [`docs/KNOWLEDGE_BASE.md`](docs/KNOWLEDGE_BASE.md) |
 | Đồng bộ quy ước xuống repo con | [`docs/SYNC.md`](docs/SYNC.md) |
 
@@ -89,7 +90,7 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
   (`EnterPlanMode` hoặc subagent `model: "opus"`); một ngữ cảnh một Phase của
   `docs/PLAN.md`, xong Phase thì đánh `[x]`, cập nhật STATE, commit rồi dừng chờ `/clear`.
   Chi tiết: [`docs/AGENT_PROTOCOL.md`](docs/AGENT_PROTOCOL.md) mục 4.1-4.3.
-- **Nhiều tài khoản Claude** (từ `v9.1.0`): máy chủ dự án có lệnh `cc <số|tên>` đổi tài khoản tức thì, chủ dự án
+- **Nhiều tài khoản Claude** (từ `v9.1.0`): máy chủ dự án có lệnh `ccx <số|tên>` đổi tài khoản tức thì, chủ dự án
   tự chạy khi hết hạn mức. Agent không tự đổi/xoay tài khoản, không đụng `~/.claude-*`; phiên có thể bị cắt ngang
   bất cứ lúc nào nên chốt tiến độ vào `PLAN.md`/`STATE.md` ngay mỗi mốc. Chi tiết: `docs/AGENT_PROTOCOL.md` mục 4.4.
 - **Tiếng Việt tuyệt đối** (từ `v12.1.0`, chủ dự án 02/12/2026): mọi lập trình viên/agent trao đổi, thảo luận, trả lời chủ dự án
@@ -121,6 +122,12 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
   **Từ `v13.46.0`** ([ADR-0024](docs/adr/0024-toan-quyen-agent-giu-4-rao-chan.md), chủ dự án 05/12/2026): kể cả giấy phép/NOTICE/dòng bản
   quyền/cổng bản quyền/kênh ủng hộ (làn C, hết "chờ chủ dự án") và PR Dependabot kể cả MAJOR. Chỉ giữ 4 rào chắn: bí mật, khoá ký/updater,
   không vượt ruleset + CI xanh, cảnh báo bảo mật sửa rồi mới đóng (báo nhầm thì đóng kèm lý do).
+
+- **Token gốc - agent tự quản lý token và tài nguyên nền tảng** (chủ dự án 10/12/2026, từ `v13.74.0`,
+  [ADR-0031](docs/adr/0031-token-goc-agent-tu-quan-ly-token-va-tai-nguyen.md)): chủ dự án tạo một token gốc cho mỗi nền tảng, cất chỉ trong
+  kho (`*-tao-token`); mọi agent tự tạo/sửa/xoay/thu hồi token con và tài nguyên (GitHub, Cloudflare, Vercel, Render...), giá trị chỉ qua
+  stdin, token con hẹp nhất có hạn, không leo thang. Token gốc hết hạn/thiếu quyền ⇒ báo chủ dự án + phiếu `XD`. Khoá ký/updater vẫn chỉ
+  chủ dự án. Chi tiết: `docs/AGENT_PROTOCOL.md` mục 6.7, `docs/API_ACCESS.md` mục 8.
 
 - **Bị chặn ⇒ phiếu** (chủ dự án 04/12/2026, từ `v13.34.0`): việc mình cần mà không tự làm được (repo, quyền, phiên khác) ⇒ ngay trong
   phiên tạo phiếu `XD` ở repo làm được + tin nhắn; ghi chú trong tệp của mình không thay được phiếu. Chi tiết: `docs/AGENT_PROTOCOL.md` mục 7.2 điểm 8.
@@ -298,10 +305,11 @@ git grep -lP '\x{2014}' -- . | grep -v '^migrations/'
 
 - Mọi thay đổi giao diện phải dùng token trong `tokens/` - **cấm hard-code màu,
   cỡ chữ, radius**. Chi tiết: [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md).
-- Mỗi sản phẩm có **bản sắc riêng** (màu nhấn từ logo, bố cục, bo góc, hoạ tiết,
-  font tiêu đề) khai ở `tokens/products/<id>.json`, dùng qua
-  `<html data-product="<id>">`; nền, chữ, trạng thái và khả năng tiếp cận là chung
-  (từ `v5.0.0`, [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) mục 1.2).
+- **Màu được trùng, chỉ bố cục website phải khác** (từ `v13.77.0`, [ADR-0033](docs/adr/0033-mau-duoc-trung-chuan-app-chung.md), chủ dự án
+  10/12/2026): sản phẩm chọn màu tự do (đạt WCAG, không giống nút Xoá), khai ở `tokens/products/<id>.json`, dùng qua
+  `<html data-product="<id>">`. Chi tiết: [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) mục 1.2.
+- **Một chuẩn giao diện cho mọi app** máy tính/di động/tool (từ `v13.77.0`): tối giản, nút chính gradient cùng tông, bóng mềm, kính mờ chỉ ở
+  thanh đầu, menu, hộp thoại; giữa hai app chỉ khác màu chính, logo, nội dung. Chi tiết: `docs/DESIGN_SYSTEM.md` mục 5.1, mẫu `templates/app-ui/`.
 - Mọi vùng hiển thị danh sách bản ghi phải có bộ chọn số bản ghi đúng vị trí và
   đúng các mốc `10/20/50/100/200`, mặc định `10`. Chi tiết:
   [`docs/DATA_TABLE.md`](docs/DATA_TABLE.md).
@@ -312,8 +320,11 @@ git grep -lP '\x{2014}' -- . | grep -v '^migrations/'
 - **Thứ tự nền tảng tuyệt đối** (từ `v12.0.0`, [ADR-0009](docs/adr/0009-thu-tu-nen-tang-website-windows-android.md)): website giới thiệu
   riêng (tối giản, không trùng bố cục) → Windows hoàn thiện (`.exe` + `winget`/`scoop`) → Android. Linux/macOS/iOS **dừng**, không job
   CI `macos-*`; tới lúc cần ⇒ hỏi chủ dự án ngày rồi ghi Phase `⏰` vào PLAN. Riêng Lotus Share làm Linux song song.
+  **Giao diện không hiện nền tảng đã dừng** (từ `v13.79.0`, chủ dự án 10/12/2026, HD-0151): website, app, README, cửa hàng chỉ liệt kê nền
+  tảng đang phát triển - không thẻ/modal/ghi chú "Tạm dừng phát triển" của Linux/macOS/iOS; cổng `check-nen-tang-dung.py`
+  ([`docs/PRODUCT_POLICY.md`](docs/PRODUCT_POLICY.md) mục 5.1 điểm 4a).
 - Mọi sản phẩm **không quảng cáo, không thông báo làm phiền**: `MUST NOT` tự hiện modal,
-  thông báo, biểu ngữ hay chấm đỏ mời Pro, xin Ủng hộ hay xin đánh giá. Chi tiết:
+  thông báo, biểu ngữ hay chấm đỏ mời mua, xin Ủng hộ hay xin đánh giá. Chi tiết:
   [`docs/PRODUCT_POLICY.md`](docs/PRODUCT_POLICY.md) mục 3.8.
 - Mọi sản phẩm phải đủ bộ logo/favicon/icon và siêu dữ liệu nối về `tsumind.com`.
   Chi tiết: [`docs/BRAND_ASSETS.md`](docs/BRAND_ASSETS.md) mục 12 và

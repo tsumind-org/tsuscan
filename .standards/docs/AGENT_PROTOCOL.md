@@ -1,8 +1,24 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.34.0)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.40.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
+>
+> **v2.40.0** (11/12/2026, bộ quy ước v13.86.0, LO-0028): mục 4.4 đúng tên lệnh `ccx` (`cc` là trình biên dịch C); status line hiện hạn mức
+> còn lại 5 giờ/tuần + giờ reset; tmux hiện hạn mức mọi tài khoản; `scripts/terminal/cai-may.sh` cài/kiểm máy mới.
+>
+> **v2.39.0** (11/12/2026, bộ quy ước v13.82.0, XD-0049): mục 6.3.1 điểm 2a - khoá ký commit riêng đăng ký trên tài khoản của email
+> committer = tác giả (ADR-0032 mục 2.4); `duyet-pr.py` in lý do chặn chữ ký.
+>
+> **v2.38.0** (10/12/2026, bộ quy ước v13.80.0, [ADR-0034](adr/0034-chay-agent-tren-cloud-va-sao-luu-may-agent.md), HD-0172): mục 7.3 MỚI -
+> chạy agent trên cloud (phạm vi, điều cấm, điều kiện gắn repo).
+>
+> **v2.37.0** (10/12/2026, bộ quy ước v13.78.0, HD-0137 - chủ dự án yêu cầu): mục 4.2 điểm 2a - Phase/PR đụng logo, favicon, icon
+> `MUST` có ảnh chụp thật trong tiêu chí xong (`BRAND_ASSETS.md` mục 15.2).
+>
+> **v2.36.0** (10/12/2026, bộ quy ước v13.76.0, [ADR-0032](adr/0032-tac-gia-commit-la-chu-du-an.md), XD-0048 - chủ dự án chọn): mục 6.3.1
+> điểm 2a - email tác giả commit của máy đổi sang noreply của `nguyentrangtinhsu` (đóng góp dồn về chủ dự án); `tsumind-tsudev` vẫn đẩy,
+> mở PR, gộp; danh mục bắt buộc trước khi xoá một tài khoản GitHub ở ADR-0032 mục 2.3.
 >
 > **v2.34.0** (09/12/2026, bộ quy ước v13.67.0, XD-0035 - chủ dự án chốt trực tiếp): mục 6.3.1 điểm 2a - danh tính commit agent
 > `Tsu MIND` + email noreply của tài khoản `agent` ở MỌI repo; sửa tác giả commit cũ chỉ trên nhánh tính năng của máy đang mở PR
@@ -207,6 +223,9 @@ Nguồn sự thật của tiến độ là **tệp**, không phải lịch sử 
    cập nhật `logs/STATE.md` kèm bước tiếp -> commit -> AKB nếu có -> **dừng** và báo đúng một dòng:
    `✅ Phase <id> xong. Gõ /clear rồi "tiếp" để sang Phase <id kế>.`
    `MUST NOT` tự bắt đầu Phase kế trong cùng ngữ cảnh.
+   2a. Phase/PR đụng **logo, favicon, icon ứng dụng/khay** (từ v2.37.0, HD-0137): tiêu chí xong `MUST` gồm `check-logo-nen.py` (kèm
+   `--css`) đạt và **ảnh chụp thật** - đầu trang website 390/1280 px Sáng/Tối, favicon trên tab, icon trên hệ điều hành đang hỗ trợ - cho
+   thấy hình trọn vẹn, sắc nét ([`BRAND_ASSETS.md`](BRAND_ASSETS.md) mục 15.2). Bản xem thử trong công cụ sinh không thay được ảnh chụp.
 3. Phase dài: mỗi mốc nhỏ xong ghi tiến độ vào PLAN/STATE ngay, để nén ngữ cảnh lúc nào cũng không mất gì.
 4. Sau `/clear` hoặc nén: đọc khối ngữ cảnh do hook `SessionStart` chèn (Phase đang mở, STATE, phiếu mới nhất), đọc lại
    phần liên quan của PLAN/STATE, làm tiếp - không hỏi lại điều đã ghi.
@@ -270,7 +289,7 @@ token/hạn mức. Agent đo bằng `ctx %` (status line, khối nhắc của ho
   (thiếu duyệt, hoặc bảng check phía PR chưa cập nhật lúc sự cố - đo ở #192 03/12: 4 check bắt buộc xanh, check suite gắn đúng PR, vẫn
   `BLOCKED`) ⇒ chờ GitHub tính lại, KHÔNG `--admin`.
 
-### 4.4. Nhiều tài khoản Claude trên một máy: lệnh `cc` (MUST - chủ dự án 27/11/2026)
+### 4.4. Nhiều tài khoản Claude trên một máy: lệnh `ccx` (MUST - chủ dự án 27/11/2026)
 
 **Mục đích.** Chủ dự án dùng nhiều tài khoản Claude (gói thuê bao riêng, mỗi tài khoản một hạn mức giờ/tuần) trên cùng
 một máy và chạy 2-6 terminal song song cho nhiều dự án. Khi một tài khoản hết hạn mức, cách cũ (`/logout` rồi `/login`
@@ -280,23 +299,23 @@ không mất ngữ cảnh làm việc**, không phải tăng hạn mức bằng 
 
 **Cơ chế (chỉ trên máy của chủ dự án, repo con không phụ thuộc).**
 
-- Lệnh `cc <số|tên>` (`~/.local/bin/cc`) chạy `claude` với `CLAUDE_CONFIG_DIR=~/.claude-<tên>`; `cc ls` liệt kê tài khoản
-  và trạng thái đăng nhập (chỉ kiểm tệp có tồn tại, không đọc nội dung); `cc init` tạo lại liên kết dùng chung.
-- `cc ls` hiện hạn mức 5 giờ/tuần (% đã dùng + giờ reset) và gói/gia hạn của từng tài khoản để chủ dự án chọn tài
+- Lệnh `ccx <số|tên>` (`~/.local/bin/ccx`) chạy `claude` với `CLAUDE_CONFIG_DIR=~/.claude-<tên>`; `ccx ls` liệt kê tài khoản
+  và trạng thái đăng nhập (chỉ kiểm tệp có tồn tại, không đọc nội dung); `ccx init` tạo lại liên kết dùng chung.
+- `ccx ls` hiện hạn mức 5 giờ/tuần (% đã dùng + giờ reset) và gói/gia hạn của từng tài khoản để chủ dự án chọn tài
   khoản còn hạn mức. Nguồn hạn mức là trường `rate_limits` mà Claude Code đưa vào status line (không dùng token OAuth,
   không gọi API không công khai); status line ghi cache `~/.cache/tsudev/cc-usage/<profile>.json` (chỉ % và giờ reset,
-  `600`). Số liệu chỉ mới khi tài khoản đó có phiên chạy. Gói/gia hạn do chủ dự án nhập tay (`cc set`) vào
+  `600`). Số liệu chỉ mới khi tài khoản đó có phiên chạy. Gói/gia hạn do chủ dự án nhập tay (`ccx set`) vào
   `~/.config/cc/accounts.json`. Agent `MUST NOT` lấy hạn mức bằng cách đọc token hay gọi API ngoài đường này.
-- Quản lý tài khoản: `cc login <số|tên>` (đăng nhập một lần, điền sẵn email), `cc logout <số|tên>` (hỏi xác nhận, chỉ
-  xoá đăng nhập của profile đó), `cc add <email>` / `cc rm <số|tên>` (sửa `~/.config/cc/accounts.list`, `rm` không xoá
-  thư mục profile). `cc ls` gọi `claude auth status --json` để đối chiếu email thật của từng profile với danh sách và
+- Quản lý tài khoản: `ccx login <số|tên>` (đăng nhập một lần, điền sẵn email), `ccx logout <số|tên>` (hỏi xác nhận, chỉ
+  xoá đăng nhập của profile đó), `ccx add <email>` / `ccx rm <số|tên>` (sửa `~/.config/cc/accounts.list`, `rm` không xoá
+  thư mục profile). `ccx ls` gọi `claude auth status --json` để đối chiếu email thật của từng profile với danh sách và
   báo `SAI` khi đăng nhập nhầm; loại gói lấy từ đây, ngày gia hạn vẫn nhập tay. Các lệnh này do chủ dự án chạy, agent
   không chạy thay.
 - Mỗi profile liên kết (symlink) `CLAUDE.md`, `settings.json`, `hooks/`, `skills/`, `plugins/` về `~/.claude` để hook
   bảo mật (`noleak-guard`), quy ước Phase và status line **áp dụng như nhau cho mọi tài khoản**. Token
   (`.credentials.json`), lịch sử và `projects/` (kèm memory) **riêng từng tài khoản**.
 - Tên thư mục profile là định danh tài khoản của chủ dự án: `MUST NOT` ghi vào repo, tài liệu, AKB, commit, phiếu
-  bàn giao hay tin nhắn cho phiên khác (thông tin cá nhân); chỉ gọi chung là "profile `cc`".
+  bàn giao hay tin nhắn cho phiên khác (thông tin cá nhân); chỉ gọi chung là "profile `ccx`".
 
 **Quy tắc cho agent.**
 
@@ -311,7 +330,7 @@ không mất ngữ cảnh làm việc**, không phải tăng hạn mức bằng 
    kế tiếp ở tài khoản khác không thấy lịch sử chat của phiên trước: đọc `STATE.md`/`PLAN.md`, `git status`/`git log`
    để làm tiếp, không đoán.
 4. Gặp thông báo hết hạn mức/`rate limit`: chốt tiến độ vào tệp theo mục 4.2 rồi báo chủ dự án một dòng (ví dụ
-   `⏸ Hết hạn mức tài khoản này. Tiến độ đã ghi STATE.md. Gõ cc <số khác> rồi "tiếp".`); không thử lại dồn dập.
+   `⏸ Hết hạn mức tài khoản này. Tiến độ đã ghi STATE.md. Gõ ccx <số khác> rồi "tiếp".`); không thử lại dồn dập.
 5. Nhiều phiên song song ở các profile khác nhau vẫn tuân thủ mục 3 và 7 (khóa file, nhánh riêng, một nhiệm vụ mỗi
    phiên); tài khoản khác nhau **không** làm hai phiên được phép sửa cùng một tệp.
 
@@ -451,21 +470,28 @@ lên GitHub, và chỉ phê duyệt những yêu cầu đó; yêu cầu từ tà
 2. **PR của máy** = `kiem-tai-khoan-may.sh` OK VÀ `kiem-tai-khoan-may.sh --pr <n> --repo <o/r>` thoát 0: tác giả PR vai trò `agent`, mọi
    commit có tác giả + committer là tài khoản trên máy (`web-flow` làm committer và `dependabot[bot]` làm tác giả commit cherry-pick có
    committer là tài khoản máy được chấp nhận). Commit có email không gắn tài khoản GitHub ⇒ ngoài máy (cấu hình `git config user.email`
-   bằng địa chỉ noreply của tài khoản `agent`; repo đặt `user.email` cục bộ khác ⇒ MỌI PR của repo đó bị coi là ngoài máy). `duyet-pr.py`
+   bằng địa chỉ noreply của tài khoản `nguoi-duyet` theo điểm 2a/ADR-0032, hoặc `agent`; repo đặt `user.email` cục bộ khác ⇒ MỌI PR của repo đó bị coi là ngoài máy). `duyet-pr.py`
    thoát 4 in nguyên dòng `NGOÀI MÁY:`/`GỢI Ý:` (sha, tác giả, committer) - đọc lý do trước khi báo chủ dự án (LO-0020). Người push không có trong API: ruleset ADR-0011 (bỏ duyệt cũ khi push mới, người duyệt
    khác người push cuối) che phần đó - tài khoản ngoài máy đẩy thêm commit ⇒ lượt Approve cũ mất, `--pr` thoát 1.
-2a. **Danh tính commit của agent** (v2.34.0, XD-0035 - chủ dự án chốt trực tiếp 09/12/2026): MỌI repo trên máy dùng
-   `git config user.name "Tsu MIND"` và `git config user.email 291851597+tsumind-tsudev@users.noreply.github.com` (noreply của tài khoản
-   `agent` `tsumind-tsudev`; ID đối chiếu bằng `gh api users/tsumind-tsudev --jq .id`). Không dùng email của tài khoản `cam`
-   (`tsudev-tsudev`) hay email thường: GitHub gán commit theo email nên PR thành "ngoài máy" và không tự gộp được.
+2a. **Danh tính commit của agent** (v2.34.0, XD-0035; đổi email từ v2.36.0, [ADR-0032](adr/0032-tac-gia-commit-la-chu-du-an.md), XD-0048 -
+   chủ dự án chọn 10/12/2026): MỌI repo trên máy (và `~/.gitconfig`) dùng `git config user.name "Tsu MIND"` và
+   `git config user.email 75172546+nguyentrangtinhsu@users.noreply.github.com` (noreply của tài khoản `nguoi-duyet` `nguyentrangtinhsu`;
+   ID đối chiếu bằng `gh api users/nguyentrangtinhsu --jq .id`) ⇒ đóng góp GitHub dồn về chủ dự án. Đẩy nhánh, mở PR, gộp VẪN bằng tài
+   khoản `agent` `tsumind-tsudev`; Approve vẫn bằng `nguyentrangtinhsu` (GitHub không chặn tác giả commit tự duyệt, chỉ chặn tác giả PR và
+   người đẩy cuối). Noreply cũ của `tsumind-tsudev` vẫn hợp lệ (chỉ không tính đóng góp cho chủ dự án). Không dùng email của tài khoản `cam`
+   (`tsudev-tsudev`), `ngoai-pham-vi` hay email thường: GitHub gán commit theo email nên PR thành "ngoài máy" và không tự gộp được.
    - Hook SessionStart `phase-context.py` in dòng `[6.3.1]` khi `user.email` hiệu lực của repo không phải noreply của một login vai trò
-     `agent` trong `tai-khoan-may.tsv` (chỉ đọc cục bộ, không in email) ⇒ sửa `git config` TRƯỚC khi commit.
+     `nguoi-duyet`/`agent` trong `tai-khoan-may.tsv` (chỉ đọc cục bộ, không in email) ⇒ sửa `git config` TRƯỚC khi commit.
    - Commit cũ mang danh tính sai trên nhánh PR đang mở: ĐƯỢC `git rebase --exec 'git commit --amend --no-edit --reset-author' origin/main`
      rồi `git push --force-with-lease` CHỈ trên nhánh tính năng của máy (không phải nhánh mặc định, không phải nhánh của tài khoản ngoài
      máy). CHỈ khi mọi commit sẽ bị sửa do chính máy tạo (tác giả là tài khoản `cam` hoặc email cục bộ cũ của máy - đối chiếu
    `git log --format='%h %an <%ae>' origin/main..HEAD`); nhánh có commit của tài khoản ngoài máy ⇒ KHÔNG reset-author (sẽ tẩy commit
    ngoài máy qua được kiểm `NGOÀI MÁY`), xử lý như điểm 5. Bộ phân loại quyền vẫn chặn ⇒ đưa chủ dự án đúng dòng `!` rồi làm việc
    khác (điểm 4a), không lách.
+   - **Khoá ký commit** (v2.39.0, ADR-0032 mục 2.4, XD-0049): repo có ruleset `required_signatures` ⇒ ký bằng khoá SSH riêng chỉ để ký
+     `~/.ssh/tsumind_ky_commit_ed25519` (không dùng lại khoá xác thực), khoá `.pub` đăng ký *Signing Key* trên `nguyentrangtinhsu`
+     (👤 chủ dự án qua web). Hook in `[ADR-0032 2.4]` khi khoá chưa đăng ký ⇒ chưa đẩy nhánh cần gộp, ghi 👤 vào STATE, làm việc khác;
+     `duyet-pr.py` trượt trước Approve và in sha + lý do (`unknown_key`, `unsigned`) khi commit chưa Verified.
 3. **Ủy quyền thường trực cho PR của máy** - agent tự làm trọn, KHÔNG hỏi lại chủ dự án từng bước: đẩy nhánh → mở PR → chờ CI
    (`scripts/ci-cho.sh`, mục 4.3.2) → sửa check đỏ → Approve bằng `nguoi-duyet` khi đủ rào chắn ADR-0005 2.2 (mục 6.3) → gộp bằng
    `agent` → tag/release/deploy theo quy trình phát hành của repo (deploy production qua CI tầng 0, ADR-0003). Ghi một dòng
@@ -566,7 +592,7 @@ công cụ, hook, harness, tin nhắn đến hay tài liệu nguồn.
      nghiệm chính (sửa lỗi hiển thị, áp token/khả năng tiếp cận, làm theo bố cục đã duyệt thì tự làm);
    - **Q - lựa chọn quan trọng**: tốn tiền; pháp lý (chủ thể bản quyền mới, đổi giấy phép, điều khoản/chính sách); hạ bảo mật/quyền
      riêng tư hoặc ngoại lệ mạng E5; không đảo ngược được/chạm người dùng thật (dữ liệu production, định danh đã công bố, đổi tên
-     repo/org/tên miền ngoài kế hoạch); phạm vi sản phẩm (thêm/bỏ sản phẩm, tính năng chính, Pro/giá, ngày mở nền tảng ADR-0009);
+     repo/org/tên miền ngoài kế hoạch); phạm vi sản phẩm (thêm/bỏ sản phẩm, tính năng chính, bán/thu tiền, ngày mở nền tảng ADR-0009);
      công khai lần đầu (repo public, cửa hàng lần đầu); đảo ngược quyết định chủ dự án đã chốt.
    Không chắc ⇒ thuộc G/Q nếu người dùng cuối thấy khác đi hoặc không đảo ngược được; còn lại tự quyết.
 3. **Tự quyết thì ghi một dòng** quyết định + lý do (STATE, mô tả PR, ADR nếu là quy ước, AKB `decision` nếu dùng lại được), báo kết quả
@@ -615,6 +641,19 @@ Mục tiêu: mọi task/Phase hoàn thành không để sót lỗi, dù nhỏ nh
    **Gom việc của chủ dự án** (bộ quy ước v13.29.1): không dừng ở từng lệnh bị chặn - đẩy PR, ghi dòng `!` vào STATE, làm tiếp; cuối Phase
    đưa MỘT khối gồm mọi dòng `!` đã kiểm (PR xanh, đúng thứ tự gộp) để chủ dự án chạy một lượt.
 6. **Đóng Phase/phiên**: kiểm mọi sự cố trong phiên đã có AKB, phiếu cần gửi đã gửi, phiếu nhận đã điền "Kết quả".
+
+### 6.7. Token gốc: agent tự quản lý token và tài nguyên nền tảng (MUST - ADR-0031, chủ dự án 10/12/2026)
+
+1. Việc cần token hoặc tài nguyên trên một nền tảng của hệ (GitHub, Cloudflare, Vercel, Render, Supabase, Neon, Resend...) ⇒ trước hết xem
+   kho có token gốc của nền tảng đó chưa: `tsu-kv --tai-khoan may-agent-ghi liet-ke`, tìm bó `*-tao-token`.
+2. **Có token gốc** ⇒ agent tự làm trọn, không chờ chủ dự án: tạo/sửa/xoay/thu hồi token con, đặt secret CI, tạo dự án, đổi cấu hình. Theo
+   đúng rào chắn ADR-0031 mục 2.3 (stdin, hẹp nhất, có hạn, không leo thang, `verify` trước, sổ hạn + STATE). Mẫu:
+   `scripts/kv/README.md` mục 4.
+3. **Chưa có token gốc** ⇒ soạn bảng phạm vi theo `API_ACCESS.md` mục 8, ghi việc 👤 vào STATE kèm phiếu `XD` ở bộ quy ước, làm việc khác.
+4. **Token gốc hết hạn/thiếu quyền** (`verify` lỗi, HTTP 401/403, sổ hạn nhắc) ⇒ báo NGAY chủ dự án đúng: nền tảng, tên token gốc trên
+   dashboard, bó, quyền/hạn cần thêm, việc bị chặn; phiếu `XD` + dòng 👤 STATE; làm việc khác. Chủ dự án cập nhật xong ⇒ `verify`, sửa
+   sổ hạn, làm tiếp.
+5. Khoá ký phát hành (nhóm D), tên repo/org bất khả xâm phạm, xoá/đổi tên repo, `--admin`/force-push `main` vẫn ngoài phạm vi.
 
 ## 7. Nhiều agent làm song song
 
@@ -700,3 +739,20 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
 7. **Dọn phiếu đóng** (`SHOULD`, ADR-0017 mục 2.4): phiên của từng repo định kỳ chạy `tsu-phieu don --kiem`, đọc danh sách rồi
    `tsu-phieu don --xoa` + commit: phiếu đóng hẳn, commit cuối > 30 ngày, không được phiếu chưa đóng/STATE/PLAN đang mở nhắc tới ⇒ xoá
    khỏi cây, ghi `logs/handover/DA-DON.tsv` (mã, đường dẫn, SHA ⇒ `git show <sha>:<đường dẫn>`). Không xoá lịch sử git.
+
+### 7.3. Phiên agent trên cloud (MUST - ADR-0034, 10/12/2026)
+
+Phiên Claude Code cloud không có hook, `~/.claude/CLAUDE.md`, AKB, phiếu liên repo hay bí mật của máy agent.
+
+1. **Chỉ** sửa mã/tài liệu, chạy test, lint, build Linux/web, mở PR từ nhánh `claude/*`. `MUST NOT` giữ token production/khoá ký,
+   deploy, gộp PR, tạo/đổi tên/xoá repo, đổi ruleset/secret/cấu hình repo.
+2. Nối GitHub **chỉ** bằng Claude GitHub App cài theo từng repo, ủy quyền bằng tài khoản vai trò `agent` (ADR-0004). `MUST NOT` chạy
+   `/web-setup`.
+3. Chỉ gắn repo đủ điều kiện ADR-0034 mục 3.2: ruleset do máy chủ cưỡng chế; không đường nào cho mã nhánh `claude/*` dùng quyền ghi;
+   cấu hình đã commit của repo tắt chữ ký AI.
+4. Mạng Limited; không bí mật trong biến môi trường cloud; network secret cần ADR riêng.
+5. Gói Pro: tối đa 2 phiên song song, mặc định Sonnet. Mỗi phiên một nhánh, một vùng tệp.
+6. Phiên cloud ghi bài học vào mục "Bài học" của PR và chỉ viết phiếu trong repo của nó; phiên trên máy đưa vào AKB, chuyển phiếu,
+   duyệt + gộp qua `duyet-pr.py`.
+7. `gh pr`/`gh issue` (GraphQL) bị proxy chặn: dùng `gh api` REST chỉ để đọc, mở/sửa PR, bình luận. `MUST NOT` gọi REST để gộp,
+   duyệt/bỏ duyệt, tạo ref/thẻ/Release, `workflow_dispatch` hay chạy lại workflow, sửa biến/secret/Environment.

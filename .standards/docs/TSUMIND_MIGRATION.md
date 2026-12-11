@@ -2,7 +2,7 @@
 
 | Mục | Giá trị |
 |---|---|
-| Phiên bản | 1.4 (bộ quy ước `v13.65.0`: D-07/P5-T03 theo ADR-0029). 1.3 (bộ quy ước `v11.1.1`: mục 0.6.4 TM7U). 1.2 (bộ quy ước `v10.11.0`: mục 0.5.1 DL1). 1.1 - bộ quy ước `v10.0.0` |
+| Phiên bản | 1.5 (bộ quy ước `v13.70.0`, KN-0049: mục 0.5.1 hàng Flutter Windows - bước chép theo nơi dữ liệu THẬT nằm). 1.4 (bộ quy ước `v13.65.0`: D-07/P5-T03 theo ADR-0029). 1.3 (bộ quy ước `v11.1.1`: mục 0.6.4 TM7U). 1.2 (bộ quy ước `v10.11.0`: mục 0.5.1 DL1). 1.1 - bộ quy ước `v10.0.0` |
 | Ngày lập | 2026-11-27 |
 | Chủ sở hữu | Nguyễn Trang Tình Sử (An Giang, Việt Nam) |
 | Phạm vi | Tên miền `tsumind.com` (Cloudflare) + chuyển đổi toàn bộ hệ sinh thái TsuDEV → TsuMIND |
@@ -160,7 +160,7 @@ nào bắt (test chạy trên thư mục tạm); bắt được trước phát h
 
 | Nền tảng | Định danh ngầm quyết định nơi lưu | Đổi được không |
 |---|---|---|
-| Flutter Windows | `CompanyName` + `ProductName` trong `Runner.rc` (path_provider, shared_preferences, flutter_secure_storage_windows) | Được, `MUST` kèm bước chép lần chạy đầu có test (mẫu qulythuchi `legacy_dir_native.dart`) |
+| Flutter Windows | `CompanyName` + `ProductName` trong `Runner.rc` (path_provider, shared_preferences, flutter_secure_storage_windows) | Được. Đọc mã trước: app thật sự lưu ở `%APPDATA%\<CompanyName>\...` (qua path_provider...) ⇒ `MUST` kèm bước chép lần chạy đầu có test (mẫu qulythuchi `legacy_dir_native.dart`). App tự dựng đường dẫn (vd. Lotus Share `%APPDATA%\Lotus Share`) ⇒ đổi `CompanyName` không mất dữ liệu, NHƯNG dữ liệu vẫn `MUST` chép sang `%APPDATA%\TsuMIND\<Sp>` theo `INSTALL_LOCATIONS.md` mục 6 (KN-0049: "không mất dữ liệu" chưa đủ, còn phải đúng vị trí chuẩn) |
 | Flutter Linux | `APPLICATION_ID` (CMake): `~/.local/share/<id>` + libsecret `account=<id>.secureStorage` biên dịch cứng | `SHOULD` GIỮ (chuyển khoá cần mã native) |
 | macOS (sandbox) | Bundle ID ⇒ container riêng | GIỮ, trừ khi có đường khôi phục (đồng bộ/xuất-nhập `.tsubak`) |
 | Android | `applicationId` | = app mới, không chuyển dữ liệu trên máy (theo bảng trên) |
