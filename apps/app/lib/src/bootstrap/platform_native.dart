@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../app_version.dart';
 import '../bridge/generated/api.dart' as api;
 import '../bridge/generated/api/library.dart' show LibraryHandle, generateDbKey, libraryExists;
 import '../bridge/generated/api/pin.dart' as pin_api;
@@ -15,24 +16,55 @@ import '../data/ocr.dart';
 import '../data/rust_ocr_backend.dart';
 import '../data/scan_engine.dart';
 import '../services/app_lock.dart';
+import '../services/app_updater.dart';
 import '../services/backup_files.dart';
 import '../services/backup_files_system.dart';
+import '../services/device_guard.dart';
 import '../services/key_storage.dart';
+import '../services/update_gate.dart';
+import '../services/url_opener.dart';
 import 'platform.dart';
 
 Future<PlatformBindings> loadPlatform() async {
   await RustLib.init();
   final support = await getApplicationSupportDirectory();
   final sep = Platform.pathSeparator;
+  final updates = RustUpdateChecker(
+    cacheDir: '${support.path}${sep}versions',
+    current: appVersion,
+    channel: appChannel,
+    platform: Platform.operatingSystem,
+  );
+  // Android: `<cacheDir>/update` - Kotlin chỉ nhận APK trong đúng thư mục này. Windows (P10) và nơi khác: Tải thủ công.
+  final AppUpdater updater = Platform.isAndroid
+      ? AndroidAppUpdater(
+          current: appVersion,
+          channel: appChannel,
+          tempDir: AndroidAppUpdater.tempDirFor((await getApplicationCacheDirectory()).path),
+        )
+      : const ManualAppUpdater();
+  // Dọn APK còn lại của lượt cập nhật trước (hệ điều hành dừng app khi thay gói nên không dọn được lúc đó).
+  updater.clean();
   return _NativeBindings(
     SecureKeyStorage(),
     '${support.path}${sep}library',
     RustOcrBackend('${support.path}${sep}models'),
+    updates,
+    updater,
   );
 }
 
 final class _NativeBindings implements PlatformBindings {
-  _NativeBindings(this.storage, this._root, this.ocr);
+  _NativeBindings(this.storage, this._root, this.ocr, this.updates, this.updater);
+
+  @override
+  final UpdateChecker updates;
+  @override
+  final AppUpdater updater;
+  @override
+  final DeviceGuard guard = ChannelDeviceGuard.forPlatform();
+  @override
+  final UrlOpener urls = const SystemUrlOpener();
 
   @override
   final KeyStorage storage;

@@ -2,8 +2,12 @@ import '../data/memory_library.dart';
 import '../data/ocr.dart';
 import '../data/scan_engine.dart';
 import '../services/app_lock.dart';
+import '../services/app_updater.dart';
 import '../services/backup_files.dart';
+import '../services/device_guard.dart';
 import '../services/key_storage.dart';
+import '../services/update_gate.dart';
+import '../services/url_opener.dart';
 import 'platform.dart';
 
 /// Web xem trước: chưa có lõi WASM (P11) ⇒ kho bộ nhớ, không khóa app, không sinh trắc.
@@ -24,6 +28,14 @@ final class _WebBindings implements PlatformBindings {
   final OcrBackend ocr = const UnsupportedOcrBackend();
   @override
   final BackupFiles backupFiles = const _NoBackupFiles();
+  @override
+  final UpdateChecker updates = const NoUpdateChecker();
+  @override
+  final AppUpdater updater = const ManualAppUpdater();
+  @override
+  final DeviceGuard guard = const NoDeviceGuard();
+  @override
+  final UrlOpener urls = const SystemUrlOpener();
 
   @override
   Future<LibraryOpenResult> openLibrary() async => LibraryReady(MemoryLibraryRepository());

@@ -2118,6 +2118,144 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã hủy, thư viện không đổi.'**
   String get backupCancelled;
+
+  /// No description provided for @updateRequiredTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần cập nhật ứng dụng'**
+  String get updateRequiredTitle;
+
+  /// Nguyên văn APP_INTEGRITY.md mục 2.2 - KHÔNG sửa câu chữ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã có phiên bản {latest}. Để bảo vệ an toàn cho bạn và hệ thống, phiên bản {current} không còn được sử dụng. Vui lòng cập nhật lên phiên bản mới nhất.'**
+  String updateRequiredBody(String latest, String current);
+
+  /// No description provided for @updateNow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cập nhật ngay'**
+  String get updateNow;
+
+  /// No description provided for @updateExportData.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất dữ liệu'**
+  String get updateExportData;
+
+  /// No description provided for @updateOpenFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được trang tải bản mới. Hãy tải bản mới nhất tại scan.tsumind.com.'**
+  String get updateOpenFailed;
+
+  /// No description provided for @updateBadgeWarning.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có phiên bản mới - cần cập nhật'**
+  String get updateBadgeWarning;
+
+  /// No description provided for @updateBadgeCritical.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã cũ nhiều phiên bản - cần cập nhật ngay'**
+  String get updateBadgeCritical;
+
+  /// No description provided for @updateDownloading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tải bản cập nhật: {percent}% ({received} / {total})'**
+  String updateDownloading(int percent, String received, String total);
+
+  /// No description provided for @updateCancel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hủy'**
+  String get updateCancel;
+
+  /// No description provided for @updateInstalling.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang cài đặt - hãy xác nhận trên màn hình cài của Android.'**
+  String get updateInstalling;
+
+  /// No description provided for @updateRetry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử lại'**
+  String get updateRetry;
+
+  /// No description provided for @updateReconfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở lại màn xác nhận cài'**
+  String get updateReconfirm;
+
+  /// No description provided for @updateManualDownload.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải thủ công'**
+  String get updateManualDownload;
+
+  /// No description provided for @updateErrorNetwork.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được bản cập nhật - hãy kiểm tra kết nối mạng rồi thử lại.'**
+  String get updateErrorNetwork;
+
+  /// No description provided for @updateErrorVerify.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản cập nhật tải về không qua được bước kiểm tra an toàn nên chưa được cài.'**
+  String get updateErrorVerify;
+
+  /// No description provided for @updateErrorIo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không ghi được tệp cập nhật - bộ nhớ máy có thể đã đầy.'**
+  String get updateErrorIo;
+
+  /// No description provided for @updateErrorNotNewer.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản cập nhật không mới hơn phiên bản đang chạy nên chưa được cài.'**
+  String get updateErrorNotNewer;
+
+  /// No description provided for @updateErrorPermission.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần cho phép TsuScan cài ứng dụng (màn cài đặt vừa mở) rồi bấm Thử lại.'**
+  String get updateErrorPermission;
+
+  /// No description provided for @updateErrorStorePending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cửa hàng chưa có bản mới - thường chỉ chậm vài giờ, hãy thử lại sau.'**
+  String get updateErrorStorePending;
+
+  /// No description provided for @unofficialTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiên bản không chính thức'**
+  String get unofficialTitle;
+
+  /// Nguyên văn APP_INTEGRITY.md mục 2.3 - KHÔNG sửa câu chữ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ứng dụng này đã bị sửa đổi hoặc không được tải từ nguồn chính thức nên không thể kết nối với hệ thống TsuMIND. Hãy tải bản chính thức tại tsumind.com.'**
+  String get unofficialBody;
+
+  /// No description provided for @unofficialDownload.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải bản chính thức'**
+  String get unofficialDownload;
+
+  /// No description provided for @unofficialOpenFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được trang tải. Hãy tải bản chính thức tại scan.tsumind.com.'**
+  String get unofficialOpenFailed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

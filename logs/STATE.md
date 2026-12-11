@@ -67,6 +67,21 @@
 - [ ] **👤 Giải mã thử 2 tệp sao lưu khoá ký** (trước bản phát hành đầu, A3): bước giải mã thử chỉ có trong script từ `e277ccc`, sau lúc khoá
   được tạo ⇒ chưa có bằng chứng tệp `.age` mở được. Chủ dự án tự mở cả bản ổ E: và ổ G: trong terminal thật, đối chiếu khoá công khai/vân
   tay đã ghim; agent không làm thay.
+- [ ] **Phiếu HD-0102** (cao, nhận 10/12/2026, gộp vào bản phát hành kế = A3): sync bộ quy ước `13.73.0` (ADR-0030); gỡ Pro gần như chỉ còn
+  `docs/store/IDENTITY.md` dòng Thanh toán; nút "Ủng hộ" (Cài đặt + Giới thiệu, bỏ khi dựng flavor `play`); **modal xác nhận trước mọi lối ra
+  ngoài app** + danh sách trắng ghim trong mã (mục 3.9); riêng nút "Cập nhật ngay" của modal khoá KHÔNG thêm modal (3.9 điểm 3), chỉ lọc URL qua danh sách trắng; website: nút
+  Ủng hộ ⇒ `tsumind.com/ung-ho?app=tsuscan` + phiếu WEB. Phiếu `logs/handover/20261210_HD-0102_go-pro-va-modal-ngoai-app.md`.
+- [ ] **Phiếu HD-0123** (vừa, nhận 10/12/2026, con của HD-0092; lần phát hành kế hoặc trước khi đổi logo/website): sync bộ quy ước
+  `13.75.0`; logo nguồn SVG/PNG trong suốt >= 512 px (không nền, không chữ) cho giao diện + website, icon OS/cửa hàng giữ nền đặc sinh từ đó;
+  CI `check-logo-nen.py`; phiếu WEB (logo cũ trên tsumind.com còn ô nền #112846). Phiếu `logs/handover/20261210_HD-0123_logo-khong-nen-khong-chu.md`.
+- [ ] **Phiếu HD-0159** (cao, nhận 10/12/2026): logo/favicon/icon hiện trọn vẹn, icon Android adaptive trong vùng an toàn 66/108 dp; sync
+  `13.78.0`, cổng `check-logo-nen.py`. Làm chung với HD-0123 ở lần phát hành kế (A3) hoặc trước khi đổi logo/website/icon.
+- [ ] **Phiếu HD-0181** (cao, nhận 10/12/2026): bỏ nội dung Linux/macOS/iOS đã dừng khỏi website/app/README; sync `13.79.0`, cổng
+  `check-nen-tang-dung.py`; làm ở lần phát hành/triển khai website kế (A3/A4).
+- [ ] **Phiếu HD-0142** (vừa, nhận 10/12/2026): chuẩn giao diện app chung (sync `>= 13.77.0`, `DESIGN_SYSTEM.md` 5.1) - làm ở lần phát
+  hành kế có sửa giao diện.
+- [x] **Phase A2** (10/12/2026): cổng phiên bản + cập nhật một chạm Android; `cargo test` 276, `flutter test` 107, test JVM 6, cổng
+  5e/5f đạt. **Bước kế: Phase A3** (`docs/PLAN.md`). Bẫy: tài sản chép từ `.standards/` mang quyền 0444 ⇒ dựng Android lần hai hỏng.
 - [ ] **Phase A2-A4 - bản thử nghiệm Android** (ADR-0016, chủ dự án duyệt 09/12/2026: Android trước Windows, Pre-release, agent tạo khoá):
   A2 cổng phiên bản + cập nhật một chạm (chép tsutmylink), A3 `release.yml` + mô hình OCR lên Release, A4 tải về trên website. WEB-0016 có Kết
   quả 09/12/2026: không cần đăng ký (route nâng tự tạo mục `tsuscan/github` ở lần nâng đầu), token nâng `latest` RIÊNG tsuscan cấp ở

@@ -170,11 +170,14 @@ Chép + đổi tên từ tsutmylink (`crates/tmylink-core/src/integrity/*`, `api
   (09/12/2026; TLS `aws-lc-rs` + X25519MLKEM768 như tsulink ADR-0009, không `ring`)
 - [x] Đích fuzz cho bộ đọc bản kê và mô tả gói (`verify`, `verify_descriptor`, `Version::parse`) trong `fuzz/`: `version_manifest`
   (40 319 lượt/120 s), `update_descriptor` (25 051 lượt/120 s), 0 lỗi (10/12/2026)
-- [ ] Cầu FRB + Dart (kèm dựng chéo Android của `aws-lc-sys` khi `tsuscan-ffi` nối crate, đo cỡ `.so`): modal khoá bản cũ, huy hiệu vàng/đỏ (mục 2.6, biểu tượng `templates/update-badge/`), modal bản không chính thức,
-  nút "Cập nhật ngay", `resume_route`; `test/update_gate_test.dart` (bản cũ thấy modal)
-- [ ] Android: flavor `github`/`play`, `REQUEST_INSTALL_PACKAGES` chỉ `src/github`, Kotlin chọn `arch` + so chứng thư + `PackageInstaller`
-  (test JVM); cổng quyền CI tách theo flavor; R8 (`isMinifyEnabled`, quy tắc FRB) - APK release dựng được, có `libtsuscan_ffi.so`
-- [ ] `app-integrity.json` (`platforms: ["android"]`, `install_scope: "sandbox"`, `silent_update: true`, `update_gate`), `network-egress.json`
+- [x] Cầu FRB + Dart (kèm dựng chéo Android của `aws-lc-sys` khi `tsuscan-ffi` nối crate, đo cỡ `.so`): modal khoá bản cũ, huy hiệu vàng/đỏ (mục 2.6, biểu tượng `templates/update-badge/`), modal bản không chính thức,
+  nút "Cập nhật ngay" (KHÔNG modal xác nhận - luồng cập nhật một chạm, `PRODUCT_POLICY` 3.9 điểm 3; URL mở trình duyệt/cửa hàng vẫn qua danh sách trắng ghim trong mã - HD-0102), `resume_route`; `test/update_gate_test.dart` (bản cũ thấy modal)
+  (10/12/2026: `flutter test` 107/107, `cargo test` + clippy sạch; `.so` arm64 đã strip 24 165 528 → 28 305 304 byte, +4,1 MB, NDK 28
+  không cần cmake/NASM; huy hiệu ở mục Cài đặt của khung chính; kênh Kotlin `com.tsumind.tsuscan/update` + `/guard` làm ở mục kế)
+- [x] Android: flavor `github`/`play`, `REQUEST_INSTALL_PACKAGES` chỉ `src/github`, Kotlin chọn `arch` + so chứng thư + `PackageInstaller`
+  (test JVM); cổng quyền CI tách theo flavor; R8 (`isMinifyEnabled`; lõi gọi qua `dart:ffi` nên không cần quy tắc FRB) - APK release dựng được, có `libtsuscan_ffi.so`
+  (10/12/2026: APK `githubRelease` arm64 52 139 068 byte, có lõi Rust; test JVM 6/6; quyền manifest gộp đúng theo flavor)
+- [x] `app-integrity.json` (`platforms: ["android"]`, `install_scope: "sandbox"`, `silent_update: true`, `update_gate`), `network-egress.json`
   thêm E1 bản kê + E2 Release; phiếu rà soát `docs/security-reviews/<ngày>-a2-cong-phien-ban.md`
 
 Tiêu chí: `cargo test`, `flutter test`, cổng 5e/5f ĐẠT; "Bản cũ mở lên có thấy yêu cầu cập nhật không?" - có, kèm test.
@@ -184,6 +187,8 @@ Tiêu chí: `cargo test`, `flutter test`, cổng 5e/5f ĐẠT; "Bản cũ mở l
 - [ ] `release.yml`: thẻ `v*` ⇒ kiểm thẻ/`versionCode` ⇒ test cổng ⇒ dựng 2 APK không bí mật ⇒ job ký (Environment `release`, `apksigner`
   v2+v3, đối chiếu vân tay ghim, ký mô tả gói) ⇒ SBOM + `attest-build-provenance` ⇒ Release NHÁP (Pre-release khi `-beta`) + VirusTotal
   dùng chung ⇒ sạch mới công bố; không `cache: gradle` ở job phát hành
+- [ ] Kênh `play` trong bản kê: chỉ nâng `latest` khi bản đã phát 100% (người chưa tới lượt sẽ bị khoá)
+- [ ] `app-integrity.json`: điền `update_gate.since` = phiên bản phát hành đầu tiên
 - [ ] `kenh-phat-hanh.yml` (nâng `latest` kênh `github` khi công bố bản ổn định; chờ token từ phiếu WEB)
 - [ ] Mô hình OCR: Release `models-v1` (tải từ HF một lần, kiểm sha256 manifest), đổi `url`, bỏ `huggingface.co` khỏi `update_hosts`;
   `model_download.dart` chỉ chuyển hướng trong danh sách máy đã khai + test
@@ -196,6 +201,8 @@ Tiêu chí: Release thử `v26.12.DDNN-beta.1` công bố, 2 APK ký đúng vân
 - [ ] `apps/site`: khối Tải về - nút APK arm64 (+ universal), dung lượng, SHA-256, vân tay chứng thư, hướng dẫn "cho phép cài từ nguồn này",
   nhãn "Bản thử nghiệm"; nhật ký phiên bản; `/privacy/` thêm E1/E2 (kiểm bản kê, tải bản cập nhật)
 - [ ] Phiếu `WEB` tới website chính (trạng thái nền tảng Android: thử nghiệm)
+- [ ] Chạy thử APK release có R8: mở kho, khoá sinh trắc, quét, xuất `.tsubak`; "Cập nhật ngay" trên máy Android 8/9 (máy ảo) và
+  khi rời màn xác nhận cài
 - [ ] 👤 cắm điện thoại: cài từ website, chạy P7a/P7b/P7c (phiếu `20261124-08`), thử "Cập nhật ngay" khi có `-beta.2`
 
 Tiêu chí: tải APK từ `scan.tsumind.com` cài được trên Galaxy M32, mở kho, chụp + OCR chạy.

@@ -21,6 +21,9 @@ tsuscan-imaging = { workspace = true, features = ["barcode"] }
 # tính năng cốt lõi; mô hình (~47 MB) KHÔNG nằm trong gói, tải theo manifest khi người dùng bật.
 tsuscan-ml.workspace = true
 tsuscan-vault.workspace = true
+# Cổng phiên bản + cập nhật một chạm (A2, `APP_INTEGRITY.md` mục 2): reqwest + rustls/aws-lc-rs (X25519MLKEM768).
+tsuscan-integrity.workspace = true
+tokio = { version = "1.54.1", default-features = false, features = ["rt", "time", "net"] }
 image.workspace = true
 argon2 = "0.6.0"
 subtle = "2.6.1"
@@ -52,3 +55,5 @@ needless_pass_by_value = "allow"
 tsuscan-imaging = { workspace = true, features = ["synth"] }
 # Bộ mã hóa chỉ để sinh QR mẫu trong test (app chỉ có bộ giải mã).
 rxing = { version = "0.9.4", default-features = false, features = ["encoders", "decoders", "qrcode"] }
+tempfile = "3.27.0"
+sha2 = "0.11.1"

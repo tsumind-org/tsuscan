@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../app_scope.dart';
+import '../../services/update_gate.dart';
 import '../../ui/theme/app_theme.dart';
 import '../library/library_page.dart';
 import '../scan/scan_page.dart';
 import '../search/search_page.dart';
 import '../settings/settings_page.dart';
+import '../update/update_lock.dart';
 
 /// Khung 4 mục: Tài liệu · Quét · Tìm kiếm · Cài đặt. Hẹp: thanh dưới; rộng (≥ 840): thanh bên.
 class HomeShell extends StatefulWidget {
@@ -22,11 +25,25 @@ class _HomeShellState extends State<HomeShell> {
 
   static const _pages = <Widget>[LibraryPage(), ScanPage(), SearchPage(), SettingsPage()];
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final settings = AppScope.maybeOf(context)?.settings;
+    if (settings == null || _restored) return;
+    _restored = true;
+    // Lần mở đầu sau cập nhật: về đúng mục đang mở lúc giao gói cho trình cài (`resume_route`).
+    _index = settings.takeResumeTab(_pages.length) ?? _index;
+    settings.currentTab = _index;
+  }
+
+  bool _restored = false;
+
   void _select(int i) {
     if (i == _index) {
       _keys[i].currentState?.popUntil((r) => r.isFirst);
     } else {
       setState(() => _index = i);
+      AppScope.maybeOf(context)?.settings.currentTab = i;
     }
   }
 
@@ -40,6 +57,17 @@ class _HomeShellState extends State<HomeShell> {
       (Icons.search, Icons.search, l.navSearch),
       (Icons.settings_outlined, Icons.settings, l.navSettings),
     ];
+    // Huy hiệu "bản cũ" (`APP_INTEGRITY.md` 2.6) gắn ở mục Cài đặt: chấm than vàng/đỏ, có nhãn trợ năng.
+    final badge = UpdateGateScope.badgeOf(context);
+    Widget icon(int i, IconData data) => i == 3 && badge != UpdateBadge.none
+        ? Badge(
+            backgroundColor: Colors.transparent,
+            padding: EdgeInsets.zero,
+            offset: const Offset(8, -8),
+            label: UpdateBadgeIcon(badge: badge, size: 16),
+            child: Icon(data),
+          )
+        : Icon(data);
     final stack = IndexedStack(
       index: _index,
       children: [
@@ -64,8 +92,12 @@ class _HomeShellState extends State<HomeShell> {
                   onDestinationSelected: _select,
                   labelType: NavigationRailLabelType.all,
                   destinations: [
-                    for (final (icon, selected, label) in items)
-                      NavigationRailDestination(icon: Icon(icon), selectedIcon: Icon(selected), label: Text(label)),
+                    for (final (i, (normal, selected, label)) in items.indexed)
+                      NavigationRailDestination(
+                        icon: icon(i, normal),
+                        selectedIcon: icon(i, selected),
+                        label: Text(label),
+                      ),
                   ],
                 ),
                 VerticalDivider(width: 1, color: p.border),
@@ -80,8 +112,8 @@ class _HomeShellState extends State<HomeShell> {
             selectedIndex: _index,
             onDestinationSelected: _select,
             destinations: [
-              for (final (icon, selected, label) in items)
-                NavigationDestination(icon: Icon(icon), selectedIcon: Icon(selected), label: label),
+              for (final (i, (normal, selected, label)) in items.indexed)
+                NavigationDestination(icon: icon(i, normal), selectedIcon: icon(i, selected), label: label),
             ],
           ),
         );

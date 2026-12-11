@@ -12,7 +12,7 @@ cargo test --workspace                               # lõi Rust
 export PATH="$HOME/tools/flutter-3.47.8/bin:$PATH"   # Flutter 3.47.8 (bản CI ghim)
 cargo install flutter_rust_bridge_codegen --version 2.13.0 --locked
 ./scripts/gen-bridge.sh                              # chỉ khi đổi API trong crates/tsuscan-ffi/src/api
-cd apps/app && flutter test && flutter run           # Android/desktop; web là bản xem trước (kho bộ nhớ)
+cd apps/app && flutter test && flutter run           # máy tính; Android thêm --flavor github (play: kèm --dart-define=TSUSCAN_CHANNEL=play)
 ```
 
 - Chụp tài liệu, sách, CCCD, danh thiếp, bảng trắng; dò mép, nắn phẳng, khử bóng, làm phẳng trang cong.

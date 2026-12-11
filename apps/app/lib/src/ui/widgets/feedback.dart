@@ -25,6 +25,12 @@ String describeError(AppLocalizations l, Object error) {
       ApiErrorKind.backupNewerVersion => l.errorBackupNewerVersion,
       ApiErrorKind.backupTooLarge => l.errorBackupTooLarge,
       ApiErrorKind.backupClockDrift => l.errorBackupClockDrift,
+      ApiErrorKind.updateNetwork => l.updateErrorNetwork,
+      ApiErrorKind.updateNotNewer => l.updateErrorNotNewer,
+      ApiErrorKind.updateTooLarge ||
+      ApiErrorKind.updateBadSignature ||
+      ApiErrorKind.updateMismatch ||
+      ApiErrorKind.updateHashMismatch => l.updateErrorVerify,
       ApiErrorKind.internal => l.errorUnknown,
     };
   }

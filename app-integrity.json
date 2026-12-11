@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "product": "tsuscan",
+  "channels": ["github", "play"],
+  "platforms": ["android"],
+  "install_scope": "sandbox",
+  "silent_update": true,
+  "update_gate": {
+    "test": "apps/app/test/update_gate_test.dart",
+    "silent_test": "crates/tsuscan-integrity/src/update.rs",
+    "badge": {
+      "icons": "apps/app/assets/update-badge",
+      "test": "apps/app/test/update_gate_test.dart"
+    }
+  },
+  "legacy_mechanism": null
+}

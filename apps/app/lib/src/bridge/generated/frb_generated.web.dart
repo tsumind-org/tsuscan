@@ -10,11 +10,13 @@ import 'api.dart';
 import 'api/annotate.dart';
 import 'api/backup.dart';
 import 'api/error.dart';
+import 'api/integrity.dart';
 import 'api/library.dart';
 import 'api/ocr.dart';
 import 'api/pin.dart';
 import 'api/scan.dart';
 import 'api/text.dart';
+import 'api/update.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -43,6 +45,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_OcrEngineHandlePtr => wire
       .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandle;
 
+  CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_UpdateCancelPtr =>
+      wire.rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerUpdateCancel;
+
   @protected
   AnyhowException dco_decode_AnyhowException(dynamic raw);
 
@@ -66,6 +71,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  UpdateCancel dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerUpdateCancel(
+    dynamic raw,
+  );
+
+  @protected
   BackupCancelHandle
   dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBackupCancelHandle(dynamic raw);
 
@@ -85,6 +95,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  UpdateCancel dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerUpdateCancel(
+    dynamic raw,
+  );
+
+  @protected
   BackupCancelHandle dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBackupCancelHandle(
     dynamic raw,
   );
@@ -99,7 +114,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OcrEngineHandle dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandle(dynamic raw);
 
   @protected
+  UpdateCancel dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerUpdateCancel(dynamic raw);
+
+  @protected
   RustStreamSink<BackupEvent> dco_decode_StreamSink_backup_event_Sse(dynamic raw);
+
+  @protected
+  RustStreamSink<UpdateEvent> dco_decode_StreamSink_update_event_Sse(dynamic raw);
 
   @protected
   String dco_decode_String(dynamic raw);
@@ -136,6 +157,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int dco_decode_box_autoadd_u_32(dynamic raw);
+
+  @protected
+  UpdatePackage dco_decode_box_autoadd_update_package(dynamic raw);
 
   @protected
   DocKindDto dco_decode_doc_kind_dto(dynamic raw);
@@ -237,6 +261,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
 
   @protected
+  UpdatePackage? dco_decode_opt_box_autoadd_update_package(dynamic raw);
+
+  @protected
   List<ScanQuad>? dco_decode_opt_list_scan_quad(dynamic raw);
 
   @protected
@@ -279,6 +306,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void dco_decode_unit(dynamic raw);
 
   @protected
+  UpdateBadge dco_decode_update_badge(dynamic raw);
+
+  @protected
+  UpdateEvent dco_decode_update_event(dynamic raw);
+
+  @protected
+  UpdateGateDto dco_decode_update_gate_dto(dynamic raw);
+
+  @protected
+  UpdatePackage dco_decode_update_package(dynamic raw);
+
+  @protected
+  UpdateTarget dco_decode_update_target(dynamic raw);
+
+  @protected
   BigInt dco_decode_usize(dynamic raw);
 
   @protected
@@ -306,6 +348,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  UpdateCancel sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerUpdateCancel(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   BackupCancelHandle
   sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBackupCancelHandle(
     SseDeserializer deserializer,
@@ -323,6 +370,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   OcrEngineHandle sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandle(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  UpdateCancel sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerUpdateCancel(
     SseDeserializer deserializer,
   );
 
@@ -347,7 +399,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  UpdateCancel sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerUpdateCancel(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   RustStreamSink<BackupEvent> sse_decode_StreamSink_backup_event_Sse(SseDeserializer deserializer);
+
+  @protected
+  RustStreamSink<UpdateEvent> sse_decode_StreamSink_update_event_Sse(SseDeserializer deserializer);
 
   @protected
   String sse_decode_String(SseDeserializer deserializer);
@@ -384,6 +444,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
+
+  @protected
+  UpdatePackage sse_decode_box_autoadd_update_package(SseDeserializer deserializer);
 
   @protected
   DocKindDto sse_decode_doc_kind_dto(SseDeserializer deserializer);
@@ -485,6 +548,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
+  UpdatePackage? sse_decode_opt_box_autoadd_update_package(SseDeserializer deserializer);
+
+  @protected
   List<ScanQuad>? sse_decode_opt_list_scan_quad(SseDeserializer deserializer);
 
   @protected
@@ -527,6 +593,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_decode_unit(SseDeserializer deserializer);
 
   @protected
+  UpdateBadge sse_decode_update_badge(SseDeserializer deserializer);
+
+  @protected
+  UpdateEvent sse_decode_update_event(SseDeserializer deserializer);
+
+  @protected
+  UpdateGateDto sse_decode_update_gate_dto(SseDeserializer deserializer);
+
+  @protected
+  UpdatePackage sse_decode_update_package(SseDeserializer deserializer);
+
+  @protected
+  UpdateTarget sse_decode_update_target(SseDeserializer deserializer);
+
+  @protected
   BigInt sse_decode_usize(SseDeserializer deserializer);
 
   @protected
@@ -557,6 +638,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerUpdateCancel(
+    UpdateCancel self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerBackupCancelHandle(
     BackupCancelHandle self,
     SseSerializer serializer,
@@ -577,6 +664,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandle(
     OcrEngineHandle self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerUpdateCancel(
+    UpdateCancel self,
     SseSerializer serializer,
   );
 
@@ -605,7 +698,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerUpdateCancel(
+    UpdateCancel self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_StreamSink_backup_event_Sse(RustStreamSink<BackupEvent> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_StreamSink_update_event_Sse(RustStreamSink<UpdateEvent> self, SseSerializer serializer);
 
   @protected
   void sse_encode_String(String self, SseSerializer serializer);
@@ -642,6 +744,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_update_package(UpdatePackage self, SseSerializer serializer);
 
   @protected
   void sse_encode_doc_kind_dto(DocKindDto self, SseSerializer serializer);
@@ -743,6 +848,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_update_package(UpdatePackage? self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_list_scan_quad(List<ScanQuad>? self, SseSerializer serializer);
 
   @protected
@@ -783,6 +891,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_unit(void self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_update_badge(UpdateBadge self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_update_event(UpdateEvent self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_update_gate_dto(UpdateGateDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_update_package(UpdatePackage self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_update_target(UpdateTarget self, SseSerializer serializer);
 
   @protected
   void sse_encode_usize(BigInt self, SseSerializer serializer);
@@ -840,6 +963,16 @@ class RustLibWire implements BaseWire {
       .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandle(
         ptr,
       );
+
+  void rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerUpdateCancel(
+    int ptr,
+  ) => wasmModule
+      .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerUpdateCancel(ptr);
+
+  void rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerUpdateCancel(
+    int ptr,
+  ) => wasmModule
+      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerUpdateCancel(ptr);
 }
 
 @JS('wasm_bindgen')
@@ -879,4 +1012,10 @@ extension type RustLibWasmModule._(JSObject _) implements JSObject {
   rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerOcrEngineHandle(
     int ptr,
   );
+
+  external void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerUpdateCancel(int ptr);
+
+  external void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerUpdateCancel(int ptr);
 }

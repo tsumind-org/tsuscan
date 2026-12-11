@@ -1165,4 +1165,78 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get backupCancelled => 'Đã hủy, thư viện không đổi.';
+
+  @override
+  String get updateRequiredTitle => 'Cần cập nhật ứng dụng';
+
+  @override
+  String updateRequiredBody(String latest, String current) {
+    return 'Đã có phiên bản $latest. Để bảo vệ an toàn cho bạn và hệ thống, phiên bản $current không còn được sử dụng. Vui lòng cập nhật lên phiên bản mới nhất.';
+  }
+
+  @override
+  String get updateNow => 'Cập nhật ngay';
+
+  @override
+  String get updateExportData => 'Xuất dữ liệu';
+
+  @override
+  String get updateOpenFailed => 'Không mở được trang tải bản mới. Hãy tải bản mới nhất tại scan.tsumind.com.';
+
+  @override
+  String get updateBadgeWarning => 'Có phiên bản mới - cần cập nhật';
+
+  @override
+  String get updateBadgeCritical => 'Đã cũ nhiều phiên bản - cần cập nhật ngay';
+
+  @override
+  String updateDownloading(int percent, String received, String total) {
+    return 'Đang tải bản cập nhật: $percent% ($received / $total)';
+  }
+
+  @override
+  String get updateCancel => 'Hủy';
+
+  @override
+  String get updateInstalling => 'Đang cài đặt - hãy xác nhận trên màn hình cài của Android.';
+
+  @override
+  String get updateRetry => 'Thử lại';
+
+  @override
+  String get updateReconfirm => 'Mở lại màn xác nhận cài';
+
+  @override
+  String get updateManualDownload => 'Tải thủ công';
+
+  @override
+  String get updateErrorNetwork => 'Không tải được bản cập nhật - hãy kiểm tra kết nối mạng rồi thử lại.';
+
+  @override
+  String get updateErrorVerify => 'Bản cập nhật tải về không qua được bước kiểm tra an toàn nên chưa được cài.';
+
+  @override
+  String get updateErrorIo => 'Không ghi được tệp cập nhật - bộ nhớ máy có thể đã đầy.';
+
+  @override
+  String get updateErrorNotNewer => 'Bản cập nhật không mới hơn phiên bản đang chạy nên chưa được cài.';
+
+  @override
+  String get updateErrorPermission => 'Cần cho phép TsuScan cài ứng dụng (màn cài đặt vừa mở) rồi bấm Thử lại.';
+
+  @override
+  String get updateErrorStorePending => 'Cửa hàng chưa có bản mới - thường chỉ chậm vài giờ, hãy thử lại sau.';
+
+  @override
+  String get unofficialTitle => 'Phiên bản không chính thức';
+
+  @override
+  String get unofficialBody =>
+      'Ứng dụng này đã bị sửa đổi hoặc không được tải từ nguồn chính thức nên không thể kết nối với hệ thống TsuMIND. Hãy tải bản chính thức tại tsumind.com.';
+
+  @override
+  String get unofficialDownload => 'Tải bản chính thức';
+
+  @override
+  String get unofficialOpenFailed => 'Không mở được trang tải. Hãy tải bản chính thức tại scan.tsumind.com.';
 }

@@ -7,9 +7,13 @@ import 'package:tsuscan/src/data/memory_library.dart';
 import 'package:tsuscan/src/data/ocr.dart';
 import 'package:tsuscan/src/data/scan_engine.dart';
 import 'package:tsuscan/src/services/app_lock.dart';
+import 'package:tsuscan/src/services/app_updater.dart';
 import 'package:tsuscan/src/services/backup_files.dart';
+import 'package:tsuscan/src/services/device_guard.dart';
 import 'package:tsuscan/src/services/key_storage.dart';
 import 'package:tsuscan/src/services/settings_store.dart';
+import 'package:tsuscan/src/services/update_gate.dart';
+import 'package:tsuscan/src/services/url_opener.dart';
 
 /// PIN giả: bộ kiểm = `fake$<pin>` (logic mật mã thật được test trong crate Rust).
 final class FakePin implements PinCrypto {
@@ -52,6 +56,14 @@ final class FakePlatform implements PlatformBindings {
   FakeOcrBackend ocr = FakeOcrBackend();
   @override
   FakeBackupFiles backupFiles = FakeBackupFiles();
+  @override
+  UpdateChecker updates = const NoUpdateChecker();
+  @override
+  AppUpdater updater = const ManualAppUpdater();
+  @override
+  DeviceGuard guard = const NoDeviceGuard();
+  @override
+  FakeUrlOpener urls = FakeUrlOpener();
   LibraryOpenResult result = const LibraryKeyMissing();
   bool useResult = false;
   int resets = 0;
@@ -64,6 +76,18 @@ final class FakePlatform implements PlatformBindings {
     resets++;
     useResult = false;
     return LibraryReady(repo);
+  }
+}
+
+/// Mở URL giả: ghi lại, áp đúng danh sách trắng như bản thật.
+final class FakeUrlOpener implements UrlOpener {
+  final opened = <String>[];
+  @override
+  Future<bool> open(String url) async {
+    final uri = allowedExternalUri(url);
+    if (uri == null) return false;
+    opened.add(uri.toString());
+    return true;
   }
 }
 
