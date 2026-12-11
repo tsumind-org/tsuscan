@@ -14,14 +14,29 @@ const kAndroidPackage = 'com.tsumind.tsuscan';
 /// thông tin đăng nhập. Trả URL ĐÃ TUẦN TỰ HOÁ LẠI từ bản phân tích - nơi gọi mở đúng chuỗi này, không mở chuỗi gốc. Áp cả
 /// cho URL tới từ bản kê có chữ ký (lọc hai lớp: lõi + đây).
 Uri? allowedExternalUri(String raw) {
-  final u = Uri.tryParse(raw.trim());
-  if (u == null || u.userInfo.isNotEmpty || u.hasPort || u.fragment.isNotEmpty) return null;
+  // Kiểm CHUỖI GỐC trước khi phân tích (thư viện chuẩn tự giải mã/chuẩn hoá nên không thấy các mánh này): ký tự điều khiển,
+  // khoảng trắng, `\`, ký tự ngoài ASCII ⇒ trượt (`PRODUCT_POLICY.md` 3.9, mẫu UNG_HO_VA_MO_NGOAI_APP mục 3 điểm 5).
+  for (final c in raw.codeUnits) {
+    if (c <= 0x20 || c >= 0x7f || c == 0x5c) return null;
+  }
+  final u = Uri.tryParse(raw);
+  if (u == null || u.userInfo.isNotEmpty || u.fragment.isNotEmpty) return null;
   switch (u.scheme) {
     case 'https':
+      // Authority gốc (giữa `//` và `/`, `?`, `#` đầu tiên): `@` (kể cả rỗng), `%` ⇒ trượt.
+      final start = raw.indexOf('//');
+      if (start < 0) return null;
+      final rest = raw.substring(start + 2);
+      final end = rest.indexOf(RegExp(r'[/?#]'));
+      final authority = end < 0 ? rest : rest.substring(0, end);
+      if (authority.contains('@') || authority.contains('%')) return null;
+      if (u.hasPort && u.port != 443) return null;
       final host = u.host.toLowerCase();
       final labels = host.split('.');
-      if (labels.any((l) => l.isEmpty)) return null;
-      // `%2E%2E` còn nguyên sau khi phân tích, trình duyệt lại hiểu là `..` ⇒ thoát khỏi `tsumind-org`.
+      // Rỗng ⇒ dấu chấm cuối/kép; `xn--` ⇒ tên miền đồng hình (hệ không dùng IDN).
+      if (labels.any((l) => l.isEmpty || l.startsWith('xn--'))) return null;
+      // `%2e`, `%2f`, `%5c` trong đường dẫn: trình duyệt hiểu khác bản phân tích ⇒ thoát khỏi `tsumind-org`.
+      if (RegExp(r'%(2e|2f|5c)', caseSensitive: false).hasMatch(u.path)) return null;
       if (u.pathSegments.any((s) => s == '.' || s == '..')) return null;
       final ok = switch (host) {
         'tsumind.com' => true,
@@ -33,7 +48,7 @@ Uri? allowedExternalUri(String raw) {
       if (!ok) return null;
       return Uri(scheme: 'https', host: host, path: u.path, query: u.hasQuery ? u.query : null);
     case 'market':
-      if (u.host != 'details' || u.path.isNotEmpty || !_onlyOwnId(u)) return null;
+      if (u.hasPort || u.host != 'details' || u.path.isNotEmpty || !_onlyOwnId(u)) return null;
       return Uri(scheme: 'market', host: 'details', queryParameters: {'id': kAndroidPackage});
     default:
       return null;

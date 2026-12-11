@@ -4,6 +4,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../app_scope.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/brand_mark.dart';
+import '../../ui/widgets/external_link.dart';
 import '../../ui/widgets/feedback.dart';
 import '../annotate/signatures_page.dart';
 import '../lock/pin_setup.dart';
@@ -192,6 +193,14 @@ class _SettingsPageState extends State<SettingsPage> {
                   subtitle: Text('${l.settingsVersion(appVersion, app.platform.coreVersion)}\n${l.settingsLicense}'),
                   isThreeLine: true,
                 ),
+                if (kShowSupport)
+                  ListTile(
+                    key: const ValueKey('settings-support'),
+                    leading: const Icon(Icons.favorite_border),
+                    title: Text(l.settingsSupport),
+                    subtitle: Text(l.settingsSupportBody),
+                    onTap: () => showSupportDialog(context, app.platform.urls),
+                  ),
                 ListTile(
                   leading: const Icon(Icons.gavel_outlined),
                   title: Text(l.settingsLicenses),

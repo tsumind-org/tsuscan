@@ -2256,6 +2256,108 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Không mở được trang tải. Hãy tải bản chính thức tại scan.tsumind.com.'**
   String get unofficialOpenFailed;
+
+  /// No description provided for @externalTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở {dich} trên {mien}?'**
+  String externalTitle(String dich, String mien);
+
+  /// No description provided for @externalBodyBrowser.
+  ///
+  /// In vi, this message translates to:
+  /// **'{app} sẽ mở trình duyệt của bạn tới địa chỉ dưới đây. Bạn có thể quay lại {app} bất cứ lúc nào.'**
+  String externalBodyBrowser(String app);
+
+  /// No description provided for @externalBodyStore.
+  ///
+  /// In vi, this message translates to:
+  /// **'{app} sẽ mở cửa hàng ứng dụng của bạn tới địa chỉ dưới đây. Bạn có thể quay lại {app} bất cứ lúc nào.'**
+  String externalBodyStore(String app);
+
+  /// No description provided for @externalOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở {dich}'**
+  String externalOpen(String dich);
+
+  /// No description provided for @externalCancel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ'**
+  String get externalCancel;
+
+  /// No description provided for @externalOpenFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được địa chỉ này.'**
+  String get externalOpenFailed;
+
+  /// No description provided for @externalDestSupport.
+  ///
+  /// In vi, this message translates to:
+  /// **'trang ủng hộ'**
+  String get externalDestSupport;
+
+  /// No description provided for @externalDestSite.
+  ///
+  /// In vi, this message translates to:
+  /// **'trang sản phẩm'**
+  String get externalDestSite;
+
+  /// No description provided for @externalDestRelease.
+  ///
+  /// In vi, this message translates to:
+  /// **'ghi chú phát hành'**
+  String get externalDestRelease;
+
+  /// No description provided for @supportTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ủng hộ tính năng mới'**
+  String get supportTitle;
+
+  /// No description provided for @supportBody1.
+  ///
+  /// In vi, this message translates to:
+  /// **'{app} được tác giả xây dựng từ nhu cầu thực tế hằng ngày và phát hành miễn phí, không quảng cáo, không thu thập dữ liệu.'**
+  String supportBody1(String app);
+
+  /// No description provided for @supportBody2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nếu {app} có ích với bạn, khoản ủng hộ giúp tác giả có thêm thời gian phát triển tính năng mới cho {app}. Ủng hộ là tự nguyện và không mở khoá gì thêm: mọi tính năng vẫn miễn phí cho tất cả mọi người.'**
+  String supportBody2(String app);
+
+  /// No description provided for @supportBody3.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kênh ủng hộ được công bố duy nhất tại tsumind.com.'**
+  String get supportBody3;
+
+  /// No description provided for @supportOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở trang ủng hộ'**
+  String get supportOpen;
+
+  /// No description provided for @supportClose.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đóng'**
+  String get supportClose;
+
+  /// No description provided for @settingsSupport.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ủng hộ'**
+  String get settingsSupport;
+
+  /// No description provided for @settingsSupportBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ủng hộ tính năng mới (tự nguyện, không mở khoá gì thêm)'**
+  String get settingsSupportBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

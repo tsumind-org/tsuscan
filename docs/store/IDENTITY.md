@@ -18,7 +18,7 @@
 | Giấy phép | AGPL-3.0-only, mã nguồn `https://github.com/tsumind-org/tsuscan` | ADR-0004; `NOTICE` |
 | Ngôn ngữ | App: tiếng Việt (EN gỡ ở lần phát hành kế - phiếu HD-0018). Trang cửa hàng: CHỈ tiếng Việt | `apps/app/lib/l10n/`; bộ quy ước ADR-0021 |
 | Icon | `assets/brand/` (sinh bằng `tools/brand/build_brand.py`); ảnh cửa hàng 512/1024x500 sinh ở P12 vào `assets/store/` | `BRAND_ASSETS.md` |
-| Thanh toán | Không (chưa có Pro/ủng hộ trong app; thêm thì cập nhật dòng này) | mã `apps/app/lib` không có `in_app_purchase` |
+| Thanh toán | Không bán gì (đã gỡ Pro, ADR-0030). Nút Ủng hộ chỉ ở bản GitHub, mở `tsumind.com/ung-ho` qua modal xác nhận; bản `play` KHÔNG có nút | mã `apps/app/lib` không có `in_app_purchase` |
 
 ## 2. Câu chữ
 
