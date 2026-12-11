@@ -1,4 +1,4 @@
-// Nhật ký phiên bản cho người dùng (trang chủ hiện 3 mục đầu, /nhat-ky/ hiện đủ). Chưa có bản phát hành: ghi mốc phát triển
+// Nhật ký phiên bản cho người dùng (trang chủ hiện 3 mục đầu, /nhat-ky/ hiện đủ). Mốc chưa có bản cài ghi `phatHanh: false`,
 // đúng như docs/PLAN.md, không hứa ngày. Thêm bản phát hành ⇒ thêm mục đầu danh sách + gửi phiếu WEB cho website chính.
 export interface MucNhatKy {
   ngay: string;      // dd/mm/yyyy
@@ -8,6 +8,11 @@ export interface MucNhatKy {
 }
 
 export const NHAT_KY: MucNhatKy[] = [
+  {
+    ngay: '11/12/2026', ten: '26.12.1101-beta.1: bản thử nghiệm Android', phatHanh: true,
+    y: ['Bản cài đầu tiên cho Android 8 trở lên: quét, nhận dạng chữ tiếng Việt, kho mã hoá, sao lưu .tsubak.',
+      'Kiểm và cài bản cập nhật ngay trong app; gói tải về được kiểm chữ ký trước khi cài.'],
+  },
   {
     ngay: '08/12/2026', ten: 'Sao lưu .tsubak', phatHanh: false,
     y: ['Xuất toàn bộ kho ra một tệp .tsubak mã hoá bằng cụm mật khẩu bạn đặt; nhập lại trên máy khác.',

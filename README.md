@@ -17,12 +17,12 @@ cd apps/app && flutter test && flutter run           # máy tính; Android thêm
 
 - Chụp tài liệu, sách, CCCD, danh thiếp, bảng trắng; dò mép, nắn phẳng, khử bóng, làm phẳng trang cong.
 - OCR tiếng Việt + Anh ngay trên máy, PDF tìm kiếm được, xuất DOCX/XLSX.
-- Điều khiển máy scan thật trên Windows, macOS, Linux.
+- Điều khiển máy scan thật trên Windows.
 - Không tài khoản, không máy chủ: đồng bộ điện thoại ⇄ máy tính trực tiếp qua cùng Wi-Fi (ghép đôi bằng mã QR), sao lưu
   bằng tệp `.tsubak` mã hóa do bạn tự giữ ([ADR-0013](docs/adr/0013-du-lieu-chi-o-thiet-bi-dong-bo-tsulink.md)).
 - Miễn phí, không quảng cáo, mã nguồn mở (AGPL-3.0).
 
-Nền tảng theo giai đoạn: Windows + Android trước; Linux, web, iOS, macOS sau (`docs/ARCHITECTURE.md` mục 7).
+Nền tảng đang phát triển: Windows và Android (`docs/ARCHITECTURE.md` mục 7).
 
 ## Giấy phép
 

@@ -290,10 +290,21 @@ html[data-theme="light"] .chi-toi, html[data-theme="dark"] .chi-sang { display: 
 .nen-tang li { display: grid; gap: 0.2rem; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem 1.1rem; }
 .nen-tang li span { color: var(--text-secondary); font-size: 0.92rem; }
 .nen-tang .nen-tang__trang-thai { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
-.nen-tang li[data-trang-thai="sap-co"] .nen-tang__trang-thai { color: var(--text-link); }
+.nen-tang li[data-trang-thai] .nen-tang__trang-thai { color: var(--text-link); }
 .nen-tang .nen-tang__may-nay { display: none; font-size: 0.8rem; color: var(--text-link); }
 html[data-os="windows"] li[data-nen-tang="windows"], html[data-os="android"] li[data-nen-tang="android"] { border-color: var(--primary); }
 html[data-os="windows"] li[data-nen-tang="windows"] .nen-tang__may-nay, html[data-os="android"] li[data-nen-tang="android"] .nen-tang__may-nay { display: block; }
+.ban-cai { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: clamp(1rem, 3vw, 2rem); margin: 0 0 1.25rem; }
+.ban-cai h3 { margin: 0; font-size: 1.25rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.ban-cai h4 { margin: 1.5rem 0 0; }
+.ban-cai > p { color: var(--text-secondary); margin: 0.35rem 0 1rem; }
+.ban-cai__nhan { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-link);
+  border: 1px solid var(--primary); border-radius: var(--radius-sm); padding: 0.1rem 0.45rem; }
+.ban-cai__tep { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: 1.25rem; }
+.ban-cai__tep li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.45rem; align-content: start; justify-items: start; min-width: 0; color: var(--text-secondary); font-size: 0.92rem; }
+.ban-cai__bam { font-size: 0.8rem; color: var(--text-muted); max-width: 100%; }
+.ban-cai__bam code { overflow-wrap: anywhere; word-break: break-all; }
+.ban-cai summary { cursor: pointer; font-weight: 700; padding: 0.4rem 0; }
 .tai-ve__theo-doi { color: var(--text-secondary); margin: 0; }
 
 /* (8) Nhật ký */

@@ -8,7 +8,8 @@ import { REPO_URL, TRANG_CHU } from '../lib/noi-dung';
 const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
 const ketNoi = [
   ['Tải mô hình nhận dạng chữ (chỉ khi bạn bấm Tải)', 'github.com (Release `models-v1` của kho TsuScan) và máy chủ tải tệp mà GitHub chuyển hướng tới (release-assets.githubusercontent.com, objects.githubusercontent.com)', 'Yêu cầu tải tệp mô hình công khai, User-Agent "TsuScan-ModelFetch/1". Không kèm ảnh, chữ, tên tệp hay mã máy của bạn. Tệp tải về được kiểm mã băm SHA-256 trước khi dùng.'],
-  ['Kiểm tra bản cập nhật (từ bản phát hành đầu tiên)', 'tsumind.com, github.com và objects.githubusercontent.com', 'Yêu cầu tải bản kê phiên bản có chữ ký. Không gửi dữ liệu của bạn. Trang này sẽ ghi chi tiết khi có bản đầu tiên.'],
+  ['Kiểm tra bản cập nhật (khi mở app, khi quay lại app sau một lúc và định kỳ vài giờ)', 'tsumind.com (bản kê phiên bản chung và chữ ký của nó)', 'Yêu cầu tải hai tệp công khai, User-Agent "TsuScan" (không phiên bản, không thiết bị). Không kèm dữ liệu hay mã máy của bạn.'],
+  ['Tải bản cập nhật (chỉ khi bạn bấm Cập nhật ngay, bản tải từ GitHub)', 'github.com (Release của kho TsuScan) và máy chủ tải tệp mà GitHub chuyển hướng tới (release-assets.githubusercontent.com, objects.githubusercontent.com)', 'Yêu cầu tải APK và mô tả gói công khai, User-Agent "TsuScan". App kiểm chữ ký và mã băm trước khi giao cho Android cài.'],
   ['Mở website này (khi bạn bấm liên kết trong app)', 'scan.tsumind.com, mở bằng trình duyệt của máy', 'App chỉ chuyển địa chỉ cho trình duyệt.'],
 ];
 ---
@@ -16,7 +17,7 @@ const ketNoi = [
   <div class="khung tai-lieu">
     <article class="van-ban">
       <h1>Quyền riêng tư</h1>
-      <p class="van-ban__ngay">Hiệu lực từ 08/12/2026</p>
+      <p class="van-ban__ngay">Hiệu lực từ 11/12/2026</p>
       <p>TsuScan là app quét tài liệu chạy trên thiết bị. Ảnh chụp, trang đã quét, chữ nhận dạng, chữ ký, thư mục, thẻ và cài đặt
         nằm trong kho đã mã hoá trên máy của bạn. TsuMIND không có máy chủ nhận dữ liệu này và không xem được nó.</p>
 
@@ -44,7 +45,8 @@ const ketNoi = [
         <li><b>Camera</b>: hỏi khi bạn mở màn Quét lần đầu, để chụp giấy tờ. Bạn từ chối được và vẫn nhập ảnh có sẵn.</li>
         <li><b>Sinh trắc học</b> (vân tay, khuôn mặt): chỉ khi bạn bật khoá app bằng sinh trắc. Việc so khớp do hệ điều hành làm,
           app không nhận dữ liệu sinh trắc.</li>
-        <li><b>Internet</b> (Android): chỉ để tải mô hình nhận dạng chữ như bảng trên.</li>
+        <li><b>Internet</b> (Android): chỉ cho các kết nối ở bảng trên.</li>
+        <li><b>Cài ứng dụng</b> (Android, bản tải từ GitHub): chỉ để cài bản cập nhật TsuScan đã kiểm chữ ký khi bạn bấm Cập nhật ngay; Android vẫn hỏi bạn xác nhận.</li>
         <li><b>Kho bảo mật của hệ điều hành</b> (Android Keystore, Windows DPAPI): cất khoá của kho tài liệu.</li>
       </ul>
 

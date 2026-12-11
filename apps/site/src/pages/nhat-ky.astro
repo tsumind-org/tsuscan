@@ -3,11 +3,11 @@
 import Trang from '../layouts/Trang.astro';
 import { NHAT_KY } from '../lib/nhat-ky';
 ---
-<Trang tieuDe="Nhật ký" moTa="Nhật ký phát triển TsuScan: các mốc đã xong trước bản phát hành đầu tiên, từ lõi quét trên máy, nhận dạng chữ tiếng Việt tới sao lưu .tsubak." duongDan="/nhat-ky/">
+<Trang tieuDe="Nhật ký" moTa="Nhật ký phiên bản TsuScan: bản thử nghiệm Android đầu tiên và các mốc phát triển, từ lõi quét trên máy, nhận dạng chữ tiếng Việt tới sao lưu." duongDan="/nhat-ky/">
   <div class="khung tai-lieu">
     <article class="van-ban">
       <h1>Nhật ký</h1>
-      <p>TsuScan chưa có bản phát hành. Dưới đây là các mốc phát triển đã xong; khi có bản cài, mỗi phiên bản sẽ ghi ở đầu trang này.</p>
+      <p>Mục mới nhất ở đầu trang. Các mục trước bản cài đầu tiên là mốc phát triển.</p>
       <ol class="nhat-ky">
         {NHAT_KY.map((m) => (
           <li><time>{m.ngay}</time><div><b>{m.ten}</b>{m.phatHanh ? null : <span class="an-di"> (mốc phát triển)</span>}<ul>{m.y.map((y) => <li>{y}</li>)}</ul></div></li>
