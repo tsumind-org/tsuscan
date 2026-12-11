@@ -25,6 +25,8 @@
   },
   "overrides": {
     "ws": "8.23.1",
+    "css-what": "8.1.0",
+    "css-select": "7.0.0",
     "sharp": "0.35.6"
   }
 }
