@@ -1,4 +1,4 @@
-# PHÂN PHỐI TIN CẬY - CÀI ĐẶT KHÔNG BỊ CHẶN (v1.8.0)
+# PHÂN PHỐI TIN CẬY - CÀI ĐẶT KHÔNG BỊ CHẶN (v1.8.1)
 
 > Mọi sản phẩm TsuMIND phát hành thành tệp cài `MUST` đến tay người dùng qua kênh mà hệ điều hành, trình duyệt và
 > phần mềm diệt virus đã tin, với chữ ký và nguồn gốc kiểm chứng được. Tài liệu này quy định kênh theo từng nền tảng
@@ -60,7 +60,7 @@ cho tới khi có Apple Developer Program:
 - Công cụ dòng lệnh `SHOULD` phát hành qua **Homebrew formula** (dựng từ mã nguồn hoặc bottle) thay vì cask - formula
   không bị gắn cờ quarantine.
 - App có giao diện: tối thiểu ký ad-hoc (`codesign -s -`, bắt buộc để chạy trên Apple Silicon), giữ cask ở tap riêng,
-  trang tải về ghi rõ "bản macOS chưa notarize - Apple sẽ hỏi khi mở lần đầu" và hướng dẫn chính thức của Apple
+  trang tải về (chỉ khi macOS là nền tảng đang phát triển - `PRODUCT_POLICY.md` 5.1 điểm 4a) ghi rõ "bản macOS chưa notarize - Apple sẽ hỏi khi mở lần đầu" và hướng dẫn chính thức của Apple
   (System Settings > Privacy & Security > Open Anyway). KHÔNG hướng dẫn `xattr -cr` hay tắt Gatekeeper.
 - Chuẩn bị sẵn để ngày có tài khoản chỉ cần nạp bí mật: workflow có bước `codesign --options runtime --timestamp` +
   `xcrun notarytool submit --wait` + `xcrun stapler staple`, bật **Hardened Runtime**, entitlements tối thiểu; bước đó
@@ -146,7 +146,7 @@ là của cùng chủ dự án (rủi ro RK-07), mỗi sản phẩm có khoá k�
 
 1. Tệp `<ma-san-pham>.json` theo khuôn [`templates/lien-tuc-khoa/`](../templates/lien-tuc-khoa/README.md) (`v: 1`,
    `type: tsumind-key-continuity`): tên cũ/mới, repo cũ/mới, ngày hiệu lực, câu tuyên bố, và MỌI khoá ký công khai
-   đang dùng (`minisign` - updater Tauri, `ed25519` - khoá thô, `openpgp` - kho gói) kèm vân tay, `changed: false`.
+   đang dùng (`minisign` - updater Tauri, `ed25519` - khoá thô, `ecdsa-p256` - updater .NET ghim SubjectPublicKeyInfo P-256, XD-0045, `openpgp` - kho gói) kèm vân tay, `changed: false`.
 2. Tệp được ký bằng **chính từng khoá** nó liệt kê (chữ ký tách `<ma>.json.<id-khoá>.sig`), chạy trong CI với
    Environment `production` (chủ dự án duyệt) hoặc do chủ dự án ký bằng khoá ngoại tuyến. Agent `MUST NOT` chạm khoá riêng.
 3. Công bố tại `https://tsumind.com/.well-known/tsumind/key-continuity/` (tên cũ `tsudev.com` chuyển hướng 301 giữ đường
@@ -202,7 +202,7 @@ là của cùng chủ dự án (rủi ro RK-07), mỗi sản phẩm có khoá k�
 
 - Mỗi hồ sơ gồm: tên sản phẩm + phiên bản, **SHA-256**, link GitHub Release + commit + `gh attestation verify`, link
   báo cáo VirusTotal, tên người ký trong chứng chỉ (khi có), link SBOM, mô tả mục đích + hành vi mạng thật (ví dụ
-  "chạy hoàn toàn cục bộ, chỉ gọi tsumind.com khi người dùng bật đồng bộ Pro"), link chính sách quyền riêng tư +
+  "chạy hoàn toàn cục bộ, chỉ gọi tsumind.com để kiểm bản kê phiên bản"), link chính sách quyền riêng tư +
   `SECURITY.md`. Agent soạn sẵn trong `docs/store/antivirus.md` (mẫu `docs/templates/TRUST_TICKET.md` mục D).
 - **Hạn nội bộ:** phát hiện cờ mới ⇒ nộp hồ sơ trong **≤ 48 giờ**; Release giữ ở nháp tới khi gỡ hoặc 👤 chấp nhận.
 
@@ -222,7 +222,7 @@ Bổ sung cho [`SECURITY_BASELINE.md`](SECURITY_BASELINE.md), áp cho mọi app/
 ### 4.1. Mô hình mối đe doạ và ứng phó sự cố (MUST cho sản phẩm có người dùng)
 
 - `docs/threat-model.md`: STRIDE ngắn (tài sản, ranh giới tin cậy, mối đe doạ, biện pháp, rủi ro còn lại) - cập nhật
-  khi thêm kênh mạng, quyền, định dạng tệp hay đồng bộ Pro.
+  khi thêm kênh mạng, quyền, định dạng tệp hay đồng bộ giữa thiết bị.
 - `docs/incident-response.md`: ai làm gì khi lộ khoá ký / lộ bí mật / tệp phát hành bị gắn cờ / lỗ hổng bị khai thác;
   thu hồi chứng chỉ, quay khoá, rút Release, thông báo người dùng và cơ quan có thẩm quyền theo mục 8.
 
@@ -290,7 +290,7 @@ trên `vbpl.vn` / Công báo, ghi số hiệu + ngày tra vào hồ sơ. Nhóm v
 | Luật An ninh mạng (bản sửa đổi/hợp nhất mới nhất) + nghị định hướng dẫn | Lưu nhật ký hệ thống; phối hợp/cung cấp thông tin khi có yêu cầu hợp pháp; dịch vụ có người dùng VN thuộc diện phải lưu trữ dữ liệu trong nước hay không (dịch vụ TsuMIND phần lớn lưu CỤC BỘ trên máy người dùng - `PRODUCT_POLICY.md` mục 7 - nên giảm phạm vi) |
 | Luật Bảo vệ dữ liệu cá nhân + nghị định hướng dẫn | Tối thiểu hoá dữ liệu; đồng ý rõ ràng; quyền xoá/truy cập (tsumind.com: xoá tài khoản, xuất dữ liệu); thông báo vi phạm; đánh giá tác động khi xử lý dữ liệu nhạy cảm |
 | Luật An toàn thông tin mạng + quy định cấp độ hệ thống thông tin | Phân loại hệ thống; biện pháp kỹ thuật theo cấp độ (repo UBND: áp dụng riêng, không thuộc tài liệu này) |
-| Luật Giao dịch điện tử, quy định thanh toán | Pro/Ủng hộ: biên nhận, điều khoản trước nút mua (`PRODUCT_POLICY.md` 7.5), không lưu dữ liệu thẻ |
+| Luật Giao dịch điện tử, quy định thanh toán | Sản phẩm không mua bán (ADR-0030); ủng hộ chỉ diễn ra trên `tsumind.com/ung-ho`, không lưu dữ liệu thẻ |
 | Điều khoản nền tảng (Google Play, Microsoft Store, Apple, GitHub, winget...) | `STORE_SUBMISSION.md` mục 3 |
 | Giấy phép nguồn mở (AGPL-3.0 của hệ; MIT/GPL của bản fork) | Giữ thông báo bản quyền gốc, ghi rõ nguồn fork, công bố mã theo giấy phép |
 

@@ -50,6 +50,19 @@
   (thay TS-4), không đăng nhập khách, riêng tư tối đa, repo ngoài org vì Vercel Hobby, `v13.54.0`
 - [ADR-0029](adr/0029-doi-ten-tai-nguyen-nen-tang.md) - **đổi tên tài nguyên nền tảng `tsudev-*` → `tsumind-*`**: tên hiển thị đổi ngay;
   Worker đổi theo sổ tay (secret đặt lại từ nguồn hoặc xoay, cron gỡ cũ trước); Pages tạo mới, **không bao giờ xoá dự án cũ**; R2/D1/KV giữ tên, `v13.65.0`
+- [ADR-0030](adr/0030-go-pro-chi-ung-ho-mo-ngoai-app-qua-modal.md) - **gỡ hẳn TsuMIND Pro, chỉ còn Ủng hộ tự nguyện**: không bán gì,
+  không quyền lợi/huy hiệu; nút Ủng hộ mở modal tới `tsumind.com/ung-ho` (không có ở bản Play/App Store); mọi lối ra ngoài app qua modal
+  xác nhận + danh sách trắng URL (`PRODUCT_POLICY.md` 3.9).
+- [ADR-0031](adr/0031-token-goc-agent-tu-quan-ly-token-va-tai-nguyen.md) - **token gốc trong kho**: chủ dự án tạo một token gốc mỗi nền
+  tảng; agent tự tạo/sửa/xoay/thu hồi token con và tài nguyên; token gốc hết hạn/thiếu quyền ⇒ báo chủ dự án (`API_ACCESS.md` mục 8,
+  `AGENT_PROTOCOL.md` 6.7).
+- [ADR-0034](adr/0034-chay-agent-tren-cloud-va-sao-luu-may-agent.md) - **agent trên cloud có ranh giới** (chỉ sửa mã + mở PR, GitHub App theo
+  repo, không bí mật) và **sao lưu máy agent 3-2-1** (`AGENT_PROTOCOL.md` 7.3, `SECURITY_BASELINE.md` 12.11-12.12; 10/12/2026, `v13.80.0`).
+- [ADR-0033](adr/0033-mau-duoc-trung-chuan-app-chung.md) - **màu được trùng giữa các sản phẩm, chỉ bố cục website phải khác**; một chuẩn
+  giao diện cho mọi app (kính nhẹ, nút gradient dịu): [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) mục 5.1, mẫu `templates/app-ui/` (10/12/2026, `v13.77.0`)
+- [ADR-0032](adr/0032-tac-gia-commit-la-chu-du-an.md) - **tác giả commit là chủ dự án**: máy ghi tác giả noreply `nguyentrangtinhsu`
+  (đóng góp dồn về chủ dự án), `tsumind-tsudev` vẫn đẩy/mở PR/gộp; danh mục bắt buộc trước khi xoá một tài khoản GitHub (XD-0048); mục 2.4 khoá ký commit riêng đăng ký trên tài khoản của
+  email tác giả (XD-0049, `v13.82.0`).
 - Các ADR khác: [`adr/`](adr/) (0001-0007, 0013-0017).
 
 ## Đọc theo vai trò
@@ -67,10 +80,11 @@
 
 **Bạn đang viết mã:**
 1. [`SECURITY_BASELINE.md`](SECURITY_BASELINE.md) - bắt buộc trước khi đụng xác thực, tải tệp, truy vấn
+   - cấp quyền API cho agent (token/ứng dụng chủ dự án tạo một lần): [`API_ACCESS.md`](API_ACCESS.md)
 2. [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) - token, không hard-code giao diện
 3. [`TESTING_QUALITY.md`](TESTING_QUALITY.md) - ngưỡng chất lượng và kiểm thử
 4. [`ACCESSIBILITY.md`](ACCESSIBILITY.md) - WCAG 2.1 AA
-5. [`BRAND_ASSETS.md`](BRAND_ASSETS.md) - khi đụng logo, favicon, icon ứng dụng (bộ TsuMIND: mục 16); quy chuẩn thương
+5. [`BRAND_ASSETS.md`](BRAND_ASSETS.md) - khi đụng logo, favicon, icon ứng dụng (bộ TsuMIND: mục 16; logo giao diện không nền, không chữ: mục 15.1; hiện trọn vẹn, sắc nét: mục 15.2); quy chuẩn thương
    hiệu TsuMIND (màu, phông, vùng an toàn, điều cấm): [`BRAND_GUIDELINES.md`](BRAND_GUIDELINES.md)
 6. [`NAMING_CONVENTION.md`](NAMING_CONVENTION.md) - đặt tên thương hiệu, repo, tệp, định danh code (TsuMIND)
 
@@ -96,7 +110,7 @@
 3. [`VERSIONING.md`](VERSIONING.md) - đặt tên bản phát hành
 4. [`PACKAGING.md`](PACKAGING.md) - cài bằng lệnh: winget, Scoop, apt/rpm, Homebrew
 5. [`DISTRIBUTION_TRUST.md`](DISTRIBUTION_TRUST.md) - cửa hàng, ký mã, chống báo nhầm antivirus, hồ sơ nền tảng
-6. [`PRODUCT_POLICY.md`](PRODUCT_POLICY.md) - chỉ tiếng Việt (ADR-0021), giao diện theo hệ thống, không quảng cáo, Pro (gói tự nguyện ủng hộ tác giả, 3.7) + Ủng hộ, huy hiệu, nền tảng theo giai đoạn (iOS GĐ3), website riêng không trùng bố cục (5.1), ảnh/video website, dữ liệu chỉ ở thiết bị - đồng bộ trực tiếp giữa thiết bị (mục 7)
+6. [`PRODUCT_POLICY.md`](PRODUCT_POLICY.md) - chỉ tiếng Việt (ADR-0021), giao diện theo hệ thống, không quảng cáo, không bán gì - chỉ Ủng hộ (3.7, ADR-0030), modal trước khi ra ngoài app (3.9), nền tảng theo giai đoạn (iOS GĐ3), website riêng không trùng bố cục (5.1), ảnh/video website, dữ liệu chỉ ở thiết bị - đồng bộ trực tiếp giữa thiết bị (mục 7)
 7. [`STORE_SUBMISSION.md`](STORE_SUBMISSION.md) - phiên agent tự điền biểu mẫu nộp duyệt cửa hàng/antivirus
    + [`CERTIFICATION.md`](CERTIFICATION.md) - kế hoạch + hồ sơ huy hiệu/chứng nhận/nhãn hiệu (ADR-0012)
 8. [`EMAIL.md`](EMAIL.md) - địa chỉ `@tsudev.com` công bố trên README, cửa hàng, SECURITY/PRIVACY phải có trong danh mục
@@ -130,10 +144,10 @@
 | [`KNOWLEDGE_BASE.md`](KNOWLEDGE_BASE.md) | Kho tri thức agent ngoài repo (AKB): cấu trúc, schema, CLI `akb`, lint | Bất khả xâm phạm |
 | [`SECURITY_BASELINE.md`](SECURITY_BASELINE.md) | Chuẩn bảo mật kỹ thuật | Bất khả xâm phạm |
 | [`GITIGNORE_POLICY.md`](GITIGNORE_POLICY.md) | Duy trì `.gitignore` | Bất khả xâm phạm |
-| [`GIT_WORKFLOW.md`](GIT_WORKFLOW.md) | Nhánh, commit, PR, phát hành | Bất khả xâm phạm |
+| [`GIT_WORKFLOW.md`](GIT_WORKFLOW.md) | Nhánh, commit, PR, phát hành; mục 4.8 workflow định kỳ chỉ kiểm + mở issue (`v13.84.0`) | Bất khả xâm phạm |
 | [`VERSIONING.md`](VERSIONING.md) | Ba khuôn phiên bản, thẻ git, tên tệp phát hành | Bất khả xâm phạm |
 | [`SYNC.md`](SYNC.md) | Đồng bộ quy ước xuống repo con | Bất khả xâm phạm |
-| [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md) | Cây thư mục chuẩn | Bất khả xâm phạm |
+| [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md) | Cây thư mục chuẩn; mục 2.1 tài nguyên tĩnh package dùng chung có ở mọi host (`v13.83.0`) | Bất khả xâm phạm |
 | [`PROJECTS_LAYOUT.md`](PROJECTS_LAYOUT.md) | Bố cục `~/projects/<org>/<kind>-<slug>`, tên chuẩn, `.tsu/project.json`, tầng điều hướng agent (ADR-0010) | Bất khả xâm phạm |
 | [`PROJECTS_MIGRATION.md`](PROJECTS_MIGRATION.md) | Kế hoạch chuyển `~/projects` sang bố cục mới, quy trình một dự án, hoàn tác, sẵn sàng bàn giao | Kế hoạch |
 | [`AUTH_AND_ACCOUNT.md`](AUTH_AND_ACCOUNT.md) | (LỊCH SỬ từ v12.0.0, ADR-0008) Đăng nhập, đăng ký, xác minh tài khoản - chỉ dùng khi gỡ | Lịch sử |
@@ -149,7 +163,7 @@
 | [`FREE_TIER_STACK.md`](FREE_TIER_STACK.md) | Hạ tầng 0 đồng | Bất khả xâm phạm |
 | [`PACKAGING.md`](PACKAGING.md) | Phân phối, cài bằng lệnh, ký gói | Bất khả xâm phạm |
 | [`DISTRIBUTION_TRUST.md`](DISTRIBUTION_TRUST.md) | Cài không bị chặn: cửa hàng, ký mã, notarize, chống báo nhầm, hồ sơ nền tảng, tuyên bố liên tục khoá ký (2.1) | Bất khả xâm phạm |
-| [`PRODUCT_POLICY.md`](PRODUCT_POLICY.md) | Chính sách sản phẩm: mặc định theo hệ thống, không quảng cáo, Pro/Ủng hộ, huy hiệu, iOS, website có hình/video, dữ liệu chỉ ở thiết bị, mục đích đăng nhập | Bất khả xâm phạm |
+| [`PRODUCT_POLICY.md`](PRODUCT_POLICY.md) | Chính sách sản phẩm: mặc định theo hệ thống, không quảng cáo, chỉ Ủng hộ, modal ra ngoài app, iOS, website có hình/video, dữ liệu chỉ ở thiết bị, mục đích đăng nhập | Bất khả xâm phạm |
 | [`APP_INTEGRITY.md`](APP_INTEGRITY.md) | Toàn vẹn ứng dụng: bản kê có chữ ký, bắt buộc cập nhật (modal khoá), huy hiệu bản cũ, cập nhật một chạm, làm rối mã PRIVATE an toàn với antivirus | Bất khả xâm phạm |
 | [`INSTALL_LOCATIONS.md`](INSTALL_LOCATIONS.md) | Vị trí cài đặt và dữ liệu chuẩn: cài theo người dùng (không UAC), thư mục `TsuMIND\<Sp>` theo hệ điều hành, cấm Documents/OneDrive, tắt sao lưu đám mây | Bất khả xâm phạm |
 | [`CONTROL_PLANE.md`](CONTROL_PLANE.md) | Trạm điều hành `console.tsumind.com` (Cloudflare Access + 7 lớp khoá) và cổng xác thực tập trung `id.tsumind.com`; website công khai chỉ đọc; hợp đồng điều hành website sản phẩm | Bất khả xâm phạm |
@@ -162,6 +176,7 @@
 | [`SEARCH_AND_FILTER.md`](SEARCH_AND_FILTER.md) | Tìm kiếm và lọc tiếng Việt | Bất khả xâm phạm |
 | [`templates/RA_SOAT_DANG_NHAP.md`](templates/RA_SOAT_DANG_NHAP.md) | Phiếu rà soát một cổng đăng nhập ở repo sản phẩm | Mẫu |
 | [`ONBOARDING.md`](ONBOARDING.md) | Triển khai và bộ câu lệnh agent | Hướng dẫn |
+| [`templates/UNG_HO_VA_MO_NGOAI_APP.md`](templates/UNG_HO_VA_MO_NGOAI_APP.md) | Nội dung modal "Ủng hộ tính năng mới", modal xác nhận mở ra ngoài app, danh sách trắng URL, ca test (ADR-0030) | Mẫu |
 | [`templates/HANDOVER.md`](templates/HANDOVER.md) | Mẫu phiếu bàn giao | Mẫu |
 | [`templates/PHAT-TRIEN.md`](templates/PHAT-TRIEN.md) | Mẫu `docs/vi/PHAT-TRIEN.md`: target x64, vòng Debug x64, chạy tay ARM64 (`TESTING_QUALITY.md` 9) | Mẫu |
 | [`templates/PHIEU_TRAO_DOI.md`](templates/PHIEU_TRAO_DOI.md) | Mẫu phiếu trao đổi liên dự án `KN`/`XD`/`HD`/`LO` (`AGENT_PROTOCOL.md` 7.2) | Mẫu |
@@ -182,6 +197,7 @@
 | `templates/AGENTS.downstream.md` | Mẫu `AGENTS.md` cho repo con |
 | `scripts/sync-standards.sh` | Đồng bộ quy ước xuống repo con |
 | `scripts/check-standards.sh` | Cổng kiểm quy ước |
+| `scripts/sao-luu/` | Sao lưu máy agent lớp 1: mirror GitHub + timer systemd (ADR-0034 mục 3.5) |
 | `scripts/build-tokens.mjs` | Sinh `tokens.css` từ JSON |
 | `scripts/check-contrast.mjs` | Cổng canh tương phản WCAG |
 | `proposals/` | Đề xuất đẩy ngược từ repo con |

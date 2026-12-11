@@ -1,5 +1,5 @@
 // TỆP SINH TỰ ĐỘNG bởi tool/gen_tokens.dart - KHÔNG SỬA TAY.
-// Nguồn: .standards/tokens/design-tokens.json v4.0.0 + products/scan.json (shape mem)
+// Nguồn: .standards/tokens/design-tokens.json v4.1.0 + products/scan.json (shape mem)
 
 import 'dart:ui' show Color;
 
@@ -26,6 +26,10 @@ final class TsPalette {
     required this.glow,
     required this.iconInfo,
     required this.iconNav,
+    required this.primaryFrom,
+    required this.primaryTo,
+    required this.primaryShadow,
+    required this.highlight,
     required this.success,
     required this.warning,
     required this.danger,
@@ -53,6 +57,10 @@ final class TsPalette {
   final Color glow;
   final Color iconInfo;
   final Color iconNav;
+  final Color primaryFrom;
+  final Color primaryTo;
+  final Color primaryShadow;
+  final Color highlight;
   final Color success;
   final Color warning;
   final Color danger;
@@ -80,6 +88,10 @@ final class TsPalette {
     glow: Color(0x1A506C7A),
     iconInfo: Color(0xFF506C7A),
     iconNav: Color(0xFF3F5B69),
+    primaryFrom: Color(0xFF506C7A),
+    primaryTo: Color(0xFF2F4B58),
+    primaryShadow: Color(0x42506C7A),
+    highlight: Color(0xFF34505D),
     success: Color(0xFF15803D),
     warning: Color(0xFFB45309),
     danger: Color(0xFFDC2626),
@@ -108,6 +120,10 @@ final class TsPalette {
     glow: Color(0x248CAAB9),
     iconInfo: Color(0xFF8CAAB9),
     iconNav: Color(0xFF9FB9C6),
+    primaryFrom: Color(0xFFA2BCC9),
+    primaryTo: Color(0xFF8CAAB9),
+    primaryShadow: Color(0x428CAAB9),
+    highlight: Color(0xFFB9CEDA),
     success: Color(0xFF4ADE80),
     warning: Color(0xFFFBBF24),
     danger: Color(0xFFF87171),
