@@ -48,8 +48,8 @@ Mọi bước chạy **ngoại tuyến**; dữ liệu không bao giờ lên inte
 - Định dạng ONNX, suy luận bằng `tract` (Rust thuần ⇒ build từ nguồn được cho F-Droid, chạy WASM cho web). Bản
   desktop có thể bật `ort` (ONNX Runtime) để tăng tốc GPU sau 1.0, sau cờ tính năng.
 - Mô hình KHÔNG nằm trong git. `models/manifest.toml` ghi URL, sha256, kích thước, giấy phép; tải lúc build (APK nhúng
-  mô hình nhỏ) hoặc tải thêm trong app (đường E2) có kiểm sha256 ghim trong bản app đã ký (ADR-0011). Trước bản phát
-  hành đầu tiên chuyển nguồn tải từ `huggingface.co` sang GitHub Releases của repo (ADR-0013 mục 2.2).
+  mô hình nhỏ) hoặc tải thêm trong app (đường E2) có kiểm sha256 ghim trong bản app đã ký (ADR-0011). Nguồn tải là Release
+  `models-v1` của repo (chép nguyên bản từ nguồn gốc, A3; ADR-0013 mục 2.2); chuyển hướng chỉ trong danh sách máy chủ khai ở `network-egress.json`.
 - Chỉ dùng mô hình có giấy phép cho phép phân phối lại (Apache-2.0, MIT, BSD); ghi vào `THIRD-PARTY-NOTICES.md`.
 
 ## 5. Bảo mật (chi tiết `docs/THREAT_MODEL.md` từ P4)

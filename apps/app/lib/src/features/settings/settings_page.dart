@@ -11,7 +11,7 @@ import '../ocr/ocr_models_page.dart';
 import 'backup_flow.dart';
 
 /// Phiên bản app hiển thị (khớp pubspec `version`).
-const appVersion = '26.11.1901';
+const appVersion = '26.12.1101';
 
 /// Cài đặt: giao diện, ngôn ngữ, khóa app, giới thiệu.
 class SettingsPage extends StatefulWidget {

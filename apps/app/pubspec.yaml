@@ -3,7 +3,7 @@ description: "TsuScan - quét tài liệu xử lý trên thiết bị, OCR tiế
 publish_to: 'none'
 
 # YY.M.DDNN+mã bản dựng (DESIGN_SYSTEM.md mục 6). Chưa phát hành: 0.x đến P12.
-version: 26.11.1901+26111901
+version: 26.12.1101+26121101
 
 environment:
   sdk: ^3.13.7
@@ -41,6 +41,9 @@ flutter:
     - assets/brand/
     # Huy hiệu "bản cũ" chung - chép từ .standards/templates/update-badge/png (APP_INTEGRITY.md 2.6), KHÔNG tự vẽ
     - assets/update-badge/
+    # Văn bản giấy phép OFL của phông (Inter, Lexend), đăng ký ở bootstrap/font_licenses.dart
+    - assets/fonts/Inter-LICENSE.txt
+    - assets/fonts/Lexend-LICENSE.txt
   fonts:
     - family: Inter
       fonts:

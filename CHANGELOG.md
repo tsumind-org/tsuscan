@@ -4,6 +4,14 @@ Theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản theo
 
 ## [Chưa phát hành]
 
+### A3 (11/12/2026) - Workflow phát hành Android, mô hình OCR lên Release
+
+- `release.yml`: thẻ `vYY.M.DDNN[-beta.N]` ⇒ kiểm thẻ/`versionCode` ⇒ cổng CI ⇒ dựng 2 APK không bí mật ⇒ ký `apksigner` v2+v3 đối chiếu vân tay ghim
+  + ký mô tả gói (Environment `release`) ⇒ SBOM, Sigstore, chứng thực nguồn gốc ⇒ Release nháp ⇒ VirusTotal ⇒ bản `-beta` sạch tự công bố.
+- Mô hình OCR tải từ Release `models-v1` của repo (không còn `huggingface.co`); chuyển hướng khi tải chỉ trong GitHub + CDN đã khai.
+- Sửa lỗi: tải mô hình xong bị xóa tệp ngay vì `onCancel` chạy cả khi luồng đã đóng (bản P7c).
+- Giấy phép OFL của Inter, Lexend vào trang "Giấy phép"; bản đầu tiên `26.12.1101`.
+
 ### P8 (08/12/2026) - Sao lưu `.tsubak` theo luồng
 
 - Xuất/nhập không còn nạp cả kho vào bộ nhớ (bỏ trần 512 MiB): mỗi lần chỉ một tệp; tệp tạm khi nhập được mã hóa, không bao giờ ghi bản rõ ra đĩa.
