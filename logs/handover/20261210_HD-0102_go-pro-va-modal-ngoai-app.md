@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0102
 - **Từ**: `tsumind-org/tsumind-standards` (phiên điều phối, HD-0090 + HD-0091) - **Đến**: `tsumind-org/tsuscan`
 - **Thời điểm**: 02:30 10/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG
 - **Ưu tiên / hạn**: cao - gộp vào lần phát hành kế tiếp
 - **Phiếu liên quan**: HD-0090, HD-0091 (repo website chính gửi bộ quy ước), ADR-0030
 
@@ -21,20 +21,20 @@ app khác) qua modal xác nhận + danh sách trắng URL ghim trong mã. Không
 
 ## 2. Việc cụ thể
 
-- [ ] Đồng bộ bộ quy ước lên `13.73.0` (`./scripts/sync-standards.sh`); `tokens/pro-themes.*`, `assets/badges/`, `templates/tsulic/` biến
+- [x] Đồng bộ bộ quy ước lên `13.73.0` (`./scripts/sync-standards.sh`); `tokens/pro-themes.*`, `assets/badges/`, `templates/tsulic/` biến
       mất khỏi `.standards/` - gỡ mọi chỗ nạp chúng.
-- [ ] **A. Gỡ Pro** (`PRODUCT_POLICY.md` mục 3, 7.2-7.6 ghi chú đã bỏ): màn mua, kiểm `.tsulic`/`revoked_lic`, Play Billing/IAP (thư viện +
+- [x] **A. Gỡ Pro** (`PRODUCT_POLICY.md` mục 3, 7.2-7.6 ghi chú đã bỏ): màn mua, kiểm `.tsulic`/`revoked_lic`, Play Billing/IAP (thư viện +
       quyền `com.android.vending.BILLING`), mã sản phẩm cửa hàng, chủ đề Pro (`data-pro-theme`, `TsuProTheme`), huy hiệu Pro/Ủng hộ
       (`TsuBadge`), nhắc gia hạn, chuỗi "Pro", liên kết `tsumind.com/pro`. Lần chạy đầu bản mới `MAY` xoá khoá cục bộ `tsu.pro_*`.
-- [ ] **B. Nút Ủng hộ** (mục 3.7): chỉ ở Cài đặt + Giới thiệu, modal "Ủng hộ tính năng mới" nguyên văn
+- [x] **B. Nút Ủng hộ** (mục 3.7): chỉ ở Cài đặt + Giới thiệu, modal "Ủng hộ tính năng mới" nguyên văn
       `.standards/docs/templates/UNG_HO_VA_MO_NGOAI_APP.md` mục 2; bản dựng `play`/`appstore` không có nút (bỏ khi dựng, không chỉ ẩn).
       Repo không có giao diện người dùng (CLI/thư viện) ⇒ ghi `na` kèm lý do.
-- [ ] **C. Modal ra ngoài app** (mục 3.9): mọi lối ra qua modal xác nhận (focus "Huỷ", Esc/quay lại = Huỷ, không "Đừng hỏi lại") + danh sách
+- [x] **C. Modal ra ngoài app** (mục 3.9): mọi lối ra qua modal xác nhận (focus "Huỷ", Esc/quay lại = Huỷ, không "Đừng hỏi lại") + danh sách
       trắng ghim trong mã; đủ bảng ca test mẫu mục 3 điểm 9 (gồm scheme cửa hàng, mở chuỗi đã tuần tự hoá lại). Flutter: dùng `tsumind_ui` khi có bản mới (phiếu ở `tsumind-ui-flutter`), chưa
       có thì tự viết đúng hành vi rồi chuyển sau. Tauri: lệnh Rust riêng, gỡ quyền `opener` rộng khỏi capability.
-- [ ] Tờ khai cửa hàng (nếu đã lên Play/Store): "không mua hàng trong ứng dụng"; sản phẩm đã tạo trên Play Console ⇒ chuyển ngừng hoạt
+- [x] Tờ khai cửa hàng (nếu đã lên Play/Store): "không mua hàng trong ứng dụng"; sản phẩm đã tạo trên Play Console ⇒ chuyển ngừng hoạt
       động, không xoá (`STORE_SUBMISSION.md`). `THREAT_MODEL.md` bỏ mục giả mạo `.tsulic`/biên nhận, thêm "URL ngoài danh sách trắng".
-- [ ] Website sản phẩm: bỏ trang/khối Pro; nút Ủng hộ chỉ liên kết `tsumind.com/ung-ho?app=<slug>` (không tự nhận tiền).
+- [x] Website sản phẩm: bỏ trang/khối Pro; nút Ủng hộ chỉ liên kết `tsumind.com/ung-ho?app=<slug>` (không tự nhận tiền).
       Website đổi nội dung ⇒ phiếu `WEB` cho website chính.
 
 ## 3. Bằng chứng
@@ -54,6 +54,7 @@ app khác) qua modal xác nhận + danh sách trắng URL ghim trong mã. Không
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm**: bộ quy ước v13.87.0 (PR #65). A: không còn dấu vết Pro/Billing/`.tsulic` (kiểm bằng `git grep`), `docs/store/IDENTITY.md` ghi "không bán gì". B: nút "Ủng hộ" ở Cài đặt (mục Giới thiệu) + modal nguyên văn mẫu; hằng biên dịch `kShowSupport` cắt nút ở bản `play`. C: `confirmAndOpenExternal` - mọi lối ra (Ủng hộ, tải bản cập nhật, tải bản chính thức) qua modal xác nhận (focus "Huỷ", Esc = Huỷ, mở đúng chuỗi tuần tự hoá lại); `allowedExternalUri` siết theo bảng ca mẫu (ký tự điều khiển, `\`, `%` ở authority, `xn--`, dấu chấm cuối, cổng khác 443, `%2e/%2f/%5c`); test `external_link_test.dart` đủ bảng ca (a-d) - 150 test đạt. `THREAT_MODEL.md` thêm dòng URL ngoài danh sách trắng. Website: liên kết "Ủng hộ" ở chân trang tới `tsumind.com/ung-ho?app=scan`.
+- **Còn lại**: `ms-windows-store://` và `apps.microsoft.com` chưa thêm vì chưa có mã Store (làm cùng P10 Windows); phiếu `WEB` cho website chính về nút Ủng hộ.
+- **Ngày**: 12/12/2026
+- **Ghi chú cho phiên gửi**: cổng 5a của `check-standards.sh` v13.87.0 nghi 2 ô PIN (`lock_screen.dart:111`, `pin_setup.dart:67`) là ô mật khẩu - cần khai `.central-login-allow` hoặc phiếu RA_SOAT_DANG_NHAP (ngoài phạm vi phiếu này).
