@@ -7,6 +7,7 @@ import '../../app_scope.dart';
 import '../../services/device_guard.dart';
 import '../../services/url_opener.dart';
 import '../../ui/theme/app_theme.dart';
+import '../../ui/widgets/external_link.dart';
 import '../../ui/widgets/feedback.dart';
 import '../settings/backup_flow.dart';
 import 'update_lock.dart';
@@ -77,7 +78,7 @@ class _UnofficialModalState extends State<UnofficialModal> {
 
   Future<void> _download() async {
     final l = AppLocalizations.of(context);
-    final ok = await widget.urls.open(officialDownloadUrl);
+    final ok = await confirmAndOpenExternal(context, widget.urls, officialDownloadUrl, dich: l.externalDestSite);
     if (!ok && mounted) showWarning(context, l.unofficialOpenFailed);
   }
 

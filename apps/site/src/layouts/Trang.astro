@@ -34,7 +34,7 @@ const menu = [
     ];
 const t = { boQua: 'Bỏ qua tới nội dung', chinh: 'Chính', ma: 'Mã nguồn', tai: 'Tải về', trangChu: 'Trang chủ', giaoDien: 'Giao diện',
       sang: 'Sáng', toi: 'Tối', heThong: 'Hệ thống', moTaChan: 'quét giấy tờ và nhận dạng chữ tiếng Việt ngay trên máy. Ảnh và chữ của bạn không rời thiết bị.',
-      dieuKhoan: 'Điều khoản sử dụng', riengTu: 'Quyền riêng tư', spKhac: 'Sản phẩm khác', heSinhThai: 'Hệ sinh thái TsuMIND', duAn: 'Dự án',
+      dieuKhoan: 'Điều khoản sử dụng', riengTu: 'Quyền riêng tư', spKhac: 'Sản phẩm khác', ungHo: 'Ủng hộ', heSinhThai: 'Hệ sinh thái TsuMIND', duAn: 'Dự án',
       baoLoi: 'Báo lỗi, góp ý', nhatKy: 'Nhật ký thay đổi', baoMat: 'Bảo mật' };
 // Ba lựa chọn như trang chủ TsuMIND (phiếu 20261110-05 mục 3); public/theme.js đọc data-chon-giao-dien.
 const cheDo = [
@@ -124,6 +124,7 @@ const taiVe = '/#tai-ve';
               <li><a href="/terms/" aria-current={dangO('/terms/') ? 'page' : undefined}>{t.dieuKhoan}</a></li>
               <li><a href="/privacy/" aria-current={dangO('/privacy/') ? 'page' : undefined}>{t.riengTu}</a></li>
               <li><a href={`${TRANG_CHU}/apps`} target="_blank" rel="noopener noreferrer">{t.spKhac}</a></li>
+              <li><a href={`${TRANG_CHU}/ung-ho?app=scan`} target="_blank" rel="noopener noreferrer">{t.ungHo}</a></li>
             </ul>
           </nav>
           <nav aria-label={t.duAn}>

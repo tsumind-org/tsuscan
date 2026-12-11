@@ -53,6 +53,7 @@
 | T7 tráo/hạ cấp APK | Mô tả gói ký khoá updater + SHA-256, kiểm lại ngay trước khi cài; Kotlin so tên gói, `versionCode`, chứng thư ký với app đang chạy; chỉ nhận tệp trong `cache/update` | `update::tests`, fuzz `update_descriptor`, `UpdateRulesTest` |
 | T7 gói bị ký lại | Tự kiểm vân tay chứng thư ghim lúc dựng ⇒ modal không đóng được (chỉ cản người dùng thường, mã bị sửa thì gỡ được) | `GuardRulesTest`, `update_gate_test.dart` |
 | T7 URL lạ, chuyển hướng intent | URL mở ngoài qua danh sách trắng ghim trong mã; tải chỉ chuyển hướng tới 3 máy GitHub; chỉ mở màn `CONFIRM_INSTALL`, gỡ cờ cấp quyền URI | `update_gate_test.dart`, `fetch::tests`; phần receiver chỉ rà mã |
+| URL ngoài danh sách trắng (nút Ủng hộ, liên kết tải/phát hành; ADR-0030) | Mọi lối ra qua `confirmAndOpenExternal`: kiểm chuỗi gốc (ký tự điều khiển, `\`, `%` ở authority, `xn--`, dấu chấm cuối) + danh sách trắng ghim trong mã + modal xác nhận (focus "Huỷ"); mở đúng chuỗi đã tuần tự hoá lại; bản `play` không có nút Ủng hộ | `apps/app/lib/src/services/url_opener.dart`, `ui/widgets/external_link.dart`, test `external_link_test.dart` |
 | T2 qua chia sẻ | Chữ/vCard chỉ rời app khi người dùng bấm Chia sẻ (bảng chia sẻ HĐH); không xin quyền danh bạ | P7c |
 
 ### 3.1. Thay thuật toán (crypto-agility)

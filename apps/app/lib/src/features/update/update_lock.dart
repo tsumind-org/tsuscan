@@ -11,6 +11,7 @@ import '../../services/app_updater.dart';
 import '../../services/update_gate.dart';
 import '../../services/url_opener.dart';
 import '../../ui/theme/app_theme.dart';
+import '../../ui/widgets/external_link.dart';
 import '../../ui/widgets/feedback.dart';
 import '../settings/backup_flow.dart';
 
@@ -174,7 +175,12 @@ class _UpdateLockModalState extends State<UpdateLockModal> {
   /// **Tải thủ công** (và kênh không cài tại chỗ được): trang Release/cửa hàng - chỉ URL trong danh sách trắng.
   Future<void> _manual() async {
     final l = AppLocalizations.of(context);
-    final ok = await widget.urls.open(widget.controller.status.updateUrl);
+    final ok = await confirmAndOpenExternal(
+      context,
+      widget.urls,
+      widget.controller.status.updateUrl,
+      dich: l.externalDestRelease,
+    );
     if (!ok && mounted) showWarning(context, l.updateOpenFailed);
   }
 

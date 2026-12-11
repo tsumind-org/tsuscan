@@ -254,6 +254,9 @@ void main() {
     expect(find.byKey(const ValueKey('update-retry')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('update-manual')));
     await tester.pumpAndSettle();
+    expect(r.platform.urls.opened, isEmpty, reason: 'modal xác nhận hiện trước, chưa mở');
+    await tester.tap(find.byKey(const ValueKey('external-open')));
+    await tester.pumpAndSettle();
     expect(r.platform.urls.opened, [_releaseUrl]);
     expect(_modal, findsOneWidget, reason: 'mở trang tải không gỡ khoá');
   });
@@ -302,10 +305,13 @@ void main() {
     expect(r.updater.stream, isNull);
   });
 
-  testWidgets('không cài tại chỗ được ⇒ mở thẳng trang phát hành (không modal xác nhận)', (tester) async {
+  testWidgets('không cài tại chỗ được ⇒ mở trang phát hành qua modal xác nhận', (tester) async {
     final r = await _pump(tester, cached: _gate());
     r.updater.route = UpdateRoute.manual;
     await tester.tap(find.text(_now));
+    await tester.pumpAndSettle();
+    expect(r.platform.urls.opened, isEmpty, reason: 'modal xác nhận hiện trước, chưa mở');
+    await tester.tap(find.byKey(const ValueKey('external-open')));
     await tester.pumpAndSettle();
     expect(r.platform.urls.opened, [_releaseUrl]);
     expect(_modal, findsOneWidget);
@@ -461,6 +467,9 @@ void main() {
       expect(modal, findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('unofficial-download')));
       await tester.pumpAndSettle();
+      expect(r.platform.urls.opened, isEmpty, reason: 'modal xác nhận hiện trước, chưa mở');
+      await tester.tap(find.byKey(const ValueKey('external-open')));
+      await tester.pumpAndSettle();
       expect(r.platform.urls.opened, [officialDownloadUrl]);
     });
 
@@ -521,7 +530,8 @@ void main() {
     });
 
     test('mở đúng chuỗi tuần tự hoá lại (không mở chuỗi gốc)', () {
-      final u = allowedExternalUri('  https://scan.tsumind.com/tai-ve?x=1  ');
+      final u = allowedExternalUri('HTTPS://SCAN.TSUMIND.COM/tai-ve?x=1');
+      expect(allowedExternalUri('  https://scan.tsumind.com/ '), isNull, reason: 'khoảng trắng ⇒ trượt');
       expect(u.toString(), 'https://scan.tsumind.com/tai-ve?x=1');
     });
   });
