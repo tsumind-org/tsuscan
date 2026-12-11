@@ -1,7 +1,8 @@
 # Manifest mô hình AI của TsuScan. Tệp mô hình KHÔNG nằm trong git: tải bằng `scripts/fetch-models.sh`
 # (kiểm sha256) vào thư mục này. Manifest được nhúng vào app lúc build (crates/tsuscan-ml/src/manifest.rs) và là mỏ neo
 # tin cậy: tệp sai kích thước/sha256 bị từ chối trước khi tới engine suy luận.
-# Chỉ nhận giấy phép trọng số Apache-2.0/MIT/BSD (ADR-0002, ADR-0007). URL là Release `models-v1` của repo (chép nguyên bản từ `source`, A3); `sha256` + `size` ghim.
+# Chỉ nhận giấy phép trọng số Apache-2.0/MIT/BSD (ADR-0002, ADR-0007). Commit nguồn gốc (HF): ocr-det e6f4fa85, doc-orientation 7330ab70, dewarp 3bcf5353, ocr-rec-vi aec29ab0.
+# URL là Release `models-v1` của repo (chép nguyên bản từ `source`, A3); `sha256` + `size` ghim.
 schema = 1
 
 [signing]

@@ -217,7 +217,7 @@ jobs:
 
           **Kiểm chứng tệp tải về**
           - \`sha256sum -c SHA256SUMS.txt --ignore-missing\`
-          - \`cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json --certificate-identity-regexp '^https://github.com/tsumind-org/tsuscan/.github/workflows/release.yml@refs/tags/v' --certificate-oidc-issuer https://token.actions.githubusercontent.com\`
+          - \`cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json --certificate-identity-regexp '^https://github\.com/tsumind-org/tsuscan/\.github/workflows/release\.yml@refs/tags/v' --certificate-oidc-issuer https://token.actions.githubusercontent.com\`
           - \`gh attestation verify <tệp> --repo tsumind-org/tsuscan\`
           - Vân tay chứng thư ký: nội dung \`data/android/apk-signing-cert.sha256\` trong mã nguồn (\`apksigner verify --print-certs\`).
           EOF
