@@ -7,6 +7,7 @@
 import Trang from '../layouts/Trang.astro';
 import mau from '../data/mau.json';
 import { NHAT_KY } from '../lib/nhat-ky';
+import { APK, NGAY_PHAT_HANH, PHIEN_BAN, TRANG_PHAT_HANH, VAN_TAY_CHUNG_THU } from '../lib/tai-ve';
 import { MOTA_NGAN, REPO_URL, SAN_PHAM, SITE, TRANG_CHU } from '../lib/noi-dung';
 
 const ngoai = { target: '_blank', rel: 'noopener noreferrer' } as const;
@@ -44,17 +45,16 @@ const tinhHuong = [
 
 const hoiDap = [
   ['TsuScan có miễn phí không?', 'Có. Mọi tính năng quét, nhận dạng chữ, mã hoá, sao lưu đều miễn phí. Không quảng cáo.'],
-  ['Ảnh của tôi có được gửi lên mạng để nhận dạng chữ không?', 'Không. Dò mép, nắn ảnh, nhận dạng chữ đều chạy trên máy của bạn. App chỉ dùng mạng để tải mô hình nhận dạng một lần khi bạn bấm Tải; yêu cầu tải không chứa ảnh hay chữ nào của bạn.'],
+  ['Ảnh của tôi có được gửi lên mạng để nhận dạng chữ không?', 'Không. Dò mép, nắn ảnh, nhận dạng chữ đều chạy trên máy của bạn. App chỉ dùng mạng để tải mô hình nhận dạng khi bạn bấm Tải và để kiểm, tải bản cập nhật; không yêu cầu nào chứa ảnh hay chữ của bạn.'],
   ['Có cần tạo tài khoản không?', 'Không có tài khoản nào cả. Bạn có thể khoá app bằng mã PIN hoặc vân tay, khuôn mặt; việc mở khoá diễn ra trên máy.'],
   ['Đổi điện thoại thì chuyển tài liệu thế nào?', 'Xuất kho ra một tệp .tsubak mã hoá bằng cụm mật khẩu bạn đặt, chép sang máy mới rồi nhập lại. Chúng tôi không giữ bản sao nào, nên hãy nhớ cụm mật khẩu.'],
-  ['Khi nào có bản cài?', 'TsuScan đang ở giai đoạn phát triển đầu. Windows và Android sẽ có trước; trang này và mục Tải về sẽ ghi rõ khi có bản. Không cần để lại email.'],
+  ['Có bản cài chưa?', 'Android đã có bản thử nghiệm ở mục Tải về, có thể còn lỗi: hãy giữ giấy tờ gốc và xuất sao lưu .tsubak. Bản Windows đang làm. Không cần để lại email.'],
   ['Mã nguồn có mở không?', 'Có, giấy phép AGPL-3.0. Ai cũng có thể kiểm cách TsuScan mã hoá và xác nhận app không gửi dữ liệu đi.'],
 ];
 
 const nenTang = [
   { ma: 'windows', ten: 'Windows', phu: 'Máy 64-bit, Windows 10 trở lên', trangThai: 'Sắp có', loai: 'sap-co' },
-  { ma: 'android', ten: 'Android', phu: 'Android 8 trở lên', trangThai: 'Sắp có', loai: 'sap-co' },
-  { ma: 'khac', ten: 'Linux, macOS, iOS', phu: 'Ưu tiên làm tốt Windows và Android trước', trangThai: 'Tạm dừng phát triển', loai: 'tam-dung' },
+  { ma: 'android', ten: 'Android', phu: 'Android 8 trở lên', trangThai: 'Bản thử nghiệm', loai: 'thu-nghiem' },
 ];
 
 const jsonLd = JSON.stringify({
@@ -85,10 +85,10 @@ const jsonLd = JSON.stringify({
   <section class="thu" id="thu" aria-labelledby="thu-tieu-de">
     <div class="khung thu__luoi">
       <div class="thu__chu">
-        <p class="nhan">Đang phát triển · Windows và Android</p>
+        <p class="nhan">Android thử nghiệm · Windows đang làm</p>
         <h1 id="thu-tieu-de">Giấy tờ thẳng thớm, chữ tìm được. Ảnh không rời máy.</h1>
         <p class="thu__mo">{SAN_PHAM} dò mép, nắn phẳng và nhận dạng chữ tiếng Việt ngay trên điện thoại hoặc máy tính của bạn. Không tài khoản, không máy chủ.</p>
-        <p><a class="nut nut--chinh" href="#tai-ve">Xem lịch có bản cài</a></p>
+        <p><a class="nut nut--chinh" href="#tai-ve">Tải bản thử nghiệm Android</a></p>
         <p class="thu__goi-y">Kéo vạch giữa ảnh để so sánh. Bên phải là trang đã quét: bôi đen được chữ như văn bản thường.</p>
       </div>
       <figure class="so-sanh" data-so-sanh>
@@ -241,7 +241,7 @@ const jsonLd = JSON.stringify({
         <svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
           <path d="M14 34h21a8 8 0 0 0 1-15.9A11 11 0 0 0 15.3 17 8.5 8.5 0 0 0 14 34Z"/><path d="M8 8l32 32"/></svg>
         <p><b>Không có đường nào đưa tài liệu lên mạng.</b> Không tài khoản, không máy chủ đồng bộ, không thống kê sử dụng, không
-          báo lỗi tự động. Hiện tại kết nối duy nhất là tải mô hình nhận dạng khi bạn bấm Tải; từ bản phát hành đầu tiên có thêm kiểm tra bản cập nhật. Danh sách kết nối được khai trong
+          báo lỗi tự động. App chỉ kết nối để tải mô hình nhận dạng khi bạn bấm Tải, và để kiểm, tải bản cập nhật. Danh sách kết nối được khai trong
           <a href={`${REPO_URL}/blob/main/network-egress.json`} {...ngoai}>network-egress.json ↗</a> và kiểm tự động ở mỗi thay đổi mã.
           Chi tiết: <a href="/privacy/">Quyền riêng tư</a>.</p>
       </div>
@@ -268,7 +268,7 @@ const jsonLd = JSON.stringify({
   <section class="muc tai-ve" id="tai-ve" aria-labelledby="tai-ve-tieu-de">
     <div class="khung">
       <h2 id="tai-ve-tieu-de">Nền tảng và tải về</h2>
-      <p class="muc__dan">{SAN_PHAM} chưa có bản cài. Khi phát hành, tệp cài đặt .exe và lệnh winget, scoop sẽ có ngay tại đây.</p>
+      <p class="muc__dan">Android đã có bản thử nghiệm. Bản Windows đang làm: khi phát hành, tệp cài đặt .exe và lệnh winget, scoop sẽ có ngay tại đây.</p>
       <ul class="nen-tang">
         {nenTang.map((n) => (
           <li data-nen-tang={n.ma} data-trang-thai={n.loai}>
@@ -279,7 +279,31 @@ const jsonLd = JSON.stringify({
           </li>
         ))}
       </ul>
-      <p class="tai-ve__theo-doi">Muốn biết ngay khi có bản? Bấm "Watch › Custom › Releases" trên
+      <div class="ban-cai">
+        <h3>Android {PHIEN_BAN} <span class="ban-cai__nhan">Bản thử nghiệm</span></h3>
+        <p>Phát hành {NGAY_PHAT_HANH}. Android 8 trở lên. <a href={TRANG_PHAT_HANH} {...ngoai}>Ghi chú phát hành ↗</a></p>
+        <ul class="ban-cai__tep">
+          {APK.map((a, i) => (
+            <li>
+              <a class={`nut ${i === 0 ? 'nut--chinh' : 'nut--phu'}`} href={a.url}>{a.nut}</a>
+              <span>{a.ghiChu} · {a.dungLuong}</span>
+              <span class="ban-cai__bam">SHA-256 <code>{a.sha256}</code></span>
+            </li>
+          ))}
+        </ul>
+        <h4>Cài đặt</h4>
+        <ol class="buoc">
+          <li>Mở trang này trên điện thoại và bấm nút tải.</li>
+          <li>Mở tệp vừa tải. Khi Android hỏi, bật "Cho phép từ nguồn này" cho trình duyệt hoặc trình quản lý tệp bạn đang dùng.</li>
+          <li>Bấm Cài đặt. Cài xong có thể tắt lại quyền vừa bật.</li>
+        </ol>
+        <details>
+          <summary>Kiểm tra tệp trước khi cài</summary>
+          <p>So SHA-256 của tệp đã tải với giá trị ở trên. Vân tay chứng thư ký (SHA-256, xem bằng <code>apksigner verify --print-certs</code>):</p>
+          <p class="ban-cai__bam"><code>{VAN_TAY_CHUNG_THU}</code></p>
+        </details>
+      </div>
+      <p class="tai-ve__theo-doi">Muốn biết ngay khi có bản mới? Bấm "Watch › Custom › Releases" trên
         <a href={REPO_URL} {...ngoai}>kho mã GitHub ↗</a>. Chúng tôi không thu email.</p>
     </div>
   </section>
