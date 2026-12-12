@@ -29,7 +29,7 @@ nét trên mọi hệ điều hành và thiết bị**. Bộ quy ước `13.78.0
       (WebP/AVIF cần Pillow ghim bản). Ngoại lệ ⇒ `--bo-qua <glob>` kèm lý do trong tài liệu brand của repo.
 - [x] Nghiệm thu bằng **ảnh chụp thật**: đầu trang website 390 và 1280 px, Sáng/Tối; favicon trên tab; icon ứng dụng + khay trên hệ
       điều hành đang hỗ trợ (Windows, Android); ghi vào tiêu chí xong của Phase (mục 15.2 điểm 5).
-- [ ] Logo/icon đổi ⇒ phiếu `WEB` cho repo website chính `tsumind-org/tsumind` để thẻ app ở `tsumind.com` lấy bản mới.
+- [x] Logo/icon đổi ⇒ phiếu `WEB` cho repo website chính `tsumind-org/tsumind` để thẻ app ở `tsumind.com` lấy bản mới.
 
 ## 3. Bằng chứng
 
