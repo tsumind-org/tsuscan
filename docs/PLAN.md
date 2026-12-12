@@ -187,7 +187,7 @@ Tiêu chí: `cargo test`, `flutter test`, cổng 5e/5f ĐẠT; "Bản cũ mở l
 - [x] `release.yml` (viết 11/12/2026, PR `feat/a3-release-android`; chạy thật khi đẩy thẻ - 👤 duyệt Environment `release`): thẻ `v*` ⇒ kiểm thẻ/`versionCode` ⇒ test cổng ⇒ dựng 2 APK không bí mật ⇒ job ký (Environment `release`, `apksigner`
   v2+v3, đối chiếu vân tay ghim, ký mô tả gói) ⇒ SBOM + `attest-build-provenance` ⇒ Release NHÁP (Pre-release khi `-beta`) + VirusTotal
   dùng chung ⇒ sạch mới công bố; không `cache: gradle` ở job phát hành
-- [x] (12/12/2026, sync v13.88.0 có `nang-ban-ke.py`) Kênh `play` trong bản kê: chỉ nâng `latest` khi bản đã phát 100% (người chưa tới lượt sẽ bị khoá)
+- [ ] (12/12/2026) Kênh `play` trong bản kê: `nang-ban-ke.py` BỎ QUA kênh cửa hàng ⇒ chưa có cơ chế nâng `latest`; chờ pipeline Play (Phase ⏰ Play Console) tự xác nhận bản đã phát 100% rồi gọi API nâng
 - [x] `app-integrity.json`: `update_gate.since` = `26.12.1101` (app đã nâng `26.12.1101+26121101`; đổi ngày thẻ ⇒ đổi cả hai)
 - [x] `kenh-phat-hanh.yml` + `version_raise` trong `app-integrity.json` (12/12/2026; không cần job `nang-latest` trong `release.yml` vì bản ổn định luôn nháp, chủ dự án công bố ⇒ kích hoạt `release: published`). CÒN 👤/phiên điều phối: Environment `versions` + secret `TSU_VERSIONS_TOKEN` (`dat-versions-env.sh`) trước khi công bố bản ổn định đầu
 - [x] Mô hình OCR (Release `models-v1` đã tạo 11/12/2026, sha256 khớp manifest): Release `models-v1` (tải từ HF một lần, kiểm sha256 manifest), đổi `url`, bỏ `huggingface.co` khỏi `update_hosts`;
