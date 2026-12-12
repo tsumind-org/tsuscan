@@ -28,6 +28,11 @@ jobs:
         run: NAMING_LEGACY=full NAMING_STRICT=1 .standards/scripts/check-naming.sh
       - name: Tài sản nhận diện khớp ảnh gốc (BRAND_ASSETS.md mục 12, 15)
         run: python3 -I tools/brand/build_brand.py --check
+      - name: Logo trọn vẹn, không chạm mép, icon trong vùng an toàn (BRAND_ASSETS.md 15.2, phiếu HD-0159)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/logo-venv"
+          "$RUNNER_TEMP/logo-venv/bin/pip" install --quiet pillow==13.0.0
+          PY="$RUNNER_TEMP/logo-venv/bin/python" ./tools/brand/check_logo.sh
       - name: Test công cụ phát hành (mô tả gói cập nhật)
         run: python3 -I -m unittest discover -s packaging/tools -p 'test_*.py'
 
