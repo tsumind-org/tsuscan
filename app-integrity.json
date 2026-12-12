@@ -1,8 +1,13 @@
 {
   "v": 1,
   "product": "tsuscan",
-  "channels": ["github", "play"],
-  "platforms": ["android"],
+  "channels": [
+    "github",
+    "play"
+  ],
+  "platforms": [
+    "android"
+  ],
   "install_scope": "sandbox",
   "silent_update": true,
   "update_gate": {
@@ -14,5 +19,9 @@
       "test": "apps/app/test/update_gate_test.dart"
     }
   },
-  "legacy_mechanism": null
+  "legacy_mechanism": null,
+  "version_raise": {
+    "environment": "versions",
+    "workflow": ".github/workflows/kenh-phat-hanh.yml"
+  }
 }
