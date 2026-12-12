@@ -5,6 +5,9 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [x] **Phase A3 (phần làm được, 12/12/2026)**: PR #67 (logo HD-0159, sync v13.88.0) + PR #68 (`kenh-phat-hanh.yml` + `version_raise`, chạy khi
+  `PHAT_HANH_SAN_SANG=true`) ĐÃ GỘP làn C (rà độc lập opus). Còn: phiếu XD-0056 (phiên điều phối đặt Environment `versions` + secret + biến repo);
+  kênh `play` chờ pipeline Play; phiếu `WEB` về logo đổi lề (HD-0159) chưa gửi; 👤 duyệt Environment `release` + đẩy thẻ `v26.12.DDNN-beta.1`.
 - [ ] **👤 Chạy thật P7a + P7b (+ P7c) trên điện thoại** - cắm Galaxy M32 qua USB (bật gỡ lỗi USB) rồi agent tự làm theo phiếu
   `logs/handover/20261124-08_p7a-to-chuc-trang-thung-rac.md` mục 3-4; adb nay ở `~/tools/android-sdk/platform-tools/adb`
   (đường Windows cũ không còn). 02/12/2026: `adb devices` trống (kiểm lại 2 lần trong ngày).
