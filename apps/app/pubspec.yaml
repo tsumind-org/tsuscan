@@ -3,7 +3,7 @@ description: "TsuScan - quét tài liệu xử lý trên thiết bị, OCR tiế
 publish_to: 'none'
 
 # YY.M.DDNN+mã bản dựng (DESIGN_SYSTEM.md mục 6). Chưa phát hành: 0.x đến P12.
-version: 26.12.1101+26121101
+version: 26.12.1301+26121301
 
 environment:
   sdk: ^3.13.7

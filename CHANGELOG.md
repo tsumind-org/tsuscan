@@ -4,6 +4,12 @@ Theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản theo
 
 ## [Chưa phát hành]
 
+### A4 (13/12/2026) - Bản thử nghiệm `26.12.1301-beta.2`
+
+- Sửa lỗi: Android 8/9 không bật được "Mở khóa bằng sinh trắc học" dù máy đã đăng ký vân tay (thư viện `androidx.core` mới làm
+  rỗng lớp vân tay cũ; nay dùng `androidx.biometric` 1.4.0).
+- Hộp xác thực sinh trắc hiện tiếng Việt: "Cần xác thực", "Xác minh danh tính", nút "Dùng mã PIN".
+
 ### A3 (11/12/2026) - Workflow phát hành Android, mô hình OCR lên Release
 
 - `release.yml`: thẻ `vYY.M.DDNN[-beta.N]` ⇒ kiểm thẻ/`versionCode` ⇒ cổng CI ⇒ dựng 2 APK không bí mật ⇒ ký `apksigner` v2+v3 đối chiếu vân tay ghim
