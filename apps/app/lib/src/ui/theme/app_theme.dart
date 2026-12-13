@@ -39,6 +39,9 @@ extension TsThemeContext on BuildContext {
   TsPalette get palette => Theme.of(this).extension<TsTheme>()!.palette;
 }
 
+/// Viên chỉ báo tab đang chọn: `primary` phủ 14% (DESIGN_SYSTEM: 12-16%) lên nền thanh điều hướng.
+Color navIndicator(TsPalette p) => p.primary.withValues(alpha: 0.14);
+
 ThemeData buildTheme(Brightness brightness) {
   final p = brightness == Brightness.dark ? TsPalette.dark : TsPalette.light;
   final scheme = ColorScheme(
@@ -186,15 +189,40 @@ ThemeData buildTheme(Brightness brightness) {
       foregroundColor: p.onPrimary,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(TsRadius.lg)),
     ),
+    // BG-0008 + DESIGN_SYSTEM "Biểu tượng trên nền trạng thái": đặt CẢ viên chỉ báo và màu biểu tượng/nhãn theo
+    // WidgetState.selected. Thiếu iconTheme thì M3 lấy onSecondaryContainer (trắng) trên viên nhạt ⇒ tab đang chọn mất hình.
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: p.bgSurface,
-      indicatorColor: p.bgHover,
+      indicatorColor: navIndicator(p),
       surfaceTintColor: Colors.transparent,
+      iconTheme: WidgetStateProperty.resolveWith(
+        (s) => IconThemeData(color: s.contains(WidgetState.selected) ? p.primary : p.iconNav),
+      ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected)
+            ? TextStyle(fontSize: TsFontSize.xs, fontWeight: FontWeight.w600, color: p.textPrimary)
+            : TextStyle(fontSize: TsFontSize.xs, fontWeight: FontWeight.w500, color: p.textSecondary),
+      ),
     ),
     navigationRailTheme: NavigationRailThemeData(
       backgroundColor: p.bgSurface,
-      indicatorColor: p.bgHover,
+      indicatorColor: navIndicator(p),
       selectedIconTheme: IconThemeData(color: p.primary),
+      unselectedIconTheme: IconThemeData(color: p.iconNav),
+      selectedLabelTextStyle: TextStyle(fontWeight: FontWeight.w600, color: p.textPrimary),
+      unselectedLabelTextStyle: TextStyle(color: p.textSecondary),
+    ),
+    // Chip đang chọn dùng cùng nền nhạt như viên điều hướng: biểu tượng avatar/dấu chọn màu primary vẫn nhìn rõ.
+    chipTheme: ChipThemeData(
+      selectedColor: navIndicator(p),
+      checkmarkColor: p.primary,
+      // Chip bị vô hiệu giữ vẻ mờ 38% của M3.
+      labelStyle: TextStyle(
+        color: WidgetStateColor.resolveWith(
+          (s) => s.contains(WidgetState.disabled) ? p.textPrimary.withValues(alpha: 0.38) : p.textPrimary,
+        ),
+      ),
+      iconTheme: IconThemeData(color: p.primary, size: 18),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
