@@ -81,11 +81,18 @@ Ba thay đổi:
 
 ## 6. Rủi ro còn lại
 
-- Chưa thử trên Galaxy M32 thật (Android 11+) - 👤 Phase A4; không đổi tham số gọi nên rủi ro thấp.
+- ~~Chưa thử trên Galaxy M32 thật (Android 11+)~~ - ĐÃ THỬ 13/12/2026 tối trên bản **ký thật** `26.12.1301-beta.2` arm64 (release R8,
+  SHA-256 khớp `SHA256SUMS.txt`, vân tay chứng thư = ghim), Galaxy M32 SM-M325FV **Android 13**, cảm biến nút nguồn: cài đè lên beta.1 giữ dữ liệu
+  (tài liệu cũ mở/giải mã được); công tắc sinh trắc bật được (`canAuthenticate result: 0`); hộp hệ điều hành hiện "Cần xác thực / Xác minh danh tính /
+  Mở khóa TsuScan / Dùng mã PIN"; vân tay đúng ⇒ `handleAuthenticated: true` → vào thư viện (3 lần); "Dùng mã PIN" ⇒ về màn "TsuScan đang khóa";
+  PIN sai ⇒ "Sai mã PIN (1 lần)", vẫn khoá; PIN đúng ⇒ vào; logcat 0 FATAL. Chưa thử trên M32: vân tay lạ (do hộp hệ điều hành từ chối, app chỉ nhận
+  kết quả thành công - đã đạt trên Android 9 máy ảo). Đã tắt khoá app sau khi thử.
+- Thứ tự thực tế: beta.2 đã ký + tự công bố (Pre-release, không `latest`, VirusTotal sạch) TRƯỚC khi thử M32, vì repo có `VT_API_KEY` và thử trước
+  bằng bản tự dựng phải gỡ beta.1 (mất dữ liệu trên máy chủ dự án). Chủ dự án ủy quyền 13/12/2026 đẩy beta.2 để thử trên bản ký thật.
 - Ghim tay `androidx.biometric` cần gỡ khi `local_auth_android` tự kéo >= 1.4.0 (ghi chú trong `build.gradle.kts`); Dependabot Gradle sẽ báo bản mới.
 - Đã thử trên bản debug x86_64 và (13/12, chiều) bản **release có R8** x86_64 kênh `play` (kênh `github` dựng tại máy ký khoá debug nên cổng
   toàn vẹn chặn đúng "Phiên bản không chính thức"; `play` chưa ghim vân tay ⇒ không kiểm): Android 9 máy ảo ĐẠT - hộp tiếng Việt, vân tay lạ "Not
-  recognized", vân tay đúng vào. **Điều kiện còn lại trước khi phát hành `-beta.2`**: thử Android 11+ (Galaxy M32, 👤). aar có sẵn quy tắc R8 (`proguard.txt`: `-dontwarn FingerprintManager**`, giữ callback
+  recognized", vân tay đúng vào. Điều kiện Android 11+ đã đáp ứng (Galaxy M32 Android 13, mục trên). aar có sẵn quy tắc R8 (`proguard.txt`: `-dontwarn FingerprintManager**`, giữ callback
   `internal.FingerprintManagerCompat$Api23Impl$1`) nên app không tự thêm quy tắc.
 - aar-metadata 1.4.0: `minCompileSdk=36` (minor 1), `minAndroidGradlePluginVersion=8.9.1`, `minSdk=24`. Repo đang AGP 9.1.0, compileSdk 36 của
   Flutter 3.47.8 - `checkAarMetadata` cho qua (bản debug dựng được). Hạ Flutter/AGP hoặc AGP sau này kiểm chặt số minor ⇒ có thể lỗi dựng (lỗi lúc
@@ -96,5 +103,6 @@ Ba thay đổi:
 - [ ] Đạt - được merge
 - [x] Đạt có điều kiện - phải sửa các điểm ghi ở mục 6 trước khi phát hành (rà độc lập 13/12/2026: luồng mở khoá đóng an toàn khi huỷ/lỗi/ngoại
   lệ, `biometricOnly` giữ nguyên, đủ 3 chỗ cài `BiometricAuth` + 1 chỗ gọi, biometric 1.4.0 tương thích API `local_auth_android 2.3.0`, có quy tắc R8;
-  test 13/13 xanh. Điều kiện: release R8 thử Android 9 + Android 11+ thật trước khi phát hành)
+  test 13/13 xanh. Điều kiện: release R8 thử Android 9 + Android 11+ thật trước khi phát hành) - **cả hai điều kiện ĐÃ ĐẠT 13/12/2026** (Android 9
+  máy ảo bản R8 `play`; Android 13 Galaxy M32 bản ký thật beta.2)
 - [ ] Không đạt - lý do:

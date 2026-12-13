@@ -212,8 +212,13 @@ Tiêu chí: Release thử `v26.12.DDNN-beta.1` công bố, 2 APK ký đúng vân
   OCR + camera (13/12, beta.1 release): tải mô hình từ Release `models-v1` (48 MB, qua SHA-256) ĐẠT; nhận dạng trang mẫu tổng hợp
   (`synth-ocr`, Be Vietnam Pro) chỉ lệch 2 chỗ ở đoạn đầu ("quý III" → "quý II", mất dấu chấm), gợi ý tên + "Đổi tên" chạy, tìm không dấu
   "nghi phep" ra đúng tài liệu; camera giả lập: xin quyền, xem trước + dò mép trực tiếp, chụp tay → duyệt trang → lưu ĐẠT (tự chụp không bắt
-  vì cảnh giả lập luôn động - đúng thiết kế). Sinh trắc trên release R8 (x86_64 kênh `play`, máy ảo API 28) ĐẠT. CÒN: "Cập nhật ngay" (chờ `-beta.2`), 👤 Android 11+ thật
-- [ ] 👤 cắm điện thoại: cài từ website, chạy P7a/P7b/P7c (phiếu `20261124-08`), thử "Cập nhật ngay" khi có `-beta.2`
+  vì cảnh giả lập luôn động - đúng thiết kế). Sinh trắc trên release R8 (x86_64 kênh `play`, máy ảo API 28) ĐẠT.
+  **13/12/2026 tối - `v26.12.1301-beta.2`** (PR #73 nâng phiên bản; chủ dự án duyệt Environment `release`; ký + VirusTotal sạch ⇒ tự công bố
+  Pre-release): Galaxy M32 Android 13 qua USB (adb Windows `C:\Users\tsumind\tools\platform-tools`, có chữ ký Google): APK arm64 SHA-256 + vân tay
+  chứng thư khớp; cài đè beta.1 → beta.2 GIỮ dữ liệu; khoá PIN + sinh trắc bản ký thật ĐẠT (hộp tiếng Việt, vân tay đúng vào, "Dùng mã PIN", PIN sai
+  báo + vẫn khoá, PIN đúng vào; logcat 0 FATAL); khoá app đã tắt lại. CÒN: "Cập nhật ngay" - bản kê `tsumind.com/.well-known/tsudev/versions.json`
+  chưa có mục `tsuscan` (phiếu XD-0056 MỞ, cần phiên điều phối bộ quy ước), app không thấy bản mới.
+- [ ] 👤 cắm điện thoại: cài từ website, chạy P7a/P7b/P7c (phiếu `20261124-08`), thử "Cập nhật ngay" khi có `-beta.2` - 13/12: M32 cắm USB, beta.2 cài đè + khoá sinh trắc ĐẠT; "Cập nhật ngay" chờ XD-0056
 
 Tiêu chí: tải APK từ `scan.tsumind.com` cài được trên Galaxy M32, mở kho, chụp + OCR chạy.
 
