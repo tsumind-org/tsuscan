@@ -6,6 +6,7 @@
 ## Hàng đợi task (làm từ trên xuống)
 
 - [ ] **BG-0008 - chuẩn hoá màu biểu tượng + màu chủ đạo xanh dương** (chủ dự án 13/12/2026): thanh điều hướng Sáng vẽ biểu tượng tab
+  **13/12:** phần "làm ngay" đã xong trên nhánh `fix/bg-0008-mau-bieu-tuong-dieu-huong` (thanh điều hướng, rail, chip + `nav_contrast_test.dart`). Còn: chạy lại toàn bộ test sau lần đổi chip cuối, PR + gộp, thử M32, màu mới chờ XD-0061.
   đang chọn màu trắng trên viên nhạt (`navigationBarTheme` thiếu `iconTheme`) ⇒ sửa ngay + test tương phản; màu xanh dương tươi chờ bộ quy ước
   cấp lại `products/scan.json` (**XD-0061**, phiên điều phối). Phiếu: `logs/handover/20261213_BG-0008_chuan-hoa-mau-bieu-tuong-va-mau-chu-dao.md`.
 - [ ] **Phase A4 - beta.2 + Galaxy M32** (13/12/2026 tối): PR #73 (phiên bản `26.12.1301`) ĐÃ GỘP; thẻ `v26.12.1301-beta.2` ký (chủ dự án duyệt
