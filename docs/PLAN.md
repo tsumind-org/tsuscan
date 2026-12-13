@@ -209,7 +209,10 @@ Tiêu chí: Release thử `v26.12.DDNN-beta.1` công bố, 2 APK ký đúng vân
   `androidx.core` >= 1.18 làm rỗng `FingerprintManagerCompat` mà `androidx.biometric 1.1.0` dùng trên API <= 28 (AKB ISS-20261213-1340-db0c) ⇒
   ép `androidx.biometric 1.4.0` + chữ tiếng Việt cho hộp sinh trắc (PR `fix/a4-sinh-trac-android9`, phiếu
   `docs/security-reviews/20261213-a4-sinh-trac-android9.md`); bản debug x86_64: vân tay đúng vào, vân tay lạ bị từ chối, huỷ ⇒ về PIN.
-  CÒN: kiểm lại sinh trắc trên bản release `-beta.2`, quét camera + OCR, "Cập nhật ngay" (chờ `-beta.2`)
+  OCR + camera (13/12, beta.1 release): tải mô hình từ Release `models-v1` (48 MB, qua SHA-256) ĐẠT; nhận dạng trang mẫu tổng hợp
+  (`synth-ocr`, Be Vietnam Pro) chỉ lệch 2 chỗ ở đoạn đầu ("quý III" → "quý II", mất dấu chấm), gợi ý tên + "Đổi tên" chạy, tìm không dấu
+  "nghi phep" ra đúng tài liệu; camera giả lập: xin quyền, xem trước + dò mép trực tiếp, chụp tay → duyệt trang → lưu ĐẠT (tự chụp không bắt
+  vì cảnh giả lập luôn động - đúng thiết kế). CÒN: sinh trắc trên release R8 (điều kiện rà độc lập PR #71), "Cập nhật ngay" (chờ `-beta.2`)
 - [ ] 👤 cắm điện thoại: cài từ website, chạy P7a/P7b/P7c (phiếu `20261124-08`), thử "Cập nhật ngay" khi có `-beta.2`
 
 Tiêu chí: tải APK từ `scan.tsumind.com` cài được trên Galaxy M32, mở kho, chụp + OCR chạy.
