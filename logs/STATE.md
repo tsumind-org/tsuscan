@@ -5,6 +5,10 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [x] **Phase A4 - thử APK trên máy ảo `a9`** (13/12/2026): beta.1 universal đã ký chạy được trên Android 9 x86_64 - mở kho, thêm trang,
+  xuất `.tsubak` mã hoá, khoá PIN ĐẠT (chi tiết PLAN A4). Còn: sinh trắc thật, camera + OCR, "Cập nhật ngay" (cần `-beta.2`), 👤 điện thoại.
+  Máy ảo dùng chung với qlld (phiếu XD-0060). Bẫy: phiên shell cũ chưa nhận nhóm `kvm` ⇒ `wsl --shutdown` rồi mở lại; máy tải cao ⇒
+  `adb install` treo, dùng `adb push` + `pm install`.
 - [x] **Phase A3 (phần làm được, 12/12/2026)**: PR #67 (logo HD-0159, sync v13.88.0) + PR #68 (`kenh-phat-hanh.yml` + `version_raise`, chạy khi
   `PHAT_HANH_SAN_SANG=true`) ĐÃ GỘP làn C (rà độc lập opus). Còn: phiếu XD-0056 (phiên điều phối đặt Environment `versions` + secret + biến repo);
   kênh `play` chờ pipeline Play; phiếu WEB-0031 (logo đổi lề) đã gửi; 👤 duyệt Environment `release` + đẩy thẻ `v26.12.DDNN-beta.1`.
