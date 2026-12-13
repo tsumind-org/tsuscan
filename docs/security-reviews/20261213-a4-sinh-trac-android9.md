@@ -83,8 +83,9 @@ Ba thay đổi:
 
 - Chưa thử trên Galaxy M32 thật (Android 11+) - 👤 Phase A4; không đổi tham số gọi nên rủi ro thấp.
 - Ghim tay `androidx.biometric` cần gỡ khi `local_auth_android` tự kéo >= 1.4.0 (ghi chú trong `build.gradle.kts`); Dependabot Gradle sẽ báo bản mới.
-- Đã thử trên bản debug x86_64. **Điều kiện trước khi phát hành `-beta.2`**: dựng release có R8 và thử lại sinh trắc trên Android 9 (máy ảo) +
-  Android 11+ (Galaxy M32, 👤). aar có sẵn quy tắc R8 (`proguard.txt`: `-dontwarn FingerprintManager**`, giữ callback
+- Đã thử trên bản debug x86_64 và (13/12, chiều) bản **release có R8** x86_64 kênh `play` (kênh `github` dựng tại máy ký khoá debug nên cổng
+  toàn vẹn chặn đúng "Phiên bản không chính thức"; `play` chưa ghim vân tay ⇒ không kiểm): Android 9 máy ảo ĐẠT - hộp tiếng Việt, vân tay lạ "Not
+  recognized", vân tay đúng vào. **Điều kiện còn lại trước khi phát hành `-beta.2`**: thử Android 11+ (Galaxy M32, 👤). aar có sẵn quy tắc R8 (`proguard.txt`: `-dontwarn FingerprintManager**`, giữ callback
   `internal.FingerprintManagerCompat$Api23Impl$1`) nên app không tự thêm quy tắc.
 - aar-metadata 1.4.0: `minCompileSdk=36` (minor 1), `minAndroidGradlePluginVersion=8.9.1`, `minSdk=24`. Repo đang AGP 9.1.0, compileSdk 36 của
   Flutter 3.47.8 - `checkAarMetadata` cho qua (bản debug dựng được). Hạ Flutter/AGP hoặc AGP sau này kiểm chặt số minor ⇒ có thể lỗi dựng (lỗi lúc
