@@ -5,10 +5,8 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] **BG-0008 - chuẩn hoá màu biểu tượng + màu chủ đạo xanh dương** (chủ dự án 13/12/2026): thanh điều hướng Sáng vẽ biểu tượng tab
-  **14/12:** đã sửa tương phản (thanh điều hướng, rail, chip) + màu `xanh-tuoi` (sync `v13.90.0`) + cổng giao diện trong CI, nhánh `fix/bg-0008-mau-bieu-tuong-dieu-huong`. Còn: gộp PR, phiếu WEB sau deploy, thử M32 (chưa cắm máy).
-  đang chọn màu trắng trên viên nhạt (`navigationBarTheme` thiếu `iconTheme`) ⇒ sửa ngay + test tương phản; màu xanh dương tươi chờ bộ quy ước
-  cấp lại `products/scan.json` (**XD-0061**, phiên điều phối). Phiếu: `logs/handover/20261213_BG-0008_chuan-hoa-mau-bieu-tuong-va-mau-chu-dao.md`.
+- [ ] **BG-0008 - màu biểu tượng + xanh dương tươi**: PR #75 ĐÃ GỘP 14/12 (làn C, rà độc lập), website đã deploy, phiếu WEB-0036 đã gửi.
+  Còn DUY NHẤT: xem Sáng + Tối trên Galaxy M32 (14/12 chưa cắm máy).
 - [ ] **Phase A4 - beta.2 + Galaxy M32** (13/12/2026 tối): PR #73 (phiên bản `26.12.1301`) ĐÃ GỘP; thẻ `v26.12.1301-beta.2` ký (chủ dự án duyệt
   Environment `release` - agent `tsumind-tsudev` không nằm trong Required reviewers, đổi là quyết định chủ dự án + ADR), VirusTotal sạch ⇒ tự công
   bố Pre-release. Rà độc lập opus trước ký: ĐẠT CÓ ĐIỀU KIỆN (đã đáp ứng). M32 Android 13 qua USB (adb Windows `C:\Users\tsumind\tools\platform-tools`;
