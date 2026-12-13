@@ -9,6 +9,11 @@ export interface MucNhatKy {
 
 export const NHAT_KY: MucNhatKy[] = [
   {
+    ngay: '13/12/2026', ten: '26.12.1301-beta.2: sửa mở khoá vân tay', phatHanh: true,
+    y: ['Android 8 và 9 bật được mở khoá bằng vân tay (trước đây công tắc bị xám dù máy đã đăng ký vân tay).',
+      'Hộp xác thực vân tay hiện tiếng Việt, có nút "Dùng mã PIN".'],
+  },
+  {
     ngay: '11/12/2026', ten: '26.12.1101-beta.1: bản thử nghiệm Android', phatHanh: true,
     y: ['Bản cài đầu tiên cho Android 8 trở lên: quét, nhận dạng chữ tiếng Việt, kho mã hoá, sao lưu .tsubak.',
       'Kiểm và cài bản cập nhật ngay trong app; gói tải về được kiểm chữ ký trước khi cài.'],
