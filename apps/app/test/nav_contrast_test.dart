@@ -52,6 +52,12 @@ void main() {
       for (final icon in _items.skip(1)) {
         expect(contrast(iconColor(tester, icon), bar), greaterThanOrEqualTo(3.0), reason: 'chưa chọn trên nền thanh');
       }
+      const sel = {WidgetState.selected};
+      expect(
+        contrast(nav.labelTextStyle!.resolve(sel)!.color!, bar),
+        greaterThanOrEqualTo(4.5),
+        reason: 'nhãn tab đang chọn trên nền thanh',
+      );
       // Viên chỉ báo phải phân biệt được với nền thanh (không trùng màu như bgHover cũ trên nền sáng).
       expect(pill, isNot(bar));
     });

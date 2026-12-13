@@ -4,6 +4,11 @@ Theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản theo
 
 ## [Chưa phát hành]
 
+### BG-0008 (14/12/2026) - Màu xanh dương tươi, tab đang chọn nhìn rõ
+
+- Sửa lỗi: ở chế độ Sáng, biểu tượng của tab đang chọn bị trắng trên nền nhạt. Thanh điều hướng và chip nay đủ tương phản ở cả Sáng và Tối.
+- Đổi màu chủ đạo của app và website sang xanh dương tươi (bộ quy ước `v13.90.0`, bảng `xanh-tuoi`).
+
 ### A4 (13/12/2026) - Bản thử nghiệm `26.12.1301-beta.2`
 
 - Sửa lỗi: Android 8/9 không bật được "Mở khóa bằng sinh trắc học" dù máy đã đăng ký vân tay (thư viện `androidx.core` mới làm

@@ -51,6 +51,9 @@
 
 ## 6. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **PR**:
-- **Ngày**:
+- **Đã làm**: `navigationBarTheme`/`navigationRailTheme`/`chipTheme` đặt màu theo trạng thái chọn; `test/nav_contrast_test.dart`
+  (Sáng + Tối, đỏ khi bỏ bản sửa); đồng bộ bộ quy ước `v13.90.0` (XD-0061 cấp màu `xanh-tuoi`), sinh lại `tokens.g.dart`; cổng
+  `check-giao-dien-app.py` vào CI. Bộ chọn Sáng / Tối / Hệ thống đã đúng sẵn.
+- **Còn**: thử trên Galaxy M32 (14/12: `adb devices` trống); phiếu `WEB` sau khi website deploy màu mới.
+- **PR**: nhánh `fix/bg-0008-mau-bieu-tuong-dieu-huong`
+- **Ngày**: 14/12/2026

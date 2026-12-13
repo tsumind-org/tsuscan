@@ -26,6 +26,8 @@ jobs:
       - run: ./scripts/sync-standards.sh --check
       - name: Không còn tên thương hiệu cũ (NAMING_CONVENTION.md mục 21, phiếu HD-0007)
         run: NAMING_LEGACY=full NAMING_STRICT=1 .standards/scripts/check-naming.sh
+      - name: Giao diện - tương phản điều hướng, Sáng / Tối / Hệ thống (DESIGN_SYSTEM.md mục 1.1, BG-0008)
+        run: python3 -I .standards/scripts/check-giao-dien-app.py apps/app/lib apps/app/lib/l10n apps/site/src
       - name: Tài sản nhận diện khớp ảnh gốc (BRAND_ASSETS.md mục 12, 15)
         run: python3 -I tools/brand/build_brand.py --check
       - name: Logo trọn vẹn, không chạm mép, icon trong vùng an toàn (BRAND_ASSETS.md 15.2, phiếu HD-0159)

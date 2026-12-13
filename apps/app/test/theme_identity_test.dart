@@ -1,5 +1,5 @@
 // Lớp bản sắc `scan` (bộ quy ước tokens/products/scan.json, DESIGN_SYSTEM.md mục 1.2) phải tới được theme của app:
-// màu nhấn xanh thép, bộ bo góc `mem`, tiêu đề h1-h3 bằng Lexend còn thân bài giữ Inter.
+// màu nhấn xanh dương tươi (bảng `xanh-tuoi`), bộ bo góc `mem`, tiêu đề h1-h3 bằng Lexend còn thân bài giữ Inter.
 import 'dart:convert';
 import 'dart:io';
 
