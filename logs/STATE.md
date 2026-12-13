@@ -5,9 +5,11 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] **Phase A4 - sinh trắc Android 8/9** (13/12/2026, nhánh `fix/a4-sinh-trac-android9`): beta.1 không bật được sinh trắc trên API 28 dù có
-  vân tay - `androidx.core` >= 1.18 làm rỗng `FingerprintManagerCompat` (AKB ISS-20261213-1340-db0c). Sửa: ép `androidx.biometric 1.4.0`, chữ
-  hộp sinh trắc tiếng Việt (`BiometricText`), test widget mới; thử máy ảo bản debug ĐẠT. Cần: rà độc lập + gộp; kiểm lại trên `-beta.2`.
+- [x] **Phase A4 - sinh trắc Android 8/9 + OCR/camera** (13/12/2026): PR #71 ĐÃ GỘP (làn C, rà độc lập opus "đạt có điều kiện") - ép
+  `androidx.biometric 1.4.0` (`androidx.core` >= 1.18 làm rỗng `FingerprintManagerCompat`, AKB ISS-20261213-1340-db0c), chữ hộp sinh trắc tiếng
+  Việt; release R8 x86_64 (kênh `play` - kênh `github` dựng tại máy bị cổng toàn vẹn chặn đúng) trên API 28 ĐẠT. beta.1: tải mô hình OCR từ
+  `models-v1`, OCR trang mẫu lệch 2 chỗ, tìm không dấu, camera chụp → lưu ĐẠT. Phiếu KN-0057 → bộ quy ước. Còn: 👤 đẩy thẻ `-beta.2` (thử
+  "Cập nhật ngay" + sinh trắc bản ký thật), 👤 Galaxy M32 (Android 11+, điều kiện rà độc lập trước khi phát hành).
 - [x] **Phase A4 - thử APK trên máy ảo `a9`** (13/12/2026): beta.1 universal đã ký chạy được trên Android 9 x86_64 - mở kho, thêm trang,
   xuất `.tsubak` mã hoá, khoá PIN ĐẠT (chi tiết PLAN A4). Còn: sinh trắc thật, camera + OCR, "Cập nhật ngay" (cần `-beta.2`), 👤 điện thoại.
   Máy ảo dùng chung với qlld (phiếu XD-0060). Bẫy: phiên shell cũ chưa nhận nhóm `kvm` ⇒ `wsl --shutdown` rồi mở lại; máy tải cao ⇒
