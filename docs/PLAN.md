@@ -216,7 +216,7 @@ Tiêu chí: Release thử `v26.12.DDNN-beta.1` công bố, 2 APK ký đúng vân
   **13/12/2026 tối - `v26.12.1301-beta.2`** (PR #73 nâng phiên bản; chủ dự án duyệt Environment `release`; ký + VirusTotal sạch ⇒ tự công bố
   Pre-release): Galaxy M32 Android 13 qua USB (adb Windows `C:\Users\tsumind\tools\platform-tools`, có chữ ký Google): APK arm64 SHA-256 + vân tay
   chứng thư khớp; cài đè beta.1 → beta.2 GIỮ dữ liệu; khoá PIN + sinh trắc bản ký thật ĐẠT (hộp tiếng Việt, vân tay đúng vào, "Dùng mã PIN", PIN sai
-  báo + vẫn khoá, PIN đúng vào; logcat 0 FATAL); khoá app đã tắt lại. CÒN: "Cập nhật ngay" - bản kê `tsumind.com/.well-known/tsudev/versions.json`
+  báo + vẫn khoá, PIN đúng vào; logcat 0 FATAL); khoá app đã tắt lại. CÒN: "Cập nhật ngay" - bản kê phiên bản (`MANIFEST_URL`, `crates/tsuscan-integrity/src/lib.rs`)
   chưa có mục `tsuscan` (phiếu XD-0056 MỞ, cần phiên điều phối bộ quy ước), app không thấy bản mới.
 - [ ] 👤 cắm điện thoại: cài từ website, chạy P7a/P7b/P7c (phiếu `20261124-08`), thử "Cập nhật ngay" khi có `-beta.2` - 13/12: M32 cắm USB, beta.2 cài đè + khoá sinh trắc ĐẠT; "Cập nhật ngay" chờ XD-0056
 
