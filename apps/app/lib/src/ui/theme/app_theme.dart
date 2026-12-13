@@ -216,7 +216,12 @@ ThemeData buildTheme(Brightness brightness) {
     chipTheme: ChipThemeData(
       selectedColor: navIndicator(p),
       checkmarkColor: p.primary,
-      labelStyle: TextStyle(color: p.textPrimary),
+      // Chip bị vô hiệu giữ vẻ mờ 38% của M3.
+      labelStyle: TextStyle(
+        color: WidgetStateColor.resolveWith(
+          (s) => s.contains(WidgetState.disabled) ? p.textPrimary.withValues(alpha: 0.38) : p.textPrimary,
+        ),
+      ),
       iconTheme: IconThemeData(color: p.primary, size: 18),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(

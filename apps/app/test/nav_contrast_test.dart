@@ -87,6 +87,17 @@ void main() {
       }
     });
 
+    if (brightness == Brightness.dark) {
+      test('Chip trên nền đen của màn camera (luôn dùng chủ đề Tối) đọc được', () {
+        final chip = theme.chipTheme;
+        final selectedBg = over(chip.selectedColor!, Colors.black);
+        final label = chip.labelStyle!.color! as WidgetStateColor;
+        expect(contrast(label.resolve({WidgetState.selected}), selectedBg), greaterThanOrEqualTo(4.5));
+        expect(contrast(label.resolve({}), Colors.black), greaterThanOrEqualTo(4.5));
+        expect(contrast(chip.iconTheme!.color!, selectedBg), greaterThanOrEqualTo(3.0));
+      });
+    }
+
     testWidgets('ChoiceChip/SegmentedButton $name: nội dung mục chọn >= 4.5:1 với nền mục chọn', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
