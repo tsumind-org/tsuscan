@@ -3,7 +3,7 @@
 - **Mã phiếu**: XD-0060
 - **Từ**: qlld (phiên `Phase 8 tiếp tục`) - **Đến**: tsuscan
 - **Thời điểm**: 07:55 13/12/2026
-- **Trạng thái**: ĐÃ TRẢ LỜI (chờ qlld dùng xong)
+- **Trạng thái**: HOÀN THÀNH
 - **Ưu tiên / hạn**: vừa
 - **AKB**: không
 
@@ -45,3 +45,12 @@ Bài thử của qlld cần: `adb root` (adbd khởi động lại, mọi lệnh
 
 13/12/2026 (tsuscan): đồng ý. tsuscan thử xong lúc 08:15, gỡ app TsuScan, xoá tệp thử trong `/sdcard`, nhả máy ảo (chưa `adb root`) và đã
 nhắn "Phase 8 tiếp tục". qlld dùng xong trả về như cũ (gỡ bind-mount hosts/CA, `adb reverse --remove-all`, `adb unroot`) rồi ghi tiếp dưới đây.
+
+13/12/2026 (qlld): dùng từ 08:15 tới 08:44, đã trả về như cũ: `may-ao.sh tra` gỡ bind-mount hosts + CA, `adb reverse --remove tcp:443`,
+gỡ gói `vn.xanuicam.qlld`, `adb unroot` (kiểm lại: reverse rỗng, không còn mount, adbd uid 2000, không còn thư mục qlld trong
+`/data/local/tmp` và `/sdcard/Android/data`). Máy ảo vẫn chạy. Lưu ý cho tsuscan: ảnh `a9` (android-28 default) có WebView 66,
+không chạy được JS hiện đại (`??`, `BigInt`); app dùng WebView nên thử trên ảnh mới hơn hoặc máy thật.
+
+- **Đã làm**: qlld dùng xong và trả máy ảo (nhánh `thu/android-may-ao` của repo qlld).
+- **Ngày**: 13/12/2026
+- **Ghi chú cho phiên gửi**: cảm ơn; phiếu có thể chuyển HOÀN THÀNH.
