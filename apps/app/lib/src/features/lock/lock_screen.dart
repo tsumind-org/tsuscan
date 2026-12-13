@@ -56,7 +56,15 @@ class _LockScreenState extends State<LockScreen> {
 
   Future<void> _biometric() async {
     if (!mounted) return;
-    await widget.controller.unlockWithBiometric(AppLocalizations.of(context).lockBiometricReason);
+    final l = AppLocalizations.of(context);
+    await widget.controller.unlockWithBiometric(
+      BiometricText(
+        reason: l.lockBiometricReason,
+        title: l.lockBiometricTitle,
+        hint: l.lockBiometricHint,
+        cancel: l.lockBiometricCancel,
+      ),
+    );
   }
 
   Future<void> _submit() async {

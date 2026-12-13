@@ -59,7 +59,7 @@ final class _NoBiometric implements BiometricAuth {
   @override
   Future<bool> available() async => false;
   @override
-  Future<bool> authenticate(String reason) async => false;
+  Future<bool> authenticate(BiometricText text) async => false;
 }
 
 /// Web xem trước không có sao lưu (kho bộ nhớ, `repository.backup == null`).

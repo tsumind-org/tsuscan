@@ -5,6 +5,9 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [ ] **Phase A4 - sinh trắc Android 8/9** (13/12/2026, nhánh `fix/a4-sinh-trac-android9`): beta.1 không bật được sinh trắc trên API 28 dù có
+  vân tay - `androidx.core` >= 1.18 làm rỗng `FingerprintManagerCompat` (AKB ISS-20261213-1340-db0c). Sửa: ép `androidx.biometric 1.4.0`, chữ
+  hộp sinh trắc tiếng Việt (`BiometricText`), test widget mới; thử máy ảo bản debug ĐẠT. Cần: rà độc lập + gộp; kiểm lại trên `-beta.2`.
 - [x] **Phase A4 - thử APK trên máy ảo `a9`** (13/12/2026): beta.1 universal đã ký chạy được trên Android 9 x86_64 - mở kho, thêm trang,
   xuất `.tsubak` mã hoá, khoá PIN ĐẠT (chi tiết PLAN A4). Còn: sinh trắc thật, camera + OCR, "Cập nhật ngay" (cần `-beta.2`), 👤 điện thoại.
   Máy ảo dùng chung với qlld (phiếu XD-0060). Bẫy: phiên shell cũ chưa nhận nhóm `kvm` ⇒ `wsl --shutdown` rồi mở lại; máy tải cao ⇒
