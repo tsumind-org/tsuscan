@@ -202,7 +202,10 @@ Tiêu chí: Release thử `v26.12.DDNN-beta.1` công bố, 2 APK ký đúng vân
   nhãn "Bản thử nghiệm"; nhật ký phiên bản; `/privacy/` thêm E1/E2 (kiểm bản kê, tải bản cập nhật)
 - [x] Phiếu `WEB` tới website chính (WEB-0028 đóng 11/12; WEB-0031 logo đổi lề 12/12)
 - [ ] Chạy thử APK release có R8: mở kho, khoá sinh trắc, quét, xuất `.tsubak`; "Cập nhật ngay" trên máy Android 8/9 (máy ảo) và
-  khi rời màn xác nhận cài
+  khi rời màn xác nhận cài. 13/12/2026 trên máy ảo `a9` (Android 9 x86_64), APK universal `v26.12.1101-beta.1` đã ký, sha256 khớp
+  `SHA256SUMS.txt`: ĐẠT mở kho, tạo tài liệu, thêm trang từ ảnh (ảnh tổng hợp `testdata/edges/0001.jpg`), xuất `.tsubak` có mật khẩu
+  (`encrypted: true`, Argon2id 64 MiB/3, payload `TS01` không lộ ảnh/chữ), khoá PIN (sai ⇒ báo lỗi, đúng ⇒ vào, dữ liệu còn sau khi tắt
+  hẳn app), mục sinh trắc tự xám khi máy chưa cài sinh trắc. CÒN: sinh trắc thật, quét camera + OCR, "Cập nhật ngay" (chờ `-beta.2`)
 - [ ] 👤 cắm điện thoại: cài từ website, chạy P7a/P7b/P7c (phiếu `20261124-08`), thử "Cập nhật ngay" khi có `-beta.2`
 
 Tiêu chí: tải APK từ `scan.tsumind.com` cài được trên Galaxy M32, mở kho, chụp + OCR chạy.
