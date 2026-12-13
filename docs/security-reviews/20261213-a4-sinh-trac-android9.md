@@ -85,8 +85,8 @@ Ba thay đổi:
   SHA-256 khớp `SHA256SUMS.txt`, vân tay chứng thư = ghim), Galaxy M32 SM-M325FV **Android 13**, cảm biến nút nguồn: cài đè lên beta.1 giữ dữ liệu
   (tài liệu cũ mở/giải mã được); công tắc sinh trắc bật được (`canAuthenticate result: 0`); hộp hệ điều hành hiện "Cần xác thực / Xác minh danh tính /
   Mở khóa TsuScan / Dùng mã PIN"; vân tay đúng ⇒ `handleAuthenticated: true` → vào thư viện (3 lần); "Dùng mã PIN" ⇒ về màn "TsuScan đang khóa";
-  PIN sai ⇒ "Sai mã PIN (1 lần)", vẫn khoá; PIN đúng ⇒ vào; logcat 0 FATAL. Chưa thử trên M32: vân tay lạ (do hộp hệ điều hành từ chối, app chỉ nhận
-  kết quả thành công - đã đạt trên Android 9 máy ảo). Đã tắt khoá app sau khi thử.
+  PIN sai ⇒ "Sai mã PIN (1 lần)", vẫn khoá; PIN đúng ⇒ vào; vân tay lạ (4 lần, 22:32) ⇒ `handleAuthenticated: false` →
+  `onAuthenticationFailed`, app vẫn ở màn khoá; logcat 0 FATAL. Đã tắt khoá app sau khi thử (kiểm lại: mở app vào thẳng thư viện).
 - Thứ tự thực tế: beta.2 đã ký + tự công bố (Pre-release, không `latest`, VirusTotal sạch) TRƯỚC khi thử M32, vì repo có `VT_API_KEY` và thử trước
   bằng bản tự dựng phải gỡ beta.1 (mất dữ liệu trên máy chủ dự án). Chủ dự án ủy quyền 13/12/2026 đẩy beta.2 để thử trên bản ký thật.
 - Ghim tay `androidx.biometric` cần gỡ khi `local_auth_android` tự kéo >= 1.4.0 (ghi chú trong `build.gradle.kts`); Dependabot Gradle sẽ báo bản mới.
