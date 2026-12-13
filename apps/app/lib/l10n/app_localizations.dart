@@ -595,6 +595,24 @@ abstract class AppLocalizations {
   /// **'Mở khóa TsuScan'**
   String get lockBiometricReason;
 
+  /// No description provided for @lockBiometricTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần xác thực'**
+  String get lockBiometricTitle;
+
+  /// No description provided for @lockBiometricHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác minh danh tính'**
+  String get lockBiometricHint;
+
+  /// No description provided for @lockBiometricCancel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng mã PIN'**
+  String get lockBiometricCancel;
+
   /// No description provided for @lockWrongPin.
   ///
   /// In vi, this message translates to:

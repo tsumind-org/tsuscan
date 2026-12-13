@@ -29,11 +29,13 @@ final class FakeBiometric implements BiometricAuth {
   FakeBiometric({this.ok = false});
   bool ok;
   int calls = 0;
+  BiometricText? lastText;
   @override
   Future<bool> available() async => ok;
   @override
-  Future<bool> authenticate(String reason) async {
+  Future<bool> authenticate(BiometricText text) async {
     calls++;
+    lastText = text;
     return ok;
   }
 }

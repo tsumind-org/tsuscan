@@ -62,10 +62,10 @@ void main() {
     final c = await make();
     await c.setPin('2468');
     bio.ok = true;
-    expect(await c.unlockWithBiometric('x'), isFalse);
+    expect(await c.unlockWithBiometric(_bioText), isFalse);
     expect(bio.calls, 0);
     await c.settings.setBiometricEnabled(true);
-    expect(await c.unlockWithBiometric('x'), isTrue);
+    expect(await c.unlockWithBiometric(_bioText), isTrue);
     expect(c.locked, isFalse);
   });
 
@@ -78,3 +78,5 @@ void main() {
     expect(c.settings.lockEnabled, isFalse);
   });
 }
+
+const _bioText = BiometricText(reason: 'r', title: 't', hint: 'h', cancel: 'c');

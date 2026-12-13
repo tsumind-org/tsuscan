@@ -205,7 +205,11 @@ Tiêu chí: Release thử `v26.12.DDNN-beta.1` công bố, 2 APK ký đúng vân
   khi rời màn xác nhận cài. 13/12/2026 trên máy ảo `a9` (Android 9 x86_64), APK universal `v26.12.1101-beta.1` đã ký, sha256 khớp
   `SHA256SUMS.txt`: ĐẠT mở kho, tạo tài liệu, thêm trang từ ảnh (ảnh tổng hợp `testdata/edges/0001.jpg`), xuất `.tsubak` có mật khẩu
   (`encrypted: true`, Argon2id 64 MiB/3, payload `TS01` không lộ ảnh/chữ), khoá PIN (sai ⇒ báo lỗi, đúng ⇒ vào, dữ liệu còn sau khi tắt
-  hẳn app), mục sinh trắc tự xám khi máy chưa cài sinh trắc. CÒN: sinh trắc thật, quét camera + OCR, "Cập nhật ngay" (chờ `-beta.2`)
+  hẳn app), mục sinh trắc tự xám khi máy chưa cài sinh trắc. Sinh trắc (13/12, chiều): máy ảo đã đăng ký vân tay vẫn báo "chưa cài" -
+  `androidx.core` >= 1.18 làm rỗng `FingerprintManagerCompat` mà `androidx.biometric 1.1.0` dùng trên API <= 28 (AKB ISS-20261213-1340-db0c) ⇒
+  ép `androidx.biometric 1.4.0` + chữ tiếng Việt cho hộp sinh trắc (PR `fix/a4-sinh-trac-android9`, phiếu
+  `docs/security-reviews/20261213-a4-sinh-trac-android9.md`); bản debug x86_64: vân tay đúng vào, vân tay lạ bị từ chối, huỷ ⇒ về PIN.
+  CÒN: kiểm lại sinh trắc trên bản release `-beta.2`, quét camera + OCR, "Cập nhật ngay" (chờ `-beta.2`)
 - [ ] 👤 cắm điện thoại: cài từ website, chạy P7a/P7b/P7c (phiếu `20261124-08`), thử "Cập nhật ngay" khi có `-beta.2`
 
 Tiêu chí: tải APK từ `scan.tsumind.com` cài được trên Galaxy M32, mở kho, chụp + OCR chạy.
