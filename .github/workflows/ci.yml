@@ -105,6 +105,8 @@ jobs:
           echo "$bin" >> "$GITHUB_PATH"
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: fuzz/Cargo.lock khớp crate (Fuzz chỉ chạy định kỳ - lệch lock từng làm đỏ âm thầm 13/12/2026)
+        run: cargo metadata --manifest-path fuzz/Cargo.toml --locked --format-version 1 > /dev/null
       - name: Test + độ phủ (≥ 85% dòng cho tsuscan-imaging, tsuscan-doc, tsuscan-vault)
         run: |
           cargo llvm-cov --workspace --locked --no-report -- --nocapture
