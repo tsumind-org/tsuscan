@@ -5,7 +5,7 @@
 - **Ngày**: 14/12/2026
 - **Người quyết định**: chủ dự án TsuMIND ("Dự án TsuScan này không cần phiên bản Windows - tập trung ưu tiên xây dựng/phát triển hoàn thiện
   cho app Android", phiên agent-scan 14/12/2026); agent-scan soạn
-- **Liên quan**: ADR-0009 bộ quy ước (phiếu gửi bộ quy ước XD-0063), ADR-0012, ADR-0016, `docs/ARCHITECTURE.md` mục 7 + 8, `docs/PLAN.md` P10/P12
+- **Liên quan**: ADR-0009 bộ quy ước (phiếu gửi bộ quy ước XD-0064), ADR-0012, ADR-0016, `docs/ARCHITECTURE.md` mục 7 + 8, `docs/PLAN.md` P10/P12
 
 ## 1. Bối cảnh
 
@@ -39,4 +39,4 @@ Chép lại workflow, ghim lại SHA action/runner hiện hành; mở lại P10 
   theo bộ quy ước không nâng bản kê).
 - Tiết kiệm phút runner Windows (job 75 phút mỗi PR đụng app).
 - Lỗi biên dịch riêng Windows không còn bị bắt; chấp nhận vì nền tảng đã dừng.
-- Lệch chuẩn được khai ở `AGENTS.md` B.4 và phiếu XD-0063 gửi bộ quy ước (cổng kiểm thứ tự nền tảng, nếu có, cần ghi nhận ngoại lệ).
+- Lệch chuẩn được khai ở `AGENTS.md` B.4 và phiếu XD-0064 gửi bộ quy ước (cổng kiểm thứ tự nền tảng, nếu có, cần ghi nhận ngoại lệ).

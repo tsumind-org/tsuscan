@@ -79,7 +79,7 @@ cd apps/app && flutter test && flutter run -d linux
 | Tên repo `tsuscan` thay vì dạng có tiền tố hệ (`ECOSYSTEM_IDENTITY.md` mục 3) | Theo cách đặt tên mới của hệ (tsufiles, tsucontact, tsuswico), chủ dự án chốt 18/11/2026; `NAMING_CONVENTION.md` mục 3.4 nay đã ghi `tsuscan` | Không cần đề xuất thêm |
 | Logo riêng (cú + tia quét) từ 04/12/2026, chưa có SVG | Chủ dự án giao ảnh raster; vector hoá tự động mất quầng sáng (`assets/brand/README.md` mục 2) | Có tệp vector gốc ⇒ thêm `mark.svg`; đổi logo = thay `assets/brand/source/original/` + `tools/brand/*` |
 | iOS/macOS: giữ mã `ios/`, `macos/` (không dựng), job CI Apple đã gỡ 04/12/2026 | Thứ tự nền tảng tuyệt đối (bộ quy ước ADR-0009 2.4, phiếu UT1/KN5R): Linux, macOS, iOS dừng | Không việc iOS/macOS mới; cần lại ⇒ hỏi chủ dự án ngày, khôi phục job theo `docs/adr/0012-*.md` mục 3 |
-| Chỉ Android, Windows DỪNG (ngược thứ tự tuyệt đối Website → Windows → Android, ADR-0009 bộ quy ước) | Chủ dự án quyết 14/12/2026 - luồng cốt lõi là camera điện thoại (`docs/adr/0017-*.md`, thay ADR-0016 mục 2 điểm 1); mã `apps/app/windows/` giữ, job CI Windows đã gỡ | Phiếu XD-0063 gửi bộ quy ước; cần lại Windows ⇒ ADR mới, khôi phục theo ADR-0017 mục 3 |
+| Chỉ Android, Windows DỪNG (ngược thứ tự tuyệt đối Website → Windows → Android, ADR-0009 bộ quy ước) | Chủ dự án quyết 14/12/2026 - luồng cốt lõi là camera điện thoại (`docs/adr/0017-*.md`, thay ADR-0016 mục 2 điểm 1); mã `apps/app/windows/` giữ, job CI Windows đã gỡ | Phiếu XD-0064 gửi bộ quy ước; cần lại Windows ⇒ ADR mới, khôi phục theo ADR-0017 mục 3 |
 | Giấy phép AGPL-3.0 | Dữ liệu D3, bản phái sinh phải công khai mã | ADR-0004 |
 
 ### B.5. Việc riêng của repo cần biết trước khi sửa

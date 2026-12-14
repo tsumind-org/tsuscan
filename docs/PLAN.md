@@ -22,7 +22,7 @@ tiếp giữa các thiết bị qua mạng nội bộ (TsuLink) và sao lưu b�
 | Máy tính | ⏸ DỪNG (ADR-0017, 14/12/2026). Trước đó: nhập tệp, webcam, máy scan thật eSCL/SANE/WIA/TWAIN/ICA (ADR-0005) |
 | Phát hành di động | Android miễn phí (GitHub Releases + F-Droid); iOS viết sẵn mã, chờ tài khoản Apple; iPhone tạm dùng PWA |
 | Ngôn ngữ | Tiếng Việt (mặc định) + tiếng Anh, i18n từ ngày đầu (ADR-0006) |
-| Thứ tự nền tảng | **Chỉ Android** (ADR-0017, chủ dự án 14/12/2026 - ngoại lệ ADR-0009 bộ quy ước, phiếu XD-0063). Trước đó: GĐ1 Android + Windows → GĐ2 Linux + Web/PWA → GĐ3 iOS + macOS |
+| Thứ tự nền tảng | **Chỉ Android** (ADR-0017, chủ dự án 14/12/2026 - ngoại lệ ADR-0009 bộ quy ước, phiếu XD-0064). Trước đó: GĐ1 Android + Windows → GĐ2 Linux + Web/PWA → GĐ3 iOS + macOS |
 | Giấy phép | AGPL-3.0-only (ADR-0004) |
 | Tên miền / mã app | `scan.tsumind.com` / `com.tsumind.tsuscan`; gói `tsuscan`, winget `tsumind.TsuScan` (`NAMING_CONVENTION.md` mục 3.4, phiếu HD-0007) |
 | Phân loại dữ liệu | **D3** (CCCD, hợp đồng, giấy tờ nhà đất, hồ sơ y tế) ⇒ rà soát bảo mật bắt buộc mỗi phase đụng dữ liệu |
@@ -230,7 +230,7 @@ Chủ dự án 14/12/2026: "TsuScan không cần phiên bản Windows - tập tr
 - [x] Gỡ `.github/workflows/app-platforms.yml` (job `windows`); giữ mã `apps/app/windows/`
 - [x] AGENTS B.1/B.4, ARCHITECTURE mục 7 + 8, PLAN (P10 ⏸, thứ tự, huy hiệu C4-C7), README, FEATURES, ghi chú phát hành `release.yml`
 - [x] Website: bỏ nền tảng Windows "Sắp có", khối "Máy scan trên Windows", câu hỏi + `operatingSystem`; quyền riêng tư/bảo mật bỏ đoạn Windows
-- [x] Phiếu XD-0063 → bộ quy ước (ngoại lệ ADR-0009); phiếu WEB → website chính (thẻ TsuScan: chỉ Android)
+- [x] Phiếu XD-0064 → bộ quy ước (ngoại lệ ADR-0009); phiếu WEB → website chính (thẻ TsuScan: chỉ Android)
 
 Tiêu chí: `check-standards.sh` + website build + 5 cổng website + CI xanh; không còn hứa hẹn bản Windows ở tài liệu công khai/website.
 
