@@ -5,9 +5,13 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [x] **Phase AND1 - chỉ Android, dừng Windows** (chủ dự án 14/12/2026, ADR-0017): gỡ job CI Windows (`app-platforms.yml`), giữ mã
+  `apps/app/windows/`; AGENTS/ARCHITECTURE/PLAN (P10 ⏸, huy hiệu C4-C7 ⏸)/README/FEATURES/ghi chú phát hành; website bỏ Windows + khối máy
+  scan. Phiếu XD-0064 (bộ quy ước, ngoại lệ ADR-0009), WEB-0038 (website chính). Kế tiếp: P9 (TsuLink Android ⇄ Android) hoặc P12 bản ổn
+  định Android đầu tiên - hỏi chủ dự án khi tới.
 - [ ] **Cập nhật bắt buộc (modal "Cập nhật ngay")** (chủ dự án 14/12/2026): phía app đủ (A2, có cả modal bản không chính thức). Đã bật biến
   `PHAT_HANH_SAN_SANG=true`; `kenh-phat-hanh.yml` thêm bước bỏ qua khi chưa có Release chính thức (script đỏ 404 - phiếu **LO-0037**). Bản `-beta` theo
-  quy ước không nâng bản kê ⇒ modal chỉ hiện từ bản CHÍNH THỨC đầu tiên (chờ P10 Windows theo ADR-0009; chủ dự án bấm công bố ⇒ sự kiện
+  quy ước không nâng bản kê ⇒ modal chỉ hiện từ bản CHÍNH THỨC đầu tiên (không còn chờ Windows - ADR-0017; chủ dự án bấm công bố ⇒ sự kiện
   `release: published` ⇒ nâng `latest` ngay). Còn: thử trọn vòng trên M32 sau bản chính thức đầu tiên. Đề xuất bắt buộc toàn hệ: phiếu **HD-0211**.
 - [x] **Rà quét định kỳ 14/12/2026**: vi phạm duy nhất là Fuzz định kỳ đỏ do `fuzz/Cargo.lock` lệch (`--locked`), không phải lỗi fuzz.
   PR #79 sửa lock + CI kiểm lock của fuzz (rà độc lập ĐẠT); Fuzz chạy tay trên `main` (run 49246687401) xanh ⇒ rà lại: không vi phạm.

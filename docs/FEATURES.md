@@ -19,8 +19,8 @@ Cột "Phase" là phase hiện thực. "+" = TsuScan làm hơn app tham chiếu.
 | Chế độ Bảng trắng: khử lóa, tăng nét chữ | ML | P1 | |
 | Đọc QR/mã vạch | SB GS | P3, P6 | Không tự mở liên kết, hiện cảnh báo trước |
 | Nhập ảnh/PDF có sẵn để xử lý | Tất cả | P3, P6 | |
-| Máy scan thật (phẳng, ADF, 2 mặt) qua eSCL/SANE/WIA/TWAIN/ICA | + | P10 | eSCL chạy cả Android |
-| Webcam, thư mục theo dõi trên máy tính | + | P10 | |
+| Máy scan thật (phẳng, ADF, 2 mặt) qua eSCL | + | ⏸ | WIA/TWAIN/SANE/ICA dừng cùng máy tính (ADR-0017); eSCL qua mạng trên Android làm sau nếu cần |
+| Webcam, thư mục theo dõi trên máy tính | + | ⏸ | Dừng cùng Windows (ADR-0017) |
 
 ## 2. Xử lý ảnh
 

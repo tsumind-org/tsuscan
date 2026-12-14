@@ -4,6 +4,10 @@ Theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản theo
 
 ## [Chưa phát hành]
 
+### AND1 (14/12/2026) - Chỉ Android
+
+- TsuScan tập trung hoàn thiện app Android; không làm bản Windows (website bỏ mục Windows và khối máy scan trên Windows).
+
 ### BG-0008 (14/12/2026) - Màu xanh dương tươi, tab đang chọn nhìn rõ
 
 - Sửa lỗi: ở chế độ Sáng, biểu tượng của tab đang chọn bị trắng trên nền nhạt. Thanh điều hướng và chip nay đủ tương phản ở cả Sáng và Tối.
