@@ -5,6 +5,9 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [x] **Rà đổi tên tsudev → tsumind** (chủ dự án 14/12/2026): repo không còn chỗ đổi được; `check-naming` nghiêm ngặt ĐẠT. Còn chờ bên khác:
+  khoá `tsudev.pagesize` (XD-0010) và đường bản kê `/.well-known/tsudev/` (**XD-0062** mới, đường `tsumind` còn 404). Đã gỡ app cũ
+  `com.tsudev.tsuscan` 26.11.1901 khỏi Galaxy M32 (chủ dự án uỷ quyền).
 - [x] **BG-0008 - màu biểu tượng + xanh dương tươi** (XONG 14/12/2026): PR #75 + #76 ĐÃ GỘP, website deploy, phiếu WEB-0036 (website chính
   nhận, xử lý ở ngữ cảnh mới). Galaxy M32 (APK thử `com.tsumind.tsuscan.thu` dựng từ `main`, đã gỡ): Sáng + Tối thanh điều hướng, chip, màn
   camera chế độ Sáng ĐẠT. Bẫy: dựng APK release arm64 lần đầu ~32 phút, adb rớt `offline` trong lúc đó ⇒ cắm lại cáp + cho phép gỡ lỗi USB.
