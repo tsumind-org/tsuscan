@@ -229,9 +229,11 @@ Chủ dự án 14/12/2026: "phát hành bản Android hoàn chỉnh" ⇒ làm P1
 - [x] PR nâng `26.12.1401+26121401` + ghi chú phát hành phân biệt bản chính thức/thử nghiệm (`release.yml`) + CHANGELOG - PR #83 ĐÃ GỘP (làn C, rà độc lập opus ĐẠT CÓ ĐIỀU KIỆN, đã đáp ứng)
 - [x] Thử P7a trên Galaxy M32 bằng beta.2 (14/12): đạt hết; lộ lỗi SnackBar "Hoàn tác" không tự ẩn (Flutter 3.47 `persist` mặc định) ⇒ huỷ run
   49290970430 của thẻ `v26.12.1401` (chưa ký, chưa có Release; thẻ giữ nguyên - không xoá thẻ), sửa + test hồi quy, phát hành `26.12.1402`
-- [ ] Thẻ `v26.12.1402` ⇒ `release.yml` (👤 duyệt Environment `release`) ⇒ Release NHÁP, 2 APK ký đúng vân tay, VirusTotal sạch, `gh attestation verify`
+- [x] Thẻ `v26.12.1402` ⇒ `release.yml` (run 49321300071; job dựng APK chạy lại 1 lần vì tải NDK đứt) ⇒ Release NHÁP: 2 APK ký v2+v3 đúng vân tay
+  `49dbe734…45b0`, versionCode 26121402, SHA256SUMS khớp, `gh attestation verify` đạt, VirusTotal 0/73
 - [ ] 👤 công bố bản nháp (bản ổn định không tự công bố) ⇒ `kenh-phat-hanh.yml` nâng `latest` của `tsuscan` trong bản kê
-- [ ] Website `tai-ve.ts`/`nhat-ky.ts`/trang chủ: "Bản chính thức" + SHA-256 thật; phiếu WEB tới website chính
+- [ ] Website `tai-ve.ts`/`nhat-ky.ts`/trang chủ: "Bản chính thức" + SHA-256 thật (nhánh `docs/p12-website-ban-chinh-thuc`, build + 5 cổng đạt;
+  gộp SAU khi 👤 công bố); phiếu WEB tới website chính
 - [ ] Thử "Cập nhật ngay" trên Galaxy M32 (beta.2 ⇒ 26.12.1402) khi điện thoại cắm USB
 
 Tiêu chí: Release `v26.12.1402` công bố (không Pre-release), bản kê có `tsuscan` = `26.12.1402`, website cho tải bản chính thức.
