@@ -114,3 +114,8 @@ phiếu này (mục 7 ghi kết quả + model máy/Android), STATE bỏ ghi chú
   giữ mọi thay đổi; logcat 0 FATAL. **Lỗi tìm được**: SnackBar "Hoàn tác" không bao giờ tự ẩn (Flutter 3.47: SnackBar có `action` mặc
   định `persist: true`) ⇒ sửa ở nhánh `fix/p12-snackbar-tu-an` + test hồi quy, vào bản `26.12.1402`. Ghi nhận (không sửa): thoát màn
   "Duyệt trang" sau khi nhập ảnh không hỏi xác nhận (màn camera có hỏi). **Còn mở**: P7b (chú thích/ký/che) chạy thật trên M32.
+- **14/12/2026 - agent-scan (P12, P7b)**: **P7b trên Galaxy M32** (bản ký `26.12.1301-beta.2`, tài liệu + chữ ký thử riêng, đã dọn; KHÔNG dùng
+  chữ ký có sẵn của chủ dự án): ĐẠT bút, văn bản (cỡ +/−, kéo di chuyển), chữ ký (vẽ, đặt tên, chèn), Hoàn tác/Làm lại, hộp "Bỏ thay đổi?" khi
+  quay lại, lưu ⇒ ảnh thu nhỏ có chú thích, che vĩnh viễn (hộp xác nhận nói rõ xoá điểm ảnh + OCR, sau đó Hoàn tác tắt), xoá chữ ký (hộp nêu tên,
+  "chữ ký đã chèn không bị ảnh hưởng"). **Lỗi**: bút "Đánh dấu" ghi nét nhưng không vẽ (BlendMode.multiply trên Impeller/Mali) ⇒ bỏ multiply,
+  vào bản `26.12.1402`; kiểm lại bằng APK thử `com.tsumind.tsuscan.thu`. Ghi nhận nhỏ: khung chọn chữ hơi hẹp hơn chữ thật.
