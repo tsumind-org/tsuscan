@@ -46,8 +46,14 @@ jobs:
           v="${INPUT_VERSION:-${TAG#v}}"
           # Chưa có Release chính thức nào (chỉ -beta) ⇒ `releases/latest` trả 404 và nang-ban-ke.py báo lỗi thay vì bỏ qua ⇒ lượt định
           # kỳ đỏ mỗi 6 giờ. Bỏ qua cho tới bản chính thức đầu tiên; gỡ khi bộ quy ước sửa script (phiếu LO gửi tsumind-standards 14/12/2026).
-          if { [ -z "$v" ] || [ "$v" = tu-release ]; } && ! gh api "repos/$GITHUB_REPOSITORY/releases/latest" --silent 2>/dev/null; then
-            echo "bỏ qua: chưa có Release chính thức nào (chỉ bản thử nghiệm) - không nâng bản kê" | tee -a "$GITHUB_STEP_SUMMARY"
-            exit 0
+          if [ -z "$v" ] || [ "$v" = tu-release ]; then
+            if ! out=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" 2>&1 >/dev/null); then
+              if grep -q 'HTTP 404' <<<"$out"; then
+                echo "bỏ qua: chưa có Release chính thức nào (chỉ bản thử nghiệm) - không nâng bản kê" | tee -a "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+              echo "::error::GET releases/latest lỗi (không phải 404): $out"
+              exit 1
+            fi
           fi
           python3 -I .standards/scripts/nang-ban-ke.py --channel tu-dong --version "${v:-tu-release}" | tee -a "$GITHUB_STEP_SUMMARY"
