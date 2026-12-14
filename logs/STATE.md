@@ -5,6 +5,10 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [ ] **Cập nhật bắt buộc (modal "Cập nhật ngay")** (chủ dự án 14/12/2026): phía app đủ (A2, có cả modal bản không chính thức). Đã bật biến
+  `PHAT_HANH_SAN_SANG=true`; `kenh-phat-hanh.yml` thêm bước bỏ qua khi chưa có Release chính thức (script đỏ 404 - phiếu **LO-0037**). Bản `-beta` theo
+  quy ước không nâng bản kê ⇒ modal chỉ hiện từ bản CHÍNH THỨC đầu tiên (chờ P10 Windows theo ADR-0009; chủ dự án bấm công bố ⇒ sự kiện
+  `release: published` ⇒ nâng `latest` ngay). Còn: thử trọn vòng trên M32 sau bản chính thức đầu tiên. Đề xuất bắt buộc toàn hệ: phiếu **HD-0211**.
 - [x] **Rà quét định kỳ 14/12/2026**: vi phạm duy nhất là Fuzz định kỳ đỏ do `fuzz/Cargo.lock` lệch (`--locked`), không phải lỗi fuzz.
   PR #79 sửa lock + CI kiểm lock của fuzz (rà độc lập ĐẠT); Fuzz chạy tay trên `main` (run 49246687401) xanh ⇒ rà lại: không vi phạm.
 - [x] **Rà đổi tên tsudev → tsumind** (chủ dự án 14/12/2026): repo không còn chỗ đổi được; `check-naming` nghiêm ngặt ĐẠT. Còn chờ bên khác:
