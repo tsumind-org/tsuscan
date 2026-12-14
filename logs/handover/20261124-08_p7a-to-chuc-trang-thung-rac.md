@@ -2,7 +2,7 @@
 
 - **Mã phiếu**: 20261124-08
 - **Từ**: agent-scan (phiên d786, 24/11/2026) - **Đến**: phiên P7a/P7b tiếp theo
-- **Trạng thái**: MỞ - chờ 👤 cắm điện thoại Android (gỡ lỗi USB); mọi phần không cần máy thật đã xong
+- **Trạng thái**: ĐÓNG 14/12/2026 - P7a + P7b chạy thật trên Galaxy M32 đạt (mục 7)
 - **Nhánh git**: `feat/p7a-organize` (tách từ `feat/p6-camera` trước khi PR #9 gộp ⇒ sau khi #9 gộp squash phải
   `git rebase --onto origin/main feat/p6-camera feat/p7a-organize` hoặc cherry-pick commit P7a). PR vào `main`, squash.
 

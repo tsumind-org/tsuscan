@@ -48,12 +48,12 @@ const hoiDap = [
   ['Ảnh của tôi có được gửi lên mạng để nhận dạng chữ không?', 'Không. Dò mép, nắn ảnh, nhận dạng chữ đều chạy trên máy của bạn. App chỉ dùng mạng để tải mô hình nhận dạng khi bạn bấm Tải và để kiểm, tải bản cập nhật; không yêu cầu nào chứa ảnh hay chữ của bạn.'],
   ['Có cần tạo tài khoản không?', 'Không có tài khoản nào cả. Bạn có thể khoá app bằng mã PIN hoặc vân tay, khuôn mặt; việc mở khoá diễn ra trên máy.'],
   ['Đổi điện thoại thì chuyển tài liệu thế nào?', 'Xuất kho ra một tệp .tsubak mã hoá bằng cụm mật khẩu bạn đặt, chép sang máy mới rồi nhập lại. Chúng tôi không giữ bản sao nào, nên hãy nhớ cụm mật khẩu.'],
-  ['Có bản cài chưa?', 'Android đã có bản thử nghiệm ở mục Tải về, có thể còn lỗi: hãy giữ giấy tờ gốc và xuất sao lưu .tsubak. TsuScan tập trung cho Android, không có bản máy tính. Không cần để lại email.'],
+  ['Có bản cài chưa?', 'Có. Bản chính thức cho Android ở mục Tải về; app tự kiểm và cập nhật bản mới. Nên xuất sao lưu .tsubak định kỳ. TsuScan tập trung cho Android, không có bản máy tính. Không cần để lại email.'],
   ['Mã nguồn có mở không?', 'Có, giấy phép AGPL-3.0. Ai cũng có thể kiểm cách TsuScan mã hoá và xác nhận app không gửi dữ liệu đi.'],
 ];
 
 const nenTang = [
-  { ma: 'android', ten: 'Android', phu: 'Android 8 trở lên', trangThai: 'Bản thử nghiệm', loai: 'thu-nghiem' },
+  { ma: 'android', ten: 'Android', phu: 'Android 8 trở lên', trangThai: 'Đã phát hành', loai: 'chinh-thuc' },
 ];
 
 const jsonLd = JSON.stringify({
@@ -84,10 +84,10 @@ const jsonLd = JSON.stringify({
   <section class="thu" id="thu" aria-labelledby="thu-tieu-de">
     <div class="khung thu__luoi">
       <div class="thu__chu">
-        <p class="nhan">Bản thử nghiệm Android</p>
+        <p class="nhan">Cho điện thoại Android</p>
         <h1 id="thu-tieu-de">Giấy tờ thẳng thớm, chữ tìm được. Ảnh không rời máy.</h1>
         <p class="thu__mo">{SAN_PHAM} dò mép, nắn phẳng và nhận dạng chữ tiếng Việt ngay trên điện thoại Android của bạn. Không tài khoản, không máy chủ.</p>
-        <p><a class="nut nut--chinh" href="#tai-ve">Tải bản thử nghiệm Android</a></p>
+        <p><a class="nut nut--chinh" href="#tai-ve">Tải cho Android</a></p>
         <p class="thu__goi-y">Kéo vạch giữa ảnh để so sánh. Bên phải là trang đã quét: bôi đen được chữ như văn bản thường.</p>
       </div>
       <figure class="so-sanh" data-so-sanh>
@@ -251,7 +251,7 @@ const jsonLd = JSON.stringify({
   <section class="muc tai-ve" id="tai-ve" aria-labelledby="tai-ve-tieu-de">
     <div class="khung">
       <h2 id="tai-ve-tieu-de">Nền tảng và tải về</h2>
-      <p class="muc__dan">TsuScan dành cho điện thoại Android. Bản thử nghiệm đã có: tải APK đã ký ngay tại đây, app tự kiểm và cập nhật bản mới.</p>
+      <p class="muc__dan">TsuScan dành cho điện thoại Android. Bản chính thức đã có: tải APK đã ký ngay tại đây, app tự kiểm và cập nhật bản mới.</p>
       <ul class="nen-tang">
         {nenTang.map((n) => (
           <li data-nen-tang={n.ma} data-trang-thai={n.loai}>
@@ -263,7 +263,7 @@ const jsonLd = JSON.stringify({
         ))}
       </ul>
       <div class="ban-cai">
-        <h3>Android {PHIEN_BAN} <span class="ban-cai__nhan">Bản thử nghiệm</span></h3>
+        <h3>Android {PHIEN_BAN} <span class="ban-cai__nhan">Bản chính thức</span></h3>
         <p>Phát hành {NGAY_PHAT_HANH}. Android 8 trở lên. <a href={TRANG_PHAT_HANH} {...ngoai}>Ghi chú phát hành ↗</a></p>
         <ul class="ban-cai__tep">
           {APK.map((a, i) => (
