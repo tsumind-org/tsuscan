@@ -231,10 +231,15 @@ Chủ dự án 14/12/2026: "phát hành bản Android hoàn chỉnh" ⇒ làm P1
   49290970430 của thẻ `v26.12.1401` (chưa ký, chưa có Release; thẻ giữ nguyên - không xoá thẻ), sửa + test hồi quy, phát hành `26.12.1402`
 - [x] Thẻ `v26.12.1402` ⇒ `release.yml` (run 49321300071; job dựng APK chạy lại 1 lần vì tải NDK đứt) ⇒ Release NHÁP: 2 APK ký v2+v3 đúng vân tay
   `49dbe734…45b0`, versionCode 26121402, SHA256SUMS khớp, `gh attestation verify` đạt, VirusTotal 0/73
-- [ ] 👤 công bố bản nháp (bản ổn định không tự công bố) ⇒ `kenh-phat-hanh.yml` nâng `latest` của `tsuscan` trong bản kê
-- [ ] Website `tai-ve.ts`/`nhat-ky.ts`/trang chủ: "Bản chính thức" + SHA-256 thật (nhánh `docs/p12-website-ban-chinh-thuc`, build + 5 cổng đạt;
-  gộp SAU khi 👤 công bố); phiếu WEB tới website chính
-- [ ] Thử "Cập nhật ngay" trên Galaxy M32 (beta.2 ⇒ 26.12.1402) khi điện thoại cắm USB
+- [x] Công bố bản nháp 14/12/2026 23:51 (chủ dự án uỷ quyền agent chọn phương án, 15/12) ⇒ `kenh-phat-hanh.yml` (run 49340172991) nâng
+  `tsuscan.github.latest = 26.12.1402`; kênh `play` bỏ qua đúng thiết kế
+- [x] Website "Bản chính thức" + SHA-256 thật: PR #85 ĐÃ GỘP, deploy xong (link tải 200); phiếu WEB-0039 → website chính; KN-0060 → bộ quy ước
+- [x] Thử "Cập nhật ngay" trên Galaxy M32 (15/12/2026 00:46): beta.2 mở ⇒ modal khoá "Cần cập nhật ứng dụng" (26.12.1402) ⇒ "Cập nhật ngay" ⇒ tải +
+  kiểm ⇒ hộp xác nhận của Android ⇒ cài đè; mở lại: 26.12.1402, giữ nguyên dữ liệu, hết modal, logcat 0 crash
+- [ ] **Tự mở lại sau cập nhật** (APP_INTEGRITY 2.7 bước 4 `MUST`): hiện cài xong app đóng về màn hình chính. Thử `ACTION_MY_PACKAGE_REPLACED`
+  ⇒ mở `MainActivity` trên máy thật (Android 10+ có thể chặn mở activity từ nền); bị chặn ⇒ ghi giới hạn nền tảng vào bảng 2.7 qua phiếu
+  bộ quy ước. Ghi nhận thêm: trước hộp xác nhận, app mở trang "Cài đặt ứng dụng không xác định" dạng DANH SÁCH dù quyền đã bật (kiểm lại
+  `canRequestPackageInstalls()` lúc chạy trên Samsung)
 
 Tiêu chí: Release `v26.12.1402` công bố (không Pre-release), bản kê có `tsuscan` = `26.12.1402`, website cho tải bản chính thức.
 
