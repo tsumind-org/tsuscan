@@ -231,9 +231,9 @@ Chủ dự án 14/12/2026: "phát hành bản Android hoàn chỉnh" ⇒ làm P1
   49290970430 của thẻ `v26.12.1401` (chưa ký, chưa có Release; thẻ giữ nguyên - không xoá thẻ), sửa + test hồi quy, phát hành `26.12.1402`
 - [x] Thẻ `v26.12.1402` ⇒ `release.yml` (run 49321300071; job dựng APK chạy lại 1 lần vì tải NDK đứt) ⇒ Release NHÁP: 2 APK ký v2+v3 đúng vân tay
   `49dbe734…45b0`, versionCode 26121402, SHA256SUMS khớp, `gh attestation verify` đạt, VirusTotal 0/73
-- [ ] 👤 công bố bản nháp (bản ổn định không tự công bố) ⇒ `kenh-phat-hanh.yml` nâng `latest` của `tsuscan` trong bản kê
-- [ ] Website `tai-ve.ts`/`nhat-ky.ts`/trang chủ: "Bản chính thức" + SHA-256 thật (nhánh `docs/p12-website-ban-chinh-thuc`, build + 5 cổng đạt;
-  gộp SAU khi 👤 công bố); phiếu WEB tới website chính
+- [x] Công bố bản nháp 14/12/2026 23:51 (chủ dự án uỷ quyền agent chọn phương án, 15/12) ⇒ `kenh-phat-hanh.yml` (run 49340172991) nâng
+  `tsuscan.github.latest = 26.12.1402`; kênh `play` bỏ qua đúng thiết kế
+- [x] Website "Bản chính thức" + SHA-256 thật: PR #85 ĐÃ GỘP, deploy xong (link tải 200); phiếu WEB-0039 → website chính; KN-0060 → bộ quy ước
 - [ ] Thử "Cập nhật ngay" trên Galaxy M32 (beta.2 ⇒ 26.12.1402) khi điện thoại cắm USB
 
 Tiêu chí: Release `v26.12.1402` công bố (không Pre-release), bản kê có `tsuscan` = `26.12.1402`, website cho tải bản chính thức.

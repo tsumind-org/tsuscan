@@ -5,18 +5,18 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] **Phase P12 - bản chính thức Android `26.12.1402`** (chủ dự án 14/12/2026 "phát hành bản Android hoàn chỉnh"; P9 TsuLink sang bản sau):
-  PR #83 + #84 ĐÃ GỘP (#84 sửa SnackBar "Hoàn tác" không tự ẩn + bút đánh dấu không hiện nét, tìm khi thử M32). Thẻ `v26.12.1401` có nhưng run
-  đã huỷ trước ký, KHÔNG có Release. Thẻ `v26.12.1402` (run 49321300071): Release NHÁP đủ tệp, ký đúng vân tay, VirusTotal 0/73. **👤 Chờ**: bấm
-  công bố bản nháp ⇒ `kenh-phat-hanh.yml` nâng `latest` ⇒ gộp nhánh `docs/p12-website-ban-chinh-thuc` + phiếu WEB, thử "Cập nhật ngay" trên M32.
-  Đẩy thẻ in "Bypassed rule violations ... creations being restricted": tài khoản máy được vượt ruleset thẻ, thẻ VẪN tạo (kiểm `git ls-remote`).
+- [ ] **Phase P12 - bản chính thức Android `26.12.1402`** (chủ dự án 14/12/2026 "phát hành bản Android hoàn chỉnh"; 15/12 uỷ quyền agent tự chọn
+  phương án tối ưu; P9 TsuLink sang bản sau): ĐÃ CÔNG BỐ 14/12 23:51 (Release latest, không Pre-release, VirusTotal 0/73), bản kê
+  `tsuscan.github.latest = 26.12.1402`, website `scan.tsumind.com` "Bản chính thức" (PR #85). Phiếu WEB-0039 (website chính), KN-0060 (bộ quy ước)
+  đã gửi + nhắn. Thẻ `v26.12.1401` có nhưng KHÔNG có Release (run huỷ trước ký). **Còn**: thử "Cập nhật ngay" beta.2 → 26.12.1402 trên M32 (máy
+  đang khoá màn hình - 👤 mở khoá, cắm USB). Đẩy thẻ in "Bypassed rule violations": tài khoản máy được vượt ruleset thẻ, thẻ vẫn tạo.
 - [x] **P7b chạy thật trên Galaxy M32** (14/12/2026): đạt sau khi sửa bút đánh dấu (chi tiết phiếu `20261124-08` mục 7) ⇒ phiếu đó XONG.
 - [x] **P7a chạy thật trên Galaxy M32** (14/12/2026): đạt hết (chi tiết phiếu `20261124-08` mục 7). Còn P7b (chú thích/ký/che) trên máy thật.
 - [x] **Phase AND1 - chỉ Android, dừng Windows** (chủ dự án 14/12/2026, ADR-0017): gỡ job CI Windows (`app-platforms.yml`), giữ mã
   `apps/app/windows/`; AGENTS/ARCHITECTURE/PLAN (P10 ⏸, huy hiệu C4-C7 ⏸)/README/FEATURES/ghi chú phát hành; website bỏ Windows + khối máy
   scan. Phiếu XD-0064 (bộ quy ước, ngoại lệ ADR-0009), WEB-0038 (website chính). Kế tiếp: P9 (TsuLink Android ⇄ Android) hoặc P12 bản ổn
   định Android đầu tiên - hỏi chủ dự án khi tới.
-- [ ] **Cập nhật bắt buộc (modal "Cập nhật ngay")** (chủ dự án 14/12/2026): phía app đủ (A2, có cả modal bản không chính thức). Đã bật biến
+- [ ] **Cập nhật bắt buộc (modal "Cập nhật ngay")** (15/12: bản chính thức đầu tiên đã có, bản kê đã nâng - còn thử trên M32) (chủ dự án 14/12/2026): phía app đủ (A2, có cả modal bản không chính thức). Đã bật biến
   `PHAT_HANH_SAN_SANG=true`; `kenh-phat-hanh.yml` thêm bước bỏ qua khi chưa có Release chính thức (script đỏ 404 - phiếu **LO-0037**). Bản `-beta` theo
   quy ước không nâng bản kê ⇒ modal chỉ hiện từ bản CHÍNH THỨC đầu tiên (không còn chờ Windows - ADR-0017; chủ dự án bấm công bố ⇒ sự kiện
   `release: published` ⇒ nâng `latest` ngay). Còn: thử trọn vòng trên M32 sau bản chính thức đầu tiên. Đề xuất bắt buộc toàn hệ: phiếu **HD-0211**.
