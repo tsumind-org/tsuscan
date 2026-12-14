@@ -5,6 +5,8 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [x] **Rà quét định kỳ 14/12/2026**: vi phạm duy nhất là Fuzz định kỳ đỏ do `fuzz/Cargo.lock` lệch (`--locked`), không phải lỗi fuzz.
+  PR #79 sửa lock + CI kiểm lock của fuzz (rà độc lập ĐẠT); Fuzz chạy tay trên `main` (run 49246687401) xanh ⇒ rà lại: không vi phạm.
 - [x] **Rà đổi tên tsudev → tsumind** (chủ dự án 14/12/2026): repo không còn chỗ đổi được; `check-naming` nghiêm ngặt ĐẠT. Còn chờ bên khác:
   khoá `tsudev.pagesize` (XD-0010) và đường bản kê `/.well-known/tsudev/` (**XD-0062** mới, đường `tsumind` còn 404). Đã gỡ app cũ
   `com.tsudev.tsuscan` 26.11.1901 khỏi Galaxy M32 (chủ dự án uỷ quyền).
