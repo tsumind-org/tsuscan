@@ -73,7 +73,7 @@ Mọi bước chạy **ngoại tuyến**; dữ liệu không bao giờ lên inte
 
 ## 7. Nền tảng theo giai đoạn (`LANGUAGE_SELECTION.md` 5.3, `PRODUCT_POLICY.md` mục 2 - phiếu NN1, 02/12/2026)
 
-Loại sản phẩm: **đa nền tảng (máy tính + điện thoại)**. Thay quyết định 19/11/2026 "iOS/macOS phát triển song song" (chủ
+Loại sản phẩm: **app điện thoại, chỉ Android** (ADR-0017, 14/12/2026; trước đó đa nền tảng máy tính + điện thoại). Thay quyết định 19/11/2026 "iOS/macOS phát triển song song" (chủ
 dự án chốt lại 02/12/2026 qua `PRODUCT_POLICY.md` v4.0.0 mục 2.1).
 
 | Giai đoạn | Nền tảng | Vì sao |
@@ -95,7 +95,8 @@ dự án chốt lại 02/12/2026 qua `PRODUCT_POLICY.md` v4.0.0 mục 2.1).
 - **Cổng sang GĐ kế (điểm 2)**: Android có bản chính thức trên Google Play; 0 lỗi mức cao đang mở;
   đạt ngân sách tốc độ `LANGUAGE_SELECTION.md` 5.1 và chỉ tiêu `docs/PLAN.md`; đạt cổng `APP_INTEGRITY.md`;
   `docs/THREAT_MODEL.md` đã rà cho nền tảng mới (GĐ2: SANE/libsecret, WASM + IndexedDB; GĐ3: Keychain, ICA).
-- Thứ tự giữ đúng bảng 5.3 ⇒ không phải đảo thứ tự, không cần AKB `decision` theo điểm 6. Nếu có lý do người dùng cụ thể
+- **Đảo thứ tự** so với bảng 5.3 / ADR-0009 bộ quy ước: chỉ Android, bỏ Windows (ADR-0017, chủ dự án 14/12/2026; phiếu XD-0064; AKB `decision`
+  ghi theo điểm 6). Nếu có lý do người dùng cụ thể
   để đưa iOS/PWA lên sớm (vd. phiếu `20261125-AP3` iPhone qua PWA) ⇒ chủ dự án quyết, ghi lại ở đây.
 
 ### 7.1. Vị trí cài đặt và dữ liệu (`INSTALL_LOCATIONS.md` v1.0.0, phiếu DP-0003, 04/12/2026)
