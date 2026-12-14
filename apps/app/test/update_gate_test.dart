@@ -124,6 +124,7 @@ Future<_Rig> _pump(
   Map<String, Object> prefs = const {},
   bool keyMissing = false,
   String? pin,
+  MemoryLibraryRepository? repo,
 }) async {
   tester.view.physicalSize = const Size(1000, 2000);
   tester.view.devicePixelRatio = 1;
@@ -132,7 +133,7 @@ Future<_Rig> _pump(
     ..cachedResult = cached ?? unknownUpdateGate
     ..checkResult = check;
   final updater = FakeAppUpdater();
-  final platform = FakePlatform(repo: MemoryLibraryRepository(persistent: true)..backup = backup)
+  final platform = FakePlatform(repo: (repo ?? MemoryLibraryRepository(persistent: true))..backup = backup)
     ..updates = updates
     ..updater = updater;
   if (guard != null) platform.guard = guard;
@@ -331,6 +332,36 @@ void main() {
 
     await _pump(tester, prefs: {'resume_tab': 3});
     expect(find.text('Giao diện'), findsWidgets, reason: 'mở thẳng mục Cài đặt');
+  });
+
+  testWidgets('resume_route: tài liệu đang mở lúc cài ⇒ mở lại đúng tài liệu; tài liệu không còn ⇒ ở lại mục', (tester) async {
+    final settings = await freshSettings();
+    settings.currentTab = 0;
+    settings.documentOpened('d1');
+    settings.currentTab = 2;
+    await settings.saveResumeTab();
+    expect(settings.takeResumeDocument(), isNull, reason: 'tài liệu ở mục khác mục đang hiện ⇒ không lưu');
+    settings
+      ..currentTab = 0
+      ..documentOpened('d1');
+    await settings.saveResumeTab();
+    expect(settings.takeResumeDocument(), 'd1');
+    expect(settings.takeResumeDocument(), isNull, reason: 'chỉ dùng một lần');
+    settings.documentClosed('d1');
+    await settings.saveResumeTab();
+    expect(settings.takeResumeDocument(), isNull, reason: 'đã đóng tài liệu ⇒ không mở lại');
+
+    final repo = MemoryLibraryRepository(persistent: true);
+    final id = await repo.createDocument('Hợp đồng thuê nhà');
+    await _pump(tester, repo: repo, prefs: {'resume_tab': 0, 'resume_document': id});
+    expect(find.text('Hợp đồng thuê nhà'), findsWidgets);
+    expect(find.byType(BackButton), findsOneWidget, reason: 'đang ở trang tài liệu, không phải danh sách');
+  });
+
+  testWidgets('resume_route: tài liệu đã bị xoá ⇒ không mở, ở lại mục', (tester) async {
+    await _pump(tester, prefs: {'resume_tab': 0, 'resume_document': 'khong-ton-tai'});
+    expect(find.byType(BackButton), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Xuất dữ liệu ⇒ hộp thoại mật khẩu PHÍA TRÊN modal, lưu .tsubak, vẫn khoá', (tester) async {

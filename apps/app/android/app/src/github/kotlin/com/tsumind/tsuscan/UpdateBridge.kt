@@ -9,6 +9,7 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInstaller
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.Process
@@ -130,10 +131,14 @@ class UpdateBridge(private val activity: Activity) {
                 s.fsync(out)
             }
             pendingSession = id
-            val intent = Intent(activity, InstallResultReceiver::class.java).setPackage(activity.packageName)
+            // Kết quả phiên cài gửi tới ACTIVITY trung chuyển (không phải broadcast): khi cài xong, hệ điều hành gửi kết quả vào tiến
+            // trình mới của bản vừa cài - mở activity do hệ thống gửi là đường Android cho phép để TỰ MỞ LẠI app (APP_INTEGRITY 2.7 bước 4).
+            val intent = Intent(activity, InstallResultActivity::class.java)
+                .setPackage(activity.packageName)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             val flags = PendingIntent.FLAG_UPDATE_CURRENT or
                 (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
-            s.commit(PendingIntent.getBroadcast(activity, id, intent, flags).intentSender)
+            s.commit(PendingIntent.getActivity(activity, id, intent, flags).intentSender)
         }
     }
 
@@ -145,50 +150,74 @@ class UpdateBridge(private val activity: Activity) {
     }
 }
 
-/** Kết quả phiên cài: cần xác nhận ⇒ mở màn của hệ điều hành; lỗi/huỷ ⇒ báo Dart (bản đang chạy giữ nguyên). */
-class InstallResultReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) {
-        // Chỉ nhận kết quả của đúng phiên app vừa mở.
-        val session = intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1)
-        if (session != pendingSession) return
-        when (intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
-            PackageInstaller.STATUS_PENDING_USER_ACTION -> {
-                @Suppress("DEPRECATION")
-                val confirm = if (Build.VERSION.SDK_INT >= 33) {
-                    intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
-                } else {
-                    intent.getParcelableExtra(Intent.EXTRA_INTENT)
-                }
-                // Chống chuyển hướng intent: chỉ mở màn xác nhận cài của hệ điều hành, bỏ mọi cờ cấp quyền URI.
-                // Android 8-9 dùng CONFIRM_PERMISSIONS. Màn đích phải thuộc app hệ thống.
-                val system = confirm?.resolveActivityInfo(context.packageManager, 0)?.applicationInfo?.flags
-                    ?.and(ApplicationInfo.FLAG_SYSTEM)
-                if (confirm == null || confirm.action !in CONFIRM_ACTIONS || system == null || system == 0) {
-                    finishInstall(session, "update.io")
-                    return
-                }
-                confirm.flags = (confirm.flags and GRANT_FLAGS.inv()) or Intent.FLAG_ACTIVITY_NEW_TASK
-                pendingConfirm = confirm
-                try {
-                    context.startActivity(confirm)
-                } catch (e: Exception) {
-                    finishInstall(session, "update.io")
-                }
-            }
-            PackageInstaller.STATUS_SUCCESS -> finishInstall(session, null)
-            PackageInstaller.STATUS_FAILURE_ABORTED -> finishInstall(session, "update.cancelled")
-            PackageInstaller.STATUS_FAILURE_STORAGE -> finishInstall(session, "update.io")
-            else -> finishInstall(session, "update.mismatch")
-        }
-    }
-
-    private companion object {
-        val CONFIRM_ACTIONS =
-            setOf("android.content.pm.action.CONFIRM_INSTALL", "android.content.pm.action.CONFIRM_PERMISSIONS")
-        const val GRANT_FLAGS = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
-            Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or Intent.FLAG_GRANT_PREFIX_URI_PERMISSION
+/** Đích nhận kết quả phiên cài (từ 26.12.15xx): trong suốt, xử lý rồi đóng ngay. */
+class InstallResultActivity : Activity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        handleInstallStatus(this, intent)
+        finish()
     }
 }
+
+/** Đích nhận kết quả của phiên cài do bản CŨ (<= 26.12.1402) mở - giữ để lần cập nhật từ bản cũ vẫn được xử lý/mở lại. */
+class InstallResultReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) = handleInstallStatus(context, intent)
+}
+
+/** Dự phòng: hệ điều hành báo gói của chính app vừa được thay ⇒ mở lại nếu đúng là cập nhật một chạm (`Relaunch`). */
+class PackageReplacedReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) Relaunch.openIfSelfUpdated(context, "package-replaced")
+    }
+}
+
+/** Kết quả phiên cài: cần xác nhận ⇒ mở màn của hệ điều hành; xong ⇒ mở lại app; lỗi/huỷ ⇒ báo Dart (bản đang chạy giữ nguyên). */
+private fun handleInstallStatus(context: Context, intent: Intent) {
+    val session = intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1)
+    val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
+    // Cài xong: tiến trình cũ đã bị dừng, đây là tiến trình của bản mới (`pendingSession` đã mất) ⇒ không so phiên; `Relaunch` tự kiểm
+    // bên cài là chính app + vừa cập nhật. Component không export nên chỉ PendingIntent của chính app (hệ thống gửi) tới được đây.
+    if (status == PackageInstaller.STATUS_SUCCESS) {
+        Relaunch.openIfSelfUpdated(context, "install-status")
+        finishInstall(session, null)
+        return
+    }
+    // Chỉ nhận kết quả của đúng phiên app vừa mở.
+    if (session != pendingSession) return
+    when (status) {
+        PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+            @Suppress("DEPRECATION")
+            val confirm = if (Build.VERSION.SDK_INT >= 33) {
+                intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
+            } else {
+                intent.getParcelableExtra(Intent.EXTRA_INTENT)
+            }
+            // Chống chuyển hướng intent: chỉ mở màn xác nhận cài của hệ điều hành, bỏ mọi cờ cấp quyền URI.
+            // Android 8-9 dùng CONFIRM_PERMISSIONS. Màn đích phải thuộc app hệ thống.
+            val system = confirm?.resolveActivityInfo(context.packageManager, 0)?.applicationInfo?.flags
+                ?.and(ApplicationInfo.FLAG_SYSTEM)
+            if (confirm == null || confirm.action !in CONFIRM_ACTIONS || system == null || system == 0) {
+                finishInstall(session, "update.io")
+                return
+            }
+            confirm.flags = (confirm.flags and GRANT_FLAGS.inv()) or Intent.FLAG_ACTIVITY_NEW_TASK
+            pendingConfirm = confirm
+            try {
+                context.startActivity(confirm)
+            } catch (e: Exception) {
+                finishInstall(session, "update.io")
+            }
+        }
+        PackageInstaller.STATUS_FAILURE_ABORTED -> finishInstall(session, "update.cancelled")
+        PackageInstaller.STATUS_FAILURE_STORAGE -> finishInstall(session, "update.io")
+        else -> finishInstall(session, "update.mismatch")
+    }
+}
+
+private val CONFIRM_ACTIONS =
+    setOf("android.content.pm.action.CONFIRM_INSTALL", "android.content.pm.action.CONFIRM_PERMISSIONS")
+private const val GRANT_FLAGS = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+    Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or Intent.FLAG_GRANT_PREFIX_URI_PERMISSION
 
 /** Kết quả đang chờ của lượt cài (một lượt một lúc) + mã phiên `PackageInstaller` của nó. */
 internal var pendingResult: MethodChannel.Result? = null

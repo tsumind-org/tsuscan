@@ -4,6 +4,9 @@ Theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản theo
 
 ## [Chưa phát hành]
 
+- Cập nhật một chạm: cài xong bản mới, TsuScan **tự mở lại**, đúng mục và đúng tài liệu đang xem (trước đây phải tự bấm biểu tượng).
+  Chỉ tự mở khi chính app cập nhật; cài qua cửa hàng hay máy tính thì không.
+
 ## [26.12.1402] - 14/12/2026 - Bản chính thức Android đầu tiên
 
 - Sửa lỗi: thông báo "Đã chuyển ... vào thùng rác" (nút Hoàn tác) và gợi ý đổi tên không tự ẩn, bám theo qua mọi màn; nay tự ẩn sau

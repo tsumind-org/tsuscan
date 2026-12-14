@@ -236,9 +236,19 @@ Chủ dự án 14/12/2026: "phát hành bản Android hoàn chỉnh" ⇒ làm P1
 - [x] Website "Bản chính thức" + SHA-256 thật: PR #85 ĐÃ GỘP, deploy xong (link tải 200); phiếu WEB-0039 → website chính; KN-0060 → bộ quy ước
 - [x] Thử "Cập nhật ngay" trên Galaxy M32 (15/12/2026 00:46): beta.2 mở ⇒ modal khoá "Cần cập nhật ứng dụng" (26.12.1402) ⇒ "Cập nhật ngay" ⇒ tải +
   kiểm ⇒ hộp xác nhận của Android ⇒ cài đè; mở lại: 26.12.1402, giữ nguyên dữ liệu, hết modal, logcat 0 crash
-- [ ] **Tự mở lại sau cập nhật** (APP_INTEGRITY 2.7 bước 4 `MUST`): hiện cài xong app đóng về màn hình chính. Thử `ACTION_MY_PACKAGE_REPLACED`
-  ⇒ mở `MainActivity` trên máy thật (Android 10+ có thể chặn mở activity từ nền); bị chặn ⇒ ghi giới hạn nền tảng vào bảng 2.7 qua phiếu
-  bộ quy ước. Ghi nhận thêm: trước hộp xác nhận, app mở trang "Cài đặt ứng dụng không xác định" dạng DANH SÁCH dù quyền đã bật (kiểm lại
+- [ ] **Tự mở lại sau cập nhật** (APP_INTEGRITY 2.7.2 `MUST`, phiếu HD-0214, chủ dự án 15/12/2026): bản 1402 cài xong đóng về màn hình
+  chính. Sửa (nhánh `feat/p12-tu-mo-lai-sau-cap-nhat`):
+  - [x] Kết quả phiên `PackageInstaller` gửi tới `InstallResultActivity` (trong suốt, không export) qua `PendingIntent.getActivity` ⇒ hệ
+    thống mở được activity trong tiến trình bản mới ⇒ `Relaunch.openIfSelfUpdated`; dự phòng `PackageReplacedReceiver`
+    (`MY_PACKAGE_REPLACED`). `UpdateRules.shouldRelaunch`: chỉ khi bên cài là chính app, vừa cập nhật <= 5 phút, đúng một lần
+    (`MainActivity.onCreate` đánh dấu); receiver cũ giữ cho phiên do bản <= 1402 mở.
+  - [x] Mở đúng chỗ: `resume_route` lưu thêm tài liệu đang mở (chỉ khi thuộc mục đang hiện); `HomeShell` mở lại nếu tài liệu còn.
+  - [x] Test JVM `tuMoLaiChiKhiChinhAppVuaTuCapNhat` + 2 widget test `resume_route` (đã thử phá mã ⇒ đỏ).
+  - [ ] Thử thật trên M32: APK thử A ⇒ cập nhật một chạm lên B ⇒ tự mở lại đúng tài liệu; khai `update_gate.relaunch` (`device_check`)
+  - [ ] Thử thật đường từ bản cũ: APK thử dựng từ mã 1402 ⇒ cập nhật lên B. Phiên cài do bản cũ mở gửi kết quả tới `InstallResultReceiver`
+    (broadcast) ⇒ Android 10+ có thể chặn mở từ nền ⇒ ghi kết quả (đạt / giới hạn chỉ ở lần nâng đầu tiên từ 1402)
+  - [ ] Phát hành bản vá chứa sửa này
+- [ ] Ghi nhận thêm: trước hộp xác nhận, app mở trang "Cài đặt ứng dụng không xác định" dạng DANH SÁCH dù quyền đã bật (kiểm lại
   `canRequestPackageInstalls()` lúc chạy trên Samsung)
 
 Tiêu chí: Release `v26.12.1402` công bố (không Pre-release), bản kê có `tsuscan` = `26.12.1402`, website cho tải bản chính thức.

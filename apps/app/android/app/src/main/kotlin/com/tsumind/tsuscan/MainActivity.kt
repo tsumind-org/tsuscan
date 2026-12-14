@@ -3,6 +3,7 @@ package com.tsumind.tsuscan
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import android.os.Bundle
 import android.provider.DocumentsContract
 import android.provider.Settings
 import androidx.activity.result.contract.ActivityResultContracts
@@ -22,6 +23,12 @@ class MainActivity : FlutterFragmentActivity() {
     private var pendingOpen: Pair<MethodChannel.Result, String>? = null
     private val update by lazy { UpdateBridge(this) }
     private val guard by lazy { GuardBridge(this) }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // Đã mở ⇒ lần cập nhật hiện tại không cần tự mở lại nữa (APP_INTEGRITY.md 2.7 bước 4, `Relaunch`).
+        Relaunch.markHandled(this)
+    }
 
     private val createDocument =
         registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
