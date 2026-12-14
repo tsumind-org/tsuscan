@@ -5,6 +5,13 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [ ] **Phase P12 - bản chính thức Android `26.12.1402`** (chủ dự án 14/12/2026 "phát hành bản Android hoàn chỉnh"; P9 TsuLink sang bản sau):
+  PR #83 (`26.12.1401`) ĐÃ GỘP, thẻ `v26.12.1401` đã đẩy nhưng run 49290970430 bị HUỶ trước khi ký (thử P7a trên M32 lộ lỗi SnackBar không tự
+  ẩn) - thẻ giữ nguyên, không có Release. Bản sửa + nâng `26.12.1402`: nhánh `fix/p12-snackbar-tu-an`. **👤 Chờ** sau khi đẩy `v26.12.1402`:
+  duyệt Environment `release` ⇒ Release NHÁP + VirusTotal ⇒ chủ dự án bấm công bố ⇒ `kenh-phat-hanh.yml` nâng `latest` ⇒ agent cập nhật website
+  + phiếu WEB, thử "Cập nhật ngay" trên M32. Lưu ý: `git push` thẻ in "Cannot create ref due to creations being restricted" nhưng thẻ VẪN
+  được tạo - kiểm bằng `git ls-remote`, đừng đẩy lại.
+- [x] **P7a chạy thật trên Galaxy M32** (14/12/2026): đạt hết (chi tiết phiếu `20261124-08` mục 7). Còn P7b (chú thích/ký/che) trên máy thật.
 - [x] **Phase AND1 - chỉ Android, dừng Windows** (chủ dự án 14/12/2026, ADR-0017): gỡ job CI Windows (`app-platforms.yml`), giữ mã
   `apps/app/windows/`; AGENTS/ARCHITECTURE/PLAN (P10 ⏸, huy hiệu C4-C7 ⏸)/README/FEATURES/ghi chú phát hành; website bỏ Windows + khối máy
   scan. Phiếu XD-0064 (bộ quy ước, ngoại lệ ADR-0009), WEB-0038 (website chính). Kế tiếp: P9 (TsuLink Android ⇄ Android) hoặc P12 bản ổn
