@@ -209,7 +209,7 @@ jobs:
           cat > notes.md <<EOF
           TsuScan $V - quét tài liệu, OCR tiếng Việt, xử lý ngay trên thiết bị. Dữ liệu mã hoá, chỉ nằm trên điện thoại của bạn.
 
-          **Bản thử nghiệm Android** (Android 8.0 trở lên). Windows: sắp có.
+          **Bản thử nghiệm Android** (Android 8.0 trở lên).
           - \`tsuscan_${V}_android-arm64.apk\` - hầu hết điện thoại đời mới.
           - \`tsuscan_${V}_android-universal.apk\` - máy 32-bit, máy ảo, khi không chắc chọn tệp nào.
           APK ký bằng khoá riêng của TsuScan; app tự kiểm bản mới và cập nhật bằng nút **Cập nhật ngay**. Cần cho phép cài từ nguồn này

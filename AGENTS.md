@@ -42,9 +42,9 @@ xuất tại repo `tsumind-standards` theo `.standards/docs/SYNC.md` mục 1.
   Astro (`apps/site`). Không máy chủ (ADR-0013 bỏ `services/sync-api`). Lý do: `docs/adr/0001-*`, `0013-*`.
 - **Hạng xác thực**: không tài khoản (bộ quy ước ADR-0008); chỉ khóa app cục bộ PIN/sinh trắc. Mạng chỉ E1-E5 khai ở
   `network-egress.json` (cổng 5f). ADR-0013 thay ADR-0003.
-- **Nền tảng theo giai đoạn** (`LANGUAGE_SELECTION.md` 5.3): website → Windows (x64) → Android; Linux/macOS/iOS
-  DỪNG (bộ quy ước ADR-0009, ADR-0012 repo); đang ở GĐ1 (chưa phát hành). Chi tiết + cổng chuyển: `docs/ARCHITECTURE.md` mục 7
-- **Website sản phẩm** (`PRODUCT_POLICY.md` 5.1): `scan.tsumind.com` (chưa dựng - P11); bố cục khai ở
+- **Nền tảng**: **chỉ Android** (chủ dự án 14/12/2026, `docs/adr/0017-*.md` - ngoại lệ thứ tự ADR-0009 bộ quy ước); Windows, Linux,
+  macOS, iOS DỪNG (ADR-0012, ADR-0017). Android đang ở bản thử nghiệm. Chi tiết: `docs/ARCHITECTURE.md` mục 7
+- **Website sản phẩm** (`PRODUCT_POLICY.md` 5.1): `scan.tsumind.com` (đã lên 09/12/2026, P11); bố cục khai ở
   `docs/ARCHITECTURE.md` mục 8
 - **Mức phân loại dữ liệu cao nhất**: **D3** (giấy tờ tùy thân, hợp đồng, hồ sơ) - mọi thay đổi đụng mã hóa/đồng
   bộ/xác thực/bộ đọc dữ liệu không tin cậy `MUST` có phiếu rà soát theo `.standards/docs/templates/SECURITY_REVIEW.md`.
@@ -78,8 +78,8 @@ cd apps/app && flutter test && flutter run -d linux
 | --- | --- | --- |
 | Tên repo `tsuscan` thay vì dạng có tiền tố hệ (`ECOSYSTEM_IDENTITY.md` mục 3) | Theo cách đặt tên mới của hệ (tsufiles, tsucontact, tsuswico), chủ dự án chốt 18/11/2026; `NAMING_CONVENTION.md` mục 3.4 nay đã ghi `tsuscan` | Không cần đề xuất thêm |
 | Logo riêng (cú + tia quét) từ 04/12/2026, chưa có SVG | Chủ dự án giao ảnh raster; vector hoá tự động mất quầng sáng (`assets/brand/README.md` mục 2) | Có tệp vector gốc ⇒ thêm `mark.svg`; đổi logo = thay `assets/brand/source/original/` + `tools/brand/*` |
-| iOS/macOS: giữ mã `ios/`, `macos/` (không dựng), job CI Apple đã gỡ 04/12/2026 | Thứ tự nền tảng tuyệt đối (bộ quy ước ADR-0009 2.4, phiếu UT1/KN5R): Linux, macOS, iOS dừng; Windows chỉ x64 | Không việc iOS/macOS mới; tới GĐ3 hỏi chủ dự án ngày, khôi phục job theo `docs/adr/0012-*.md` mục 3 |
-| Bản thử nghiệm Android trước Windows hoàn thiện (thứ tự tuyệt đối ADR-0009 bộ quy ước) | Chủ dự án duyệt 09/12/2026 - luồng cốt lõi là camera điện thoại (`docs/adr/0016-*.md`) | Bản ổn định Android + Play chờ Windows hoàn thiện (P10); hết lệch khi đó |
+| iOS/macOS: giữ mã `ios/`, `macos/` (không dựng), job CI Apple đã gỡ 04/12/2026 | Thứ tự nền tảng tuyệt đối (bộ quy ước ADR-0009 2.4, phiếu UT1/KN5R): Linux, macOS, iOS dừng | Không việc iOS/macOS mới; cần lại ⇒ hỏi chủ dự án ngày, khôi phục job theo `docs/adr/0012-*.md` mục 3 |
+| Chỉ Android, Windows DỪNG (ngược thứ tự tuyệt đối Website → Windows → Android, ADR-0009 bộ quy ước) | Chủ dự án quyết 14/12/2026 - luồng cốt lõi là camera điện thoại (`docs/adr/0017-*.md`, thay ADR-0016 mục 2 điểm 1); mã `apps/app/windows/` giữ, job CI Windows đã gỡ | Phiếu XD-0063 gửi bộ quy ước; cần lại Windows ⇒ ADR mới, khôi phục theo ADR-0017 mục 3 |
 | Giấy phép AGPL-3.0 | Dữ liệu D3, bản phái sinh phải công khai mã | ADR-0004 |
 
 ### B.5. Việc riêng của repo cần biết trước khi sửa
