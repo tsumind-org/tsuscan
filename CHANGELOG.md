@@ -4,6 +4,12 @@ Theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản theo
 
 ## [Chưa phát hành]
 
+## [26.12.1401] - 14/12/2026 - Bản chính thức Android đầu tiên
+
+- Bản ổn định đầu tiên cho Android 8 trở lên (quét, nhận dạng chữ tiếng Việt, kho mã hoá, khoá PIN/vân tay, sao lưu `.tsubak`).
+  Từ bản này app thấy bản mới qua nút **Cập nhật ngay** (bản kê phiên bản chỉ nâng theo bản chính thức).
+- Gồm mọi thay đổi bên dưới kể từ `26.12.1301-beta.2`. Đồng bộ TsuLink giữa hai điện thoại (P9) làm ở bản sau.
+
 ### AND1 (14/12/2026) - Chỉ Android
 
 - TsuScan tập trung hoàn thiện app Android; không làm bản Windows (website bỏ mục Windows và khối máy scan trên Windows).
