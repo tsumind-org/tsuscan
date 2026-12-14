@@ -5,14 +5,15 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] **BG-0008 - màu biểu tượng + xanh dương tươi**: PR #75 ĐÃ GỘP 14/12 (làn C, rà độc lập), website đã deploy, phiếu WEB-0036 đã gửi.
-  Còn DUY NHẤT: xem Sáng + Tối trên Galaxy M32 (14/12 chưa cắm máy).
+- [x] **BG-0008 - màu biểu tượng + xanh dương tươi** (XONG 14/12/2026): PR #75 + #76 ĐÃ GỘP, website deploy, phiếu WEB-0036 (website chính
+  nhận, xử lý ở ngữ cảnh mới). Galaxy M32 (APK thử `com.tsumind.tsuscan.thu` dựng từ `main`, đã gỡ): Sáng + Tối thanh điều hướng, chip, màn
+  camera chế độ Sáng ĐẠT. Bẫy: dựng APK release arm64 lần đầu ~32 phút, adb rớt `offline` trong lúc đó ⇒ cắm lại cáp + cho phép gỡ lỗi USB.
 - [ ] **Phase A4 - beta.2 + Galaxy M32** (13/12/2026 tối): PR #73 (phiên bản `26.12.1301`) ĐÃ GỘP; thẻ `v26.12.1301-beta.2` ký (chủ dự án duyệt
   Environment `release` - agent `tsumind-tsudev` không nằm trong Required reviewers, đổi là quyết định chủ dự án + ADR), VirusTotal sạch ⇒ tự công
   bố Pre-release. Rà độc lập opus trước ký: ĐẠT CÓ ĐIỀU KIỆN (đã đáp ứng). M32 Android 13 qua USB (adb Windows `C:\Users\tsumind\tools\platform-tools`;
   WSL không thấy USB, chưa có usbipd): cài đè beta.1 → beta.2 giữ dữ liệu, khoá PIN + sinh trắc bản ký thật ĐẠT (cả vân tay lạ bị từ chối) ⇒ điều kiện phiếu rà soát A4 đủ.
-  Website `tai-ve.ts`/`nhat-ky.ts` → beta.2 (PR docs/a4-beta2-m32) + phiếu WEB. **Còn**: "Cập nhật ngay" - bản kê chưa có mục `tsuscan`, chờ
-  **XD-0056** (phiên điều phối bộ quy ước; phiên tsumind trả lời không làm được); P7a/P7b mục chưa kiểm (nâng lược đồ ĐÃ ĐẠT qua cài đè). Bẫy: adb.exe
+  Website `tai-ve.ts`/`nhat-ky.ts` → beta.2 (PR docs/a4-beta2-m32) + phiếu WEB. **Còn**: "Cập nhật ngay" - bản kê chưa có mục `tsuscan`, XD-0056 XONG 14/12 (phiên bộ quy ước: 2 ruleset thẻ `v*`,
+  `dat-versions-env.sh --kiem` ĐẠT) ⇒ CI tự nâng `latest` ở lần phát hành kế; P7a/P7b mục chưa kiểm (nâng lược đồ ĐÃ ĐẠT qua cài đè). Bẫy: adb.exe
   gọi từ WSL thỉnh thoảng `UtilAcceptVsock: accept4 failed 110` ⇒ lệnh rơi im lặng; gộp nhiều thao tác vào MỘT `adb shell "..."` và kiểm lại trạng thái (lần đầu tắt khoá app tưởng xong mà chưa ăn - kiểm `checked=` trong uiautomator).
 - [x] **Phase A4 - sinh trắc Android 8/9 + OCR/camera** (13/12/2026): PR #71 ĐÃ GỘP (làn C, rà độc lập opus "đạt có điều kiện") - ép
   `androidx.biometric 1.4.0` (`androidx.core` >= 1.18 làm rỗng `FingerprintManagerCompat`, AKB ISS-20261213-1340-db0c), chữ hộp sinh trắc tiếng
