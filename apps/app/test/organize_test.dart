@@ -101,4 +101,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Sổ đỏ'), findsOneWidget);
   });
+
+  // Máy thật M32 14/12/2026: Flutter 3.47 cho SnackBar có nút `persist: true` mặc định ⇒ "Hoàn tác" không bao giờ tự ẩn.
+  testWidgets('SnackBar "Hoàn tác" tự ẩn sau 8 giây', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.widgetWithText(FloatingActionButton, 'Tài liệu mới'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Hợp đồng');
+    await tester.tap(find.widgetWithText(FilledButton, 'Lưu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Chuyển vào thùng rác'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Chuyển vào thùng rác'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hoàn tác'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 9));
+    await tester.pumpAndSettle();
+    expect(find.text('Hoàn tác'), findsNothing);
+  });
 }

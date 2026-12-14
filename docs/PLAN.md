@@ -222,17 +222,19 @@ Tiêu chí: Release thử `v26.12.DDNN-beta.1` công bố, 2 APK ký đúng vân
 
 Tiêu chí: tải APK từ `scan.tsumind.com` cài được trên Galaxy M32, mở kho, chụp + OCR chạy.
 
-## Phase P12 - Bản chính thức Android đầu tiên `26.12.1401`
+## Phase P12 - Bản chính thức Android đầu tiên `26.12.1402`
 
 Chủ dự án 14/12/2026: "phát hành bản Android hoàn chỉnh" ⇒ làm P12 trước P9 (TsuLink sang bản sau, app dùng được trọn vẹn khi chưa có đồng bộ).
 
-- [ ] PR nâng `26.12.1401+26121401` + ghi chú phát hành phân biệt bản chính thức/thử nghiệm (`release.yml`) + CHANGELOG
-- [ ] Thẻ `v26.12.1401` ⇒ `release.yml` (👤 duyệt Environment `release`) ⇒ Release NHÁP, 2 APK ký đúng vân tay, VirusTotal sạch, `gh attestation verify`
+- [x] PR nâng `26.12.1401+26121401` + ghi chú phát hành phân biệt bản chính thức/thử nghiệm (`release.yml`) + CHANGELOG - PR #83 ĐÃ GỘP (làn C, rà độc lập opus ĐẠT CÓ ĐIỀU KIỆN, đã đáp ứng)
+- [x] Thử P7a trên Galaxy M32 bằng beta.2 (14/12): đạt hết; lộ lỗi SnackBar "Hoàn tác" không tự ẩn (Flutter 3.47 `persist` mặc định) ⇒ huỷ run
+  49290970430 của thẻ `v26.12.1401` (chưa ký, chưa có Release; thẻ giữ nguyên - không xoá thẻ), sửa + test hồi quy, phát hành `26.12.1402`
+- [ ] Thẻ `v26.12.1402` ⇒ `release.yml` (👤 duyệt Environment `release`) ⇒ Release NHÁP, 2 APK ký đúng vân tay, VirusTotal sạch, `gh attestation verify`
 - [ ] 👤 công bố bản nháp (bản ổn định không tự công bố) ⇒ `kenh-phat-hanh.yml` nâng `latest` của `tsuscan` trong bản kê
 - [ ] Website `tai-ve.ts`/`nhat-ky.ts`/trang chủ: "Bản chính thức" + SHA-256 thật; phiếu WEB tới website chính
-- [ ] Thử "Cập nhật ngay" trên Galaxy M32 (beta.2 ⇒ 26.12.1401) khi điện thoại cắm USB
+- [ ] Thử "Cập nhật ngay" trên Galaxy M32 (beta.2 ⇒ 26.12.1402) khi điện thoại cắm USB
 
-Tiêu chí: Release `v26.12.1401` công bố (không Pre-release), bản kê có `tsuscan` = `26.12.1401`, website cho tải bản chính thức.
+Tiêu chí: Release `v26.12.1402` công bố (không Pre-release), bản kê có `tsuscan` = `26.12.1402`, website cho tải bản chính thức.
 
 ## Phase AND1 - Chỉ Android, dừng Windows (ADR-0017)
 

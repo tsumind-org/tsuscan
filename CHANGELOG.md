@@ -4,8 +4,10 @@ Theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản theo
 
 ## [Chưa phát hành]
 
-## [26.12.1401] - 14/12/2026 - Bản chính thức Android đầu tiên
+## [26.12.1402] - 14/12/2026 - Bản chính thức Android đầu tiên
 
+- Sửa lỗi: thông báo "Đã chuyển ... vào thùng rác" (nút Hoàn tác) và gợi ý đổi tên không tự ẩn, bám theo qua mọi màn; nay tự ẩn sau
+  8-10 giây (giữ lại đến khi đóng nếu đang dùng trình đọc màn hình).
 - Bản ổn định đầu tiên cho Android 8 trở lên (quét, nhận dạng chữ tiếng Việt, kho mã hoá, khoá PIN/vân tay, sao lưu `.tsubak`).
   Từ bản này app thấy bản mới qua nút **Cập nhật ngay** (bản kê phiên bản chỉ nâng theo bản chính thức).
 - Gồm mọi thay đổi bên dưới kể từ `26.12.1301-beta.2`. Đồng bộ TsuLink giữa hai điện thoại (P9) làm ở bản sau.
