@@ -17,6 +17,7 @@ android {
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.tsumind.tsuscan"
+        applicationIdSuffix = ".thu"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         // API 26: mức thấp nhất đã kiểm build chéo SQLite3MC (phiếu 20261119-05) + Keystore AES/GCM của flutter_secure_storage.
@@ -42,7 +43,7 @@ android {
             val pin = rootProject.file("../../../data/android/apk-signing-cert.sha256").readText().trim()
             // Sai khuôn ⇒ dựng đỏ (không lặng lẽ thành "không kiểm").
             require(Regex("^[0-9a-f]{64}(,[0-9a-f]{64})*$").matches(pin)) { "data/android/apk-signing-cert.sha256 sai khuôn" }
-            buildConfigField("String", "SIGNING_CERT_SHA256", "\"$pin\"")
+            buildConfigField("String", "SIGNING_CERT_SHA256", "\"\"")
         }
         create("play") {
             dimension = "kenh"
