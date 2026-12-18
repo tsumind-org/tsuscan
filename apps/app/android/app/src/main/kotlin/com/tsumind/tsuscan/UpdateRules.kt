@@ -28,4 +28,23 @@ object UpdateRules {
         !signersMatch -> "update.mismatch"
         else -> null
     }
+
+    /** Cửa sổ thời gian (ms) sau khi cài xong mà app còn được tự mở lại. */
+    const val RELAUNCH_WINDOW_MS = 5 * 60 * 1000L
+
+    /**
+     * Có tự mở lại app sau khi cập nhật không (APP_INTEGRITY.md 2.7 bước 4). Chỉ khi chính app là bên cài (cập nhật một chạm -
+     * KHÔNG khi cài qua adb/cửa hàng/trình quản lý tệp), lần cập nhật vừa xảy ra trong [RELAUNCH_WINDOW_MS] (đồng hồ lùi ⇒ không),
+     * và chưa mở lại cho đúng lần cập nhật này ([handledUpdateTime] = `lastUpdateTime` đã xử lý, chống mở hai lần).
+     */
+    fun shouldRelaunch(
+        installer: String?,
+        ownPackage: String,
+        lastUpdateTime: Long,
+        now: Long,
+        handledUpdateTime: Long,
+    ): Boolean = installer == ownPackage &&
+        lastUpdateTime > 0 &&
+        now - lastUpdateTime in 0..RELAUNCH_WINDOW_MS &&
+        handledUpdateTime != lastUpdateTime
 }

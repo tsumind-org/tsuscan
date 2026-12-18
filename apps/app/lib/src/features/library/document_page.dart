@@ -7,6 +7,7 @@ import '../../app_scope.dart';
 import '../../data/library_repository.dart';
 import '../../data/ocr.dart';
 import '../../services/ocr_queue.dart';
+import '../../services/settings_store.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/feedback.dart';
 import '../../utils/format.dart';
@@ -39,9 +40,14 @@ class _DocumentPageState extends State<DocumentScreen> {
 
   AppScope get _app => AppScope.of(context);
 
+  /// Cài đặt giữ để xoá `currentDocumentId` lúc đóng (không đọc `context` trong `dispose`).
+  SettingsStore? _settings;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // Tài liệu đang mở ⇒ cập nhật một chạm lưu kèm `resume_route`, mở lại đúng tài liệu (APP_INTEGRITY.md 2.7.2).
+    _settings ??= _app.settings..documentOpened(widget.documentId);
     final changes = _app.changes;
     if (!identical(changes, _changes)) {
       _changes?.removeListener(_reload);
@@ -59,6 +65,7 @@ class _DocumentPageState extends State<DocumentScreen> {
 
   @override
   void dispose() {
+    _settings?.documentClosed(widget.documentId);
     _changes?.removeListener(_reload);
     unawaited(_ocrDone?.cancel());
     unawaited(_ocrFailures?.cancel());

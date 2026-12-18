@@ -3,11 +3,13 @@ package com.tsumind.tsuscan
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import android.os.Bundle
 import android.provider.DocumentsContract
 import android.provider.Settings
 import androidx.activity.result.contract.ActivityResultContracts
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.io.IOException
@@ -22,6 +24,31 @@ class MainActivity : FlutterFragmentActivity() {
     private var pendingOpen: Pair<MethodChannel.Result, String>? = null
     private val update by lazy { UpdateBridge(this) }
     private val guard by lazy { GuardBridge(this) }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // Đã mở ⇒ lần cập nhật hiện tại không cần tự mở lại nữa (APP_INTEGRITY.md 2.7 bước 4, `Relaunch`).
+        Relaunch.markHandled(this)
+    }
+
+    // MÓC THỬ (chỉ worktree thử, không commit): có tệp thu-update.apk ở thư mục ngoài của app ⇒ gọi đúng luồng cài một chạm.
+    override fun onResume() {
+        super.onResume()
+        val src = java.io.File(getExternalFilesDir(null), "thu-update.apk")
+        if (!src.isFile) return
+        val dir = java.io.File(cacheDir, "update").apply { mkdirs() }
+        val dst = java.io.File(dir, "thu.apk")
+        src.copyTo(dst, overwrite = true)
+        src.delete()
+        update.handle(
+            MethodCall("install", mapOf("path" to dst.path)),
+            object : MethodChannel.Result {
+                override fun success(result: Any?) { android.util.Log.i("TsuScanUpdate", "thu: success $result") }
+                override fun error(code: String, msg: String?, details: Any?) { android.util.Log.i("TsuScanUpdate", "thu: error $code") }
+                override fun notImplemented() {}
+            },
+        )
+    }
 
     private val createDocument =
         registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->

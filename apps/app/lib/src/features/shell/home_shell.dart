@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../app_scope.dart';
 import '../../services/update_gate.dart';
 import '../../ui/theme/app_theme.dart';
+import '../library/document_page.dart';
 import '../library/library_page.dart';
 import '../scan/scan_page.dart';
 import '../search/search_page.dart';
@@ -34,6 +37,21 @@ class _HomeShellState extends State<HomeShell> {
     // Lần mở đầu sau cập nhật: về đúng mục đang mở lúc giao gói cho trình cài (`resume_route`).
     _index = settings.takeResumeTab(_pages.length) ?? _index;
     settings.currentTab = _index;
+    final doc = settings.takeResumeDocument();
+    if (doc != null) WidgetsBinding.instance.addPostFrameCallback((_) => _resumeDocument(doc));
+  }
+
+  /// Mở lại tài liệu đang xem lúc cập nhật (APP_INTEGRITY.md 2.7.2) - chỉ khi còn (đã xoá/không đọc được ⇒ ở lại mục).
+  Future<void> _resumeDocument(String id) async {
+    final app = AppScope.maybeOf(context);
+    if (app == null) return;
+    try {
+      await app.repository.document(id);
+    } on Object {
+      return;
+    }
+    if (!mounted) return;
+    unawaited(_keys[_index].currentState?.push(MaterialPageRoute<void>(builder: (_) => DocumentScreen(documentId: id))));
   }
 
   bool _restored = false;
