@@ -126,9 +126,9 @@ void main() {
         ),
       ),
     );
-    final ok = await confirmAndOpenExternal(ctx, urls, 'https://evil.vn/', dich: 'x');
+    final kq = await confirmAndOpenExternal(ctx, urls, 'https://evil.vn/', dich: 'x');
     await tester.pumpAndSettle();
-    expect(ok, isFalse);
+    expect(kq, KetQuaMo.loi);
     expect(find.byKey(const ValueKey('external-dialog')), findsNothing);
     expect(urls.opened, isEmpty);
   });

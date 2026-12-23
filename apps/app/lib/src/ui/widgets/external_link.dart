@@ -3,26 +3,31 @@ import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../services/url_opener.dart';
 import '../theme/app_theme.dart';
-import 'feedback.dart';
+
+/// Kết quả một lần mở ra ngoài. Tách [huy] khỏi [loi]: người dùng bấm "Huỷ" thì không được báo "không mở được".
+enum KetQuaMo { daMo, huy, loi }
 
 /// MỌI lối ra ngoài app đi qua đây (`PRODUCT_POLICY.md` 3.9): kiểm danh sách trắng TRƯỚC (trượt ⇒ không modal, chỉ log
 /// scheme + host), rồi modal xác nhận (focus mặc định "Huỷ"; Esc/quay lại/chạm ngoài = Huỷ), rồi mở đúng chuỗi đã tuần tự hoá lại.
-/// [dich] là danh từ đích ("trang sản phẩm"...). Trả `true` khi hệ điều hành đã mở.
-Future<bool> confirmAndOpenExternal(BuildContext context, UrlOpener urls, String rawUrl, {required String dich}) async {
+/// [dich] là danh từ đích ("trang sản phẩm"...). Không tự báo lỗi: bên gọi báo khi nhận [KetQuaMo.loi] (URL bị chặn hoặc hệ điều hành không mở được).
+Future<KetQuaMo> confirmAndOpenExternal(
+  BuildContext context,
+  UrlOpener urls,
+  String rawUrl, {
+  required String dich,
+}) async {
   final uri = allowedExternalUri(rawUrl);
   if (uri == null) {
     final head = '${Uri.tryParse(rawUrl)?.scheme}://${Uri.tryParse(rawUrl)?.host}';
     debugPrint('Từ chối mở URL ngoài danh sách trắng: ${head.length > 100 ? head.substring(0, 100) : head}');
-    return false;
+    return KetQuaMo.loi;
   }
   final ok = await showDialog<bool>(
     context: context,
     builder: (_) => _OpenExternalDialog(uri: uri, dich: dich),
   );
-  if (ok != true) return false;
-  final opened = await urls.open(uri.toString());
-  if (!opened && context.mounted) showWarning(context, AppLocalizations.of(context).externalOpenFailed);
-  return opened;
+  if (ok != true) return KetQuaMo.huy;
+  return await urls.open(uri.toString()) ? KetQuaMo.daMo : KetQuaMo.loi;
 }
 
 class _OpenExternalDialog extends StatelessWidget {

@@ -255,6 +255,11 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('update-manual')));
     await tester.pumpAndSettle();
     expect(r.platform.urls.opened, isEmpty, reason: 'modal xác nhận hiện trước, chưa mở');
+    await tester.tap(find.byKey(const ValueKey('external-cancel')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Không mở được'), findsNothing, reason: 'Huỷ không phải lỗi mở trang');
+    await tester.tap(find.byKey(const ValueKey('update-manual')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('external-open')));
     await tester.pumpAndSettle();
     expect(r.platform.urls.opened, [_releaseUrl]);
@@ -468,6 +473,11 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('unofficial-download')));
       await tester.pumpAndSettle();
       expect(r.platform.urls.opened, isEmpty, reason: 'modal xác nhận hiện trước, chưa mở');
+      await tester.tap(find.byKey(const ValueKey('external-cancel')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Không mở được'), findsNothing, reason: 'Huỷ không phải lỗi mở trang');
+      await tester.tap(find.byKey(const ValueKey('unofficial-download')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('external-open')));
       await tester.pumpAndSettle();
       expect(r.platform.urls.opened, [officialDownloadUrl]);

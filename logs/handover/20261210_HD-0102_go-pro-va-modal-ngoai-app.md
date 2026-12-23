@@ -58,3 +58,4 @@ app khác) qua modal xác nhận + danh sách trắng URL ghim trong mã. Không
 - **Còn lại**: `ms-windows-store://` và `apps.microsoft.com` chưa thêm vì chưa có mã Store (làm cùng P10 Windows); phiếu `WEB` cho website chính về nút Ủng hộ.
 - **Ngày**: 12/12/2026
 - **Ghi chú cho phiên gửi**: cổng 5a của `check-standards.sh` v13.87.0 nghi 2 ô PIN (`lock_screen.dart:111`, `pin_setup.dart:67`) là ô mật khẩu - cần khai `.central-login-allow` hoặc phiếu RA_SOAT_DANG_NHAP (ngoài phạm vi phiếu này).
+- **Đổi 24/12/2026** (ADR-0047 bộ quy ước): đã gỡ nút Ủng hộ, `kShowSupport`, modal và liên kết ở app lẫn website; phần B ở trên hết hiệu lực. Phần A và C giữ nguyên.

@@ -1273,9 +1273,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get externalCancel => 'Huỷ';
 
   @override
-  String get externalOpenFailed => 'Không mở được địa chỉ này.';
-
-  @override
   String get externalDestSite => 'trang sản phẩm';
 
   @override

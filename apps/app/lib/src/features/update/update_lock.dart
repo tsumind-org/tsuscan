@@ -175,13 +175,13 @@ class _UpdateLockModalState extends State<UpdateLockModal> {
   /// **Tải thủ công** (và kênh không cài tại chỗ được): trang Release/cửa hàng - chỉ URL trong danh sách trắng.
   Future<void> _manual() async {
     final l = AppLocalizations.of(context);
-    final ok = await confirmAndOpenExternal(
+    final kq = await confirmAndOpenExternal(
       context,
       widget.urls,
       widget.controller.status.updateUrl,
       dich: l.externalDestRelease,
     );
-    if (!ok && mounted) showWarning(context, l.updateOpenFailed);
+    if (kq == KetQuaMo.loi && mounted) showWarning(context, l.updateOpenFailed);
   }
 
   String _errorText(AppLocalizations l) => switch (_error) {

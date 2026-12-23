@@ -78,8 +78,8 @@ class _UnofficialModalState extends State<UnofficialModal> {
 
   Future<void> _download() async {
     final l = AppLocalizations.of(context);
-    final ok = await confirmAndOpenExternal(context, widget.urls, officialDownloadUrl, dich: l.externalDestSite);
-    if (!ok && mounted) showWarning(context, l.unofficialOpenFailed);
+    final kq = await confirmAndOpenExternal(context, widget.urls, officialDownloadUrl, dich: l.externalDestSite);
+    if (kq == KetQuaMo.loi && mounted) showWarning(context, l.unofficialOpenFailed);
   }
 
   Future<void> _export() async {

@@ -835,7 +835,6 @@
     }
   },
   "externalCancel": "Huỷ",
-  "externalOpenFailed": "Không mở được địa chỉ này.",
   "externalDestSite": "trang sản phẩm",
   "externalDestRelease": "ghi chú phát hành"
 }

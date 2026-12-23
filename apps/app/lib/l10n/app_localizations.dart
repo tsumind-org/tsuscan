@@ -2305,12 +2305,6 @@ abstract class AppLocalizations {
   /// **'Huỷ'**
   String get externalCancel;
 
-  /// No description provided for @externalOpenFailed.
-  ///
-  /// In vi, this message translates to:
-  /// **'Không mở được địa chỉ này.'**
-  String get externalOpenFailed;
-
   /// No description provided for @externalDestSite.
   ///
   /// In vi, this message translates to:
