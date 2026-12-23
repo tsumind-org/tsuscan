@@ -22,7 +22,7 @@ cd "$(dirname "$0")/.."
 
 REPO="tsumind-org/tsuscan"
 MOI_TRUONG="release"
-TAI_KHOAN="${TAI_KHOAN:-tsumind-tsudev}"  # TMNC-EXCEPTION: tên tài khoản GitHub thật
+TAI_KHOAN="${TAI_KHOAN:-tsumind-dev}"
 
 dung() { echo "DỪNG: $*" >&2; exit 1; }
 # Đích sao lưu: tuyệt đối, .age, chưa tồn tại, ngoài repo, thư mục có sẵn và không phải RAM (tmpfs mất khi khởi động lại).

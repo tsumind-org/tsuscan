@@ -21,7 +21,7 @@ MOI_TRUONG="release"
 BI_MAT="TSUSCAN_UPDATER_KEY"
 KID="tsuscan-updater-2026"
 JWKS="data/updater/jwks.json"
-TAI_KHOAN="${TAI_KHOAN:-tsumind-tsudev}"  # TMNC-EXCEPTION: tên tài khoản GitHub thật
+TAI_KHOAN="${TAI_KHOAN:-tsumind-dev}"
 NGUOI_DUYET="${NGUOI_DUYET:-nguyentrangtinhsu}"
 
 dung() { echo "DỪNG: $*" >&2; exit 1; }
