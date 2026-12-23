@@ -2274,6 +2274,48 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Không mở được trang tải. Hãy tải bản chính thức tại scan.tsumind.com.'**
   String get unofficialOpenFailed;
+
+  /// No description provided for @externalTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở {dich} trên {mien}?'**
+  String externalTitle(String dich, String mien);
+
+  /// No description provided for @externalBodyBrowser.
+  ///
+  /// In vi, this message translates to:
+  /// **'{app} sẽ mở trình duyệt của bạn tới địa chỉ dưới đây. Bạn có thể quay lại {app} bất cứ lúc nào.'**
+  String externalBodyBrowser(String app);
+
+  /// No description provided for @externalBodyStore.
+  ///
+  /// In vi, this message translates to:
+  /// **'{app} sẽ mở cửa hàng ứng dụng của bạn tới địa chỉ dưới đây. Bạn có thể quay lại {app} bất cứ lúc nào.'**
+  String externalBodyStore(String app);
+
+  /// No description provided for @externalOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở {dich}'**
+  String externalOpen(String dich);
+
+  /// No description provided for @externalCancel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ'**
+  String get externalCancel;
+
+  /// No description provided for @externalDestSite.
+  ///
+  /// In vi, this message translates to:
+  /// **'trang sản phẩm'**
+  String get externalDestSite;
+
+  /// No description provided for @externalDestRelease.
+  ///
+  /// In vi, this message translates to:
+  /// **'ghi chú phát hành'**
+  String get externalDestRelease;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

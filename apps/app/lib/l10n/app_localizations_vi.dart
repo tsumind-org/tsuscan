@@ -1248,4 +1248,33 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get unofficialOpenFailed => 'Không mở được trang tải. Hãy tải bản chính thức tại scan.tsumind.com.';
+
+  @override
+  String externalTitle(String dich, String mien) {
+    return 'Mở $dich trên $mien?';
+  }
+
+  @override
+  String externalBodyBrowser(String app) {
+    return '$app sẽ mở trình duyệt của bạn tới địa chỉ dưới đây. Bạn có thể quay lại $app bất cứ lúc nào.';
+  }
+
+  @override
+  String externalBodyStore(String app) {
+    return '$app sẽ mở cửa hàng ứng dụng của bạn tới địa chỉ dưới đây. Bạn có thể quay lại $app bất cứ lúc nào.';
+  }
+
+  @override
+  String externalOpen(String dich) {
+    return 'Mở $dich';
+  }
+
+  @override
+  String get externalCancel => 'Huỷ';
+
+  @override
+  String get externalDestSite => 'trang sản phẩm';
+
+  @override
+  String get externalDestRelease => 'ghi chú phát hành';
 }
