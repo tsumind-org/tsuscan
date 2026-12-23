@@ -15,7 +15,7 @@ const kAndroidPackage = 'com.tsumind.tsuscan';
 /// cho URL tới từ bản kê có chữ ký (lọc hai lớp: lõi + đây).
 Uri? allowedExternalUri(String raw) {
   // Kiểm CHUỖI GỐC trước khi phân tích (thư viện chuẩn tự giải mã/chuẩn hoá nên không thấy các mánh này): ký tự điều khiển,
-  // khoảng trắng, `\`, ký tự ngoài ASCII ⇒ trượt (`PRODUCT_POLICY.md` 3.9, mẫu UNG_HO_VA_MO_NGOAI_APP mục 3 điểm 5).
+  // khoảng trắng, `\`, ký tự ngoài ASCII ⇒ trượt (`PRODUCT_POLICY.md` 3.9, mẫu MO_NGOAI_APP mục 3 điểm 5).
   for (final c in raw.codeUnits) {
     if (c <= 0x20 || c >= 0x7f || c == 0x5c) return null;
   }

@@ -836,29 +836,6 @@
   },
   "externalCancel": "Huỷ",
   "externalOpenFailed": "Không mở được địa chỉ này.",
-  "externalDestSupport": "trang ủng hộ",
   "externalDestSite": "trang sản phẩm",
-  "externalDestRelease": "ghi chú phát hành",
-  "supportTitle": "Ủng hộ tính năng mới",
-  "supportBody1": "{app} được tác giả xây dựng từ nhu cầu thực tế hằng ngày và phát hành miễn phí, không quảng cáo, không thu thập dữ liệu.",
-  "@supportBody1": {
-    "placeholders": {
-      "app": {
-        "type": "String"
-      }
-    }
-  },
-  "supportBody2": "Nếu {app} có ích với bạn, khoản ủng hộ giúp tác giả có thêm thời gian phát triển tính năng mới cho {app}. Ủng hộ là tự nguyện và không mở khoá gì thêm: mọi tính năng vẫn miễn phí cho tất cả mọi người.",
-  "@supportBody2": {
-    "placeholders": {
-      "app": {
-        "type": "String"
-      }
-    }
-  },
-  "supportBody3": "Kênh ủng hộ được công bố duy nhất tại tsumind.com.",
-  "supportOpen": "Mở trang ủng hộ",
-  "supportClose": "Đóng",
-  "settingsSupport": "Ủng hộ",
-  "settingsSupportBody": "Ủng hộ tính năng mới (tự nguyện, không mở khoá gì thêm)"
+  "externalDestRelease": "ghi chú phát hành"
 }

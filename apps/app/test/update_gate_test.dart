@@ -485,7 +485,7 @@ void main() {
     String? ok(String u) => allowedExternalUri(u)?.toString();
 
     test('cho phép: tsumind.com, *.tsumind.com, github.com/tsumind-org, trang cửa hàng của chính app', () {
-      expect(ok('https://tsumind.com/ung-ho?app=tsuscan'), 'https://tsumind.com/ung-ho?app=tsuscan');
+      expect(ok('https://tsumind.com/apps?app=tsuscan'), 'https://tsumind.com/apps?app=tsuscan');
       expect(ok('https://scan.tsumind.com/'), 'https://scan.tsumind.com/');
       expect(ok('https://SCAN.TSUMIND.COM/tai-ve'), 'https://scan.tsumind.com/tai-ve');
       expect(ok(_releaseUrl), _releaseUrl);

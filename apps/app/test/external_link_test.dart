@@ -10,9 +10,9 @@ import 'support.dart';
 const _id = 'com.tsumind.tsuscan';
 
 void main() {
-  group('danh sách trắng (bảng ca mẫu UNG_HO_VA_MO_NGOAI_APP mục 3 điểm 9d)', () {
+  group('danh sách trắng (bảng ca mẫu MO_NGOAI_APP mục 3 điểm 9d)', () {
     final qua = <String>[
-      'https://tsumind.com/ung-ho?app=x',
+      'https://tsumind.com/apps?app=x',
       'HTTPS://TSUMIND.COM/',
       'https://files.tsumind.com/',
       'https://tsumind.com:443/',
@@ -56,7 +56,7 @@ void main() {
     }
   });
 
-  Future<(FakeUrlOpener, GlobalKey)> pumpButton(WidgetTester tester, {required bool support}) async {
+  Future<(FakeUrlOpener, GlobalKey)> pumpButton(WidgetTester tester) async {
     final urls = FakeUrlOpener();
     final key = GlobalKey();
     await tester.pumpWidget(
@@ -67,9 +67,8 @@ void main() {
           body: Builder(
             builder: (context) => TextButton(
               key: key,
-              onPressed: () => support
-                  ? showSupportDialog(context, urls)
-                  : confirmAndOpenExternal(context, urls, 'https://tsumind.com/ung-ho?app=scan', dich: 'trang ủng hộ'),
+              onPressed: () =>
+                  confirmAndOpenExternal(context, urls, 'https://tsumind.com/apps?tu=scan', dich: 'trang sản phẩm'),
               child: const Text('mở'),
             ),
           ),
@@ -80,10 +79,10 @@ void main() {
   }
 
   testWidgets('bấm lối ra ⇒ modal hiện, chưa mở; Huỷ ⇒ không mở', (tester) async {
-    final (urls, _) = await pumpButton(tester, support: false);
+    final (urls, _) = await pumpButton(tester);
     await tester.tap(find.text('mở'));
     await tester.pumpAndSettle();
-    expect(find.text('Mở trang ủng hộ trên tsumind.com?'), findsOneWidget);
+    expect(find.text('Mở trang sản phẩm trên tsumind.com?'), findsOneWidget);
     expect(urls.opened, isEmpty);
     await tester.tap(find.byKey(const ValueKey('external-cancel')));
     await tester.pumpAndSettle();
@@ -92,7 +91,7 @@ void main() {
   });
 
   testWidgets('focus mặc định ở Huỷ; Esc = Huỷ', (tester) async {
-    final (urls, _) = await pumpButton(tester, support: false);
+    final (urls, _) = await pumpButton(tester);
     await tester.tap(find.text('mở'));
     await tester.pumpAndSettle();
     final cancel = tester.widget<TextButton>(find.byKey(const ValueKey('external-cancel')));
@@ -104,12 +103,12 @@ void main() {
   });
 
   testWidgets('"Mở" ⇒ mở đúng một lần, đúng URL đã tuần tự hoá lại', (tester) async {
-    final (urls, _) = await pumpButton(tester, support: false);
+    final (urls, _) = await pumpButton(tester);
     await tester.tap(find.text('mở'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('external-open')));
     await tester.pumpAndSettle();
-    expect(urls.opened, ['https://tsumind.com/ung-ho?app=scan']);
+    expect(urls.opened, ['https://tsumind.com/apps?tu=scan']);
   });
 
   testWidgets('URL ngoài danh sách trắng ⇒ không modal, không mở', (tester) async {
@@ -132,26 +131,5 @@ void main() {
     expect(ok, isFalse);
     expect(find.byKey(const ValueKey('external-dialog')), findsNothing);
     expect(urls.opened, isEmpty);
-  });
-
-  testWidgets('Ủng hộ: modal nguyên văn → modal xác nhận → mở trang ủng hộ', (tester) async {
-    final (urls, _) = await pumpButton(tester, support: true);
-    await tester.tap(find.text('mở'));
-    await tester.pumpAndSettle();
-    expect(find.text('Ủng hộ tính năng mới'), findsOneWidget);
-    expect(find.text('Kênh ủng hộ được công bố duy nhất tại tsumind.com.'), findsOneWidget);
-    expect(urls.opened, isEmpty);
-    await tester.tap(find.byKey(const ValueKey('support-open')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('external-dialog')), findsOneWidget);
-    expect(urls.opened, isEmpty, reason: 'còn modal xác nhận');
-    await tester.tap(find.byKey(const ValueKey('external-open')));
-    await tester.pumpAndSettle();
-    expect(urls.opened, [kSupportUrl]);
-  });
-
-  test('bản dựng play không có nút Ủng hộ (hằng biên dịch)', () {
-    // Mặc định kênh `github` ⇒ có nút; `--dart-define=TSUSCAN_CHANNEL=play` ⇒ hằng false, nhánh bị cắt.
-    expect(kShowSupport, isTrue);
   });
 }

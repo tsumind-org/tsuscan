@@ -1276,39 +1276,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get externalOpenFailed => 'Không mở được địa chỉ này.';
 
   @override
-  String get externalDestSupport => 'trang ủng hộ';
-
-  @override
   String get externalDestSite => 'trang sản phẩm';
 
   @override
   String get externalDestRelease => 'ghi chú phát hành';
-
-  @override
-  String get supportTitle => 'Ủng hộ tính năng mới';
-
-  @override
-  String supportBody1(String app) {
-    return '$app được tác giả xây dựng từ nhu cầu thực tế hằng ngày và phát hành miễn phí, không quảng cáo, không thu thập dữ liệu.';
-  }
-
-  @override
-  String supportBody2(String app) {
-    return 'Nếu $app có ích với bạn, khoản ủng hộ giúp tác giả có thêm thời gian phát triển tính năng mới cho $app. Ủng hộ là tự nguyện và không mở khoá gì thêm: mọi tính năng vẫn miễn phí cho tất cả mọi người.';
-  }
-
-  @override
-  String get supportBody3 => 'Kênh ủng hộ được công bố duy nhất tại tsumind.com.';
-
-  @override
-  String get supportOpen => 'Mở trang ủng hộ';
-
-  @override
-  String get supportClose => 'Đóng';
-
-  @override
-  String get settingsSupport => 'Ủng hộ';
-
-  @override
-  String get settingsSupportBody => 'Ủng hộ tính năng mới (tự nguyện, không mở khoá gì thêm)';
 }
