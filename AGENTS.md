@@ -48,7 +48,7 @@ xuất tại repo `tsumind-standards` theo `.standards/docs/SYNC.md` mục 1.
   `docs/ARCHITECTURE.md` mục 8
 - **Mức phân loại dữ liệu cao nhất**: **D3** (giấy tờ tùy thân, hợp đồng, hồ sơ) - mọi thay đổi đụng mã hóa/đồng
   bộ/xác thực/bộ đọc dữ liệu không tin cậy `MUST` có phiếu rà soát theo `.standards/docs/templates/SECURITY_REVIEW.md`.
-- **Người liên hệ khi có sự cố**: chủ dự án TsuMIND (GitHub `tsumind-tsudev`). <!-- TMNC-EXCEPTION: tên tài khoản GitHub -->
+- **Người liên hệ khi có sự cố**: chủ dự án TsuMIND (GitHub `tsumind-dev`).
 - **Agent chính**: agent-scan. Kế hoạch theo phase: `docs/PLAN.md`. Tính năng: `docs/FEATURES.md`.
 
 ### B.2. Chạy trong 5 phút
@@ -90,5 +90,5 @@ cd apps/app && flutter test && flutter run -d linux
 - Mô hình AI không vào git: chỉ sửa `models/manifest.toml`.
 - `.gitignore` chuẩn có mẫu `*secret*`, `*password*`, `*.key`: đặt tên file mã nguồn tránh các từ này hoặc thêm ngoại lệ
   có lý do; luôn chạy `git check-ignore -v <file>` khi file mới "biến mất".
-- gh: chạy `gh api user -q .login` trước gh/push (phải là `tsumind-tsudev`); không `gh auth switch`. <!-- TMNC-EXCEPTION: tên tài khoản GitHub -->
+- gh: chạy `gh api user -q .login` trước gh/push (phải là `tsumind-dev`); không `gh auth switch`.
 - KHÔNG tạo/đổi tên repo thành các tên cũ bị cấm trong `~/.claude/CLAUDE.md`.
