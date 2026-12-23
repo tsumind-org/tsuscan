@@ -5,6 +5,47 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [ ] **Phase P12 - bản chính thức Android `26.12.1402`** (chủ dự án 14/12/2026 "phát hành bản Android hoàn chỉnh"; 15/12 uỷ quyền agent tự chọn
+  phương án tối ưu; P9 TsuLink sang bản sau): ĐÃ CÔNG BỐ 14/12 23:51 (Release latest, không Pre-release, VirusTotal 0/73), bản kê
+  `tsuscan.github.latest = 26.12.1402`, website `scan.tsumind.com` "Bản chính thức" (PR #85). Phiếu WEB-0039 (website chính), KN-0060 (bộ quy ước)
+  đã gửi + nhắn. Thẻ `v26.12.1401` có nhưng KHÔNG có Release (run huỷ trước ký). "Cập nhật ngay" beta.2 → 26.12.1402 trên M32 ĐẠT
+  (15/12). **Còn**: app chưa tự mở lại sau khi cài (APP_INTEGRITY 2.7 bước 4) - mục mới trong PLAN P12. Đẩy thẻ in "Bypassed rule violations": tài khoản máy được vượt ruleset thẻ, thẻ vẫn tạo.
+- [x] **P7b chạy thật trên Galaxy M32** (14/12/2026): đạt sau khi sửa bút đánh dấu (chi tiết phiếu `20261124-08` mục 7) ⇒ phiếu đó XONG.
+- [x] **P7a chạy thật trên Galaxy M32** (14/12/2026): đạt hết (chi tiết phiếu `20261124-08` mục 7). Còn P7b (chú thích/ký/che) trên máy thật.
+- [x] **Phase AND1 - chỉ Android, dừng Windows** (chủ dự án 14/12/2026, ADR-0017): gỡ job CI Windows (`app-platforms.yml`), giữ mã
+  `apps/app/windows/`; AGENTS/ARCHITECTURE/PLAN (P10 ⏸, huy hiệu C4-C7 ⏸)/README/FEATURES/ghi chú phát hành; website bỏ Windows + khối máy
+  scan. Phiếu XD-0064 (bộ quy ước, ngoại lệ ADR-0009), WEB-0038 (website chính). Kế tiếp: P9 (TsuLink Android ⇄ Android) hoặc P12 bản ổn
+  định Android đầu tiên - hỏi chủ dự án khi tới.
+- [ ] **Cập nhật bắt buộc (modal "Cập nhật ngay")** (15/12: thử trọn vòng trên M32 ĐẠT - modal, tải, kiểm, cài đè giữ dữ liệu) (chủ dự án 14/12/2026): phía app đủ (A2, có cả modal bản không chính thức). Đã bật biến
+  `PHAT_HANH_SAN_SANG=true`; `kenh-phat-hanh.yml` thêm bước bỏ qua khi chưa có Release chính thức (script đỏ 404 - phiếu **LO-0037**). Bản `-beta` theo
+  quy ước không nâng bản kê ⇒ modal chỉ hiện từ bản CHÍNH THỨC đầu tiên (không còn chờ Windows - ADR-0017; chủ dự án bấm công bố ⇒ sự kiện
+  `release: published` ⇒ nâng `latest` ngay). Còn: thử trọn vòng trên M32 sau bản chính thức đầu tiên. Đề xuất bắt buộc toàn hệ: phiếu **HD-0211**.
+- [x] **Rà quét định kỳ 14/12/2026**: vi phạm duy nhất là Fuzz định kỳ đỏ do `fuzz/Cargo.lock` lệch (`--locked`), không phải lỗi fuzz.
+  PR #79 sửa lock + CI kiểm lock của fuzz (rà độc lập ĐẠT); Fuzz chạy tay trên `main` (run 49246687401) xanh ⇒ rà lại: không vi phạm.
+- [x] **Rà đổi tên tsudev → tsumind** (chủ dự án 14/12/2026): repo không còn chỗ đổi được; `check-naming` nghiêm ngặt ĐẠT. Còn chờ bên khác:
+  khoá `tsudev.pagesize` (XD-0010) và đường bản kê `/.well-known/tsudev/` (**XD-0062** mới, đường `tsumind` còn 404). Đã gỡ app cũ
+  `com.tsudev.tsuscan` 26.11.1901 khỏi Galaxy M32 (chủ dự án uỷ quyền).
+- [x] **BG-0008 - màu biểu tượng + xanh dương tươi** (XONG 14/12/2026): PR #75 + #76 ĐÃ GỘP, website deploy, phiếu WEB-0036 (website chính
+  nhận, xử lý ở ngữ cảnh mới). Galaxy M32 (APK thử `com.tsumind.tsuscan.thu` dựng từ `main`, đã gỡ): Sáng + Tối thanh điều hướng, chip, màn
+  camera chế độ Sáng ĐẠT. Bẫy: dựng APK release arm64 lần đầu ~32 phút, adb rớt `offline` trong lúc đó ⇒ cắm lại cáp + cho phép gỡ lỗi USB.
+- [ ] **Phase A4 - beta.2 + Galaxy M32** (13/12/2026 tối): PR #73 (phiên bản `26.12.1301`) ĐÃ GỘP; thẻ `v26.12.1301-beta.2` ký (chủ dự án duyệt
+  Environment `release` - agent `tsumind-tsudev` không nằm trong Required reviewers, đổi là quyết định chủ dự án + ADR), VirusTotal sạch ⇒ tự công
+  bố Pre-release. Rà độc lập opus trước ký: ĐẠT CÓ ĐIỀU KIỆN (đã đáp ứng). M32 Android 13 qua USB (adb Windows `C:\Users\tsumind\tools\platform-tools`;
+  WSL không thấy USB, chưa có usbipd): cài đè beta.1 → beta.2 giữ dữ liệu, khoá PIN + sinh trắc bản ký thật ĐẠT (cả vân tay lạ bị từ chối) ⇒ điều kiện phiếu rà soát A4 đủ.
+  Website `tai-ve.ts`/`nhat-ky.ts` → beta.2 (PR docs/a4-beta2-m32) + phiếu WEB. **Còn**: "Cập nhật ngay" - bản kê chưa có mục `tsuscan`, XD-0056 XONG 14/12 (phiên bộ quy ước: 2 ruleset thẻ `v*`,
+  `dat-versions-env.sh --kiem` ĐẠT) ⇒ CI tự nâng `latest` ở lần phát hành kế; P7a/P7b mục chưa kiểm (nâng lược đồ ĐÃ ĐẠT qua cài đè). Bẫy: adb.exe
+  gọi từ WSL thỉnh thoảng `UtilAcceptVsock: accept4 failed 110` ⇒ lệnh rơi im lặng; gộp nhiều thao tác vào MỘT `adb shell "..."` và kiểm lại trạng thái (lần đầu tắt khoá app tưởng xong mà chưa ăn - kiểm `checked=` trong uiautomator).
+- [x] **Phase A4 - sinh trắc Android 8/9 + OCR/camera** (13/12/2026): PR #71 ĐÃ GỘP (làn C, rà độc lập opus "đạt có điều kiện") - ép
+  `androidx.biometric 1.4.0` (`androidx.core` >= 1.18 làm rỗng `FingerprintManagerCompat`, AKB ISS-20261213-1340-db0c), chữ hộp sinh trắc tiếng
+  Việt; release R8 x86_64 (kênh `play` - kênh `github` dựng tại máy bị cổng toàn vẹn chặn đúng) trên API 28 ĐẠT. beta.1: tải mô hình OCR từ
+  `models-v1`, OCR trang mẫu lệch 2 chỗ, tìm không dấu, camera chụp → lưu ĐẠT. Phiếu KN-0057 → bộ quy ước. Phần còn lại: xem mục beta.2 + Galaxy M32 ở trên.
+- [x] **Phase A4 - thử APK trên máy ảo `a9`** (13/12/2026): beta.1 universal đã ký chạy được trên Android 9 x86_64 - mở kho, thêm trang,
+  xuất `.tsubak` mã hoá, khoá PIN ĐẠT (chi tiết PLAN A4). Còn: sinh trắc thật, camera + OCR, "Cập nhật ngay" (cần `-beta.2`), 👤 điện thoại.
+  Máy ảo dùng chung với qlld (phiếu XD-0060). Bẫy: phiên shell cũ chưa nhận nhóm `kvm` ⇒ `wsl --shutdown` rồi mở lại; máy tải cao ⇒
+  `adb install` treo, dùng `adb push` + `pm install`.
+- [x] **Phase A3 (phần làm được, 12/12/2026)**: PR #67 (logo HD-0159, sync v13.88.0) + PR #68 (`kenh-phat-hanh.yml` + `version_raise`, chạy khi
+  `PHAT_HANH_SAN_SANG=true`) ĐÃ GỘP làn C (rà độc lập opus). Còn: phiếu XD-0056 (phiên điều phối đặt Environment `versions` + secret + biến repo);
+  kênh `play` chờ pipeline Play; phiếu WEB-0031 (logo đổi lề) đã gửi; 👤 duyệt Environment `release` + đẩy thẻ `v26.12.DDNN-beta.1`.
 - [ ] **👤 Chạy thật P7a + P7b (+ P7c) trên điện thoại** - cắm Galaxy M32 qua USB (bật gỡ lỗi USB) rồi agent tự làm theo phiếu
   `logs/handover/20261124-08_p7a-to-chuc-trang-thung-rac.md` mục 3-4; adb nay ở `~/tools/android-sdk/platform-tools/adb`
   (đường Windows cũ không còn). 02/12/2026: `adb devices` trống (kiểm lại 2 lần trong ngày).

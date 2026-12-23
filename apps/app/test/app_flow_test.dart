@@ -92,6 +92,31 @@ void main() {
     expect(find.text('TsuScan đang khóa'), findsNothing);
   });
 
+  testWidgets('mở khóa bằng sinh trắc: hộp hệ điều hành nhận đủ chữ tiếng Việt', (tester) async {
+    final platform = FakePlatform();
+    platform.biometric.ok = true;
+    final settings = await freshSettings({'locale': 'vi'});
+    await settings.setLockEnabled(true);
+    await settings.setBiometricEnabled(true);
+    final lock = AppLockController(
+      settings: settings,
+      storage: platform.storage,
+      crypto: platform.pin,
+      biometric: platform.biometric,
+    );
+    await tester.pumpWidget(TsuScanApp(platform: platform, settings: settings, lock: lock));
+    await tester.pumpAndSettle();
+    lock.lock();
+    await tester.pumpAndSettle();
+    // Thiếu chuỗi nào thì local_auth điền mặc định tiếng Anh (ADR-0021: chỉ tiếng Việt).
+    final text = platform.biometric.lastText!;
+    expect(text.reason, 'Mở khóa TsuScan');
+    expect(text.title, 'Cần xác thực');
+    expect(text.hint, 'Xác minh danh tính');
+    expect(text.cancel, 'Dùng mã PIN');
+    expect(find.text('TsuScan đang khóa'), findsNothing);
+  });
+
   testWidgets('màn khóa che cả hộp thoại đang mở (hộp thoại ở Navigator gốc)', (tester) async {
     final platform = FakePlatform();
     final settings = await freshSettings({'locale': 'vi'});

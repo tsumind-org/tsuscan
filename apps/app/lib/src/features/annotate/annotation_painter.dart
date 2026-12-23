@@ -50,7 +50,9 @@ final class SignatureImages {
 void paintAnnotations(Canvas canvas, Size size, AnnotationLayer layer, SignatureImages images) {
   final short = math.min(size.width, size.height);
   Offset at(Offset n) => Offset(n.dx * size.width, n.dy * size.height);
-  // Bút đánh dấu vẽ trước (dưới nét bút/chữ), chế độ nhân màu như bút dạ quang thật.
+  // Bút đánh dấu vẽ trước (dưới nét bút/chữ), màu trong suốt (alpha của nét) phủ thường. KHÔNG dùng BlendMode.multiply:
+  // Impeller trên GPU Mali (Galaxy M32, 14/12/2026) vẽ nét rỗng, và bản làm phẳng vẽ lên nền trong suốt nên multiply cũng
+  // không có tác dụng ⇒ màn sửa và ảnh đã lưu lệch nhau.
   for (final pass in [true, false]) {
     for (final it in layer.items) {
       switch (it) {
@@ -64,7 +66,6 @@ void paintAnnotations(Canvas canvas, Size size, AnnotationLayer layer, Signature
             ..strokeJoin = StrokeJoin.round
             ..style = PaintingStyle.stroke
             ..isAntiAlias = true;
-          if (pass) paint.blendMode = BlendMode.multiply;
           if (points.length == 1) {
             canvas.drawPoints(ui.PointMode.points, [at(points.first)], paint);
           } else {

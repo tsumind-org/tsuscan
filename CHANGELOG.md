@@ -4,6 +4,31 @@ Theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản theo
 
 ## [Chưa phát hành]
 
+## [26.12.1402] - 14/12/2026 - Bản chính thức Android đầu tiên
+
+- Sửa lỗi: thông báo "Đã chuyển ... vào thùng rác" (nút Hoàn tác) và gợi ý đổi tên không tự ẩn, bám theo qua mọi màn; nay tự ẩn sau
+  8-10 giây (giữ lại đến khi đóng nếu đang dùng trình đọc màn hình).
+- Sửa lỗi: bút "Đánh dấu" trong màn chú thích không hiện nét trên một số máy (Galaxy M32); nét đánh dấu trên màn hình nay khớp
+  với ảnh đã lưu.
+- Bản ổn định đầu tiên cho Android 8 trở lên (quét, nhận dạng chữ tiếng Việt, kho mã hoá, khoá PIN/vân tay, sao lưu `.tsubak`).
+  Từ bản này app thấy bản mới qua nút **Cập nhật ngay** (bản kê phiên bản chỉ nâng theo bản chính thức).
+- Gồm mọi thay đổi bên dưới kể từ `26.12.1301-beta.2`. Đồng bộ TsuLink giữa hai điện thoại (P9) làm ở bản sau.
+
+### AND1 (14/12/2026) - Chỉ Android
+
+- TsuScan tập trung hoàn thiện app Android; không làm bản Windows (website bỏ mục Windows và khối máy scan trên Windows).
+
+### BG-0008 (14/12/2026) - Màu xanh dương tươi, tab đang chọn nhìn rõ
+
+- Sửa lỗi: ở chế độ Sáng, biểu tượng của tab đang chọn bị trắng trên nền nhạt. Thanh điều hướng và chip nay đủ tương phản ở cả Sáng và Tối.
+- Đổi màu chủ đạo của app và website sang xanh dương tươi (bộ quy ước `v13.90.0`, bảng `xanh-tuoi`).
+
+### A4 (13/12/2026) - Bản thử nghiệm `26.12.1301-beta.2`
+
+- Sửa lỗi: Android 8/9 không bật được "Mở khóa bằng sinh trắc học" dù máy đã đăng ký vân tay (thư viện `androidx.core` mới làm
+  rỗng lớp vân tay cũ; nay dùng `androidx.biometric` 1.4.0).
+- Hộp xác thực sinh trắc hiện tiếng Việt: "Cần xác thực", "Xác minh danh tính", nút "Dùng mã PIN".
+
 ### A3 (11/12/2026) - Workflow phát hành Android, mô hình OCR lên Release
 
 - `release.yml`: thẻ `vYY.M.DDNN[-beta.N]` ⇒ kiểm thẻ/`versionCode` ⇒ cổng CI ⇒ dựng 2 APK không bí mật ⇒ ký `apksigner` v2+v3 đối chiếu vân tay ghim

@@ -180,6 +180,9 @@
   "lockUnlock": "Mở khóa",
   "lockUseBiometric": "Dùng sinh trắc học",
   "lockBiometricReason": "Mở khóa TsuScan",
+  "lockBiometricTitle": "Cần xác thực",
+  "lockBiometricHint": "Xác minh danh tính",
+  "lockBiometricCancel": "Dùng mã PIN",
   "lockWrongPin": "Sai mã PIN ({count} lần)",
   "@lockWrongPin": {
     "placeholders": {

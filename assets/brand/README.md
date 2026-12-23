@@ -63,3 +63,12 @@ màu. Giống kết luận của bộ TsuMIND; SVG chỉ có khi chủ dự án 
 
 Màu nền ô `#0F243F` là hằng **của dấu hiệu**, không phải token giao diện (BRAND_ASSETS.md mục 5): giao diện app vẫn tô
 bằng token của lớp bản sắc.
+
+## 5. Cổng logo trọn vẹn (HD-0159, BRAND_ASSETS.md 15.2)
+
+- Master có nét tới sát mép (quầng sáng), nên `build_brand.py` ĐỆM lề trong suốt 8% mỗi cạnh trước khi sinh mọi cỡ; icon chia cho
+  `keep` để dấu hiệu giữ nguyên cỡ nhìn thấy. Icon adaptive Android thu về 48% (nội dung ra tới ~28% bán kính, vùng an toàn 30,6%).
+- Cổng: `PY=<python có pillow 13.0.0> ./tools/brand/check_logo.sh` (CI chạy sau `build_brand.py --check`). Mỗi `--bo-qua` trong script
+  là một ngoại lệ có lý do ghi ngay đầu script; thêm ngoại lệ ⇒ ghi lý do ở đó.
+- Nghiệm thu 12/12/2026: bảng icon (launcher, foreground, monochrome, maskable, favicon, squircle, mark 256/32) và ảnh chụp đầu trang
+  website 390 px (Tối) + 1280 px (Sáng): cú giữ đủ tai, tia quét, lớp giấy.

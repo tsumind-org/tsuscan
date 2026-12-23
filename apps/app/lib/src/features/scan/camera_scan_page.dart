@@ -517,25 +517,29 @@ class _CameraScanPageState extends State<CameraScanPage> with WidgetsBindingObse
     );
   }
 
-  Widget _modes(AppLocalizations l) => SizedBox(
-    height: 52,
-    child: Semantics(
-      label: l.scanModeLabel,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: TsSpace.s3, vertical: TsSpace.s2),
-        children: [
-          for (final m in ScanMode.values)
-            Padding(
-              padding: const EdgeInsets.only(right: TsSpace.s2),
-              child: ChoiceChip(
-                avatar: Icon(m.icon, size: 18),
-                label: Text(m.label(l)),
-                selected: m == _s.mode,
-                onSelected: (_) => _setMode(m),
+  // Hàng chip nằm trên nền đen của màn camera ở cả hai chế độ ⇒ luôn dùng chủ đề Tối, nếu không chữ đen mất hình.
+  Widget _modes(AppLocalizations l) => Theme(
+    data: buildTheme(Brightness.dark),
+    child: SizedBox(
+      height: 52,
+      child: Semantics(
+        label: l.scanModeLabel,
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: TsSpace.s3, vertical: TsSpace.s2),
+          children: [
+            for (final m in ScanMode.values)
+              Padding(
+                padding: const EdgeInsets.only(right: TsSpace.s2),
+                child: ChoiceChip(
+                  avatar: Icon(m.icon, size: 18),
+                  label: Text(m.label(l)),
+                  selected: m == _s.mode,
+                  onSelected: (_) => _setMode(m),
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     ),
   );

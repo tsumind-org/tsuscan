@@ -275,25 +275,15 @@ html[data-theme="light"] .chi-toi, html[data-theme="dark"] .chi-sang { display: 
 .khong-mang p { margin: 0; }
 .khong-mang b { color: var(--text-primary); }
 
-/* (5) Máy scan */
-.may-scan__luoi { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 2rem; align-items: center; }
-.may-scan__hinh { width: 100%; max-width: 22rem; justify-self: center; }
-.may-scan__hinh .than { fill: var(--bg-surface); stroke: var(--border-control); stroke-width: 2; }
-.may-scan__hinh .nap { fill: none; stroke: var(--border-control); stroke-width: 2; stroke-linejoin: round; }
-@media (prefers-reduced-motion: no-preference) {
-  .may-scan__hinh .giay { animation: nap-giay 4s ease-in-out infinite; }
-}
-@keyframes nap-giay { 0%, 15% { transform: translateY(0); } 60%, 100% { transform: translateY(36px); opacity: 0; } }
-
-/* (6) Nền tảng */
+/* (5) Nền tảng */
 .nen-tang { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: 0.9rem; }
 .nen-tang li { display: grid; gap: 0.2rem; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem 1.1rem; }
 .nen-tang li span { color: var(--text-secondary); font-size: 0.92rem; }
 .nen-tang .nen-tang__trang-thai { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
 .nen-tang li[data-trang-thai] .nen-tang__trang-thai { color: var(--text-link); }
 .nen-tang .nen-tang__may-nay { display: none; font-size: 0.8rem; color: var(--text-link); }
-html[data-os="windows"] li[data-nen-tang="windows"], html[data-os="android"] li[data-nen-tang="android"] { border-color: var(--primary); }
-html[data-os="windows"] li[data-nen-tang="windows"] .nen-tang__may-nay, html[data-os="android"] li[data-nen-tang="android"] .nen-tang__may-nay { display: block; }
+html[data-os="android"] li[data-nen-tang="android"] { border-color: var(--primary); }
+html[data-os="android"] li[data-nen-tang="android"] .nen-tang__may-nay { display: block; }
 .ban-cai { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: clamp(1rem, 3vw, 2rem); margin: 0 0 1.25rem; }
 .ban-cai h3 { margin: 0; font-size: 1.25rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
 .ban-cai h4 { margin: 1.5rem 0 0; }
@@ -307,14 +297,14 @@ html[data-os="windows"] li[data-nen-tang="windows"] .nen-tang__may-nay, html[dat
 .ban-cai summary { cursor: pointer; font-weight: 700; padding: 0.4rem 0; }
 .tai-ve__theo-doi { color: var(--text-secondary); margin: 0; }
 
-/* (8) Nhật ký */
+/* (7) Nhật ký */
 .nhat-ky { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0; max-width: 52rem; }
 .nhat-ky > li { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1rem; padding: 0.9rem 0; border-bottom: 1px solid var(--border); }
 .nhat-ky time { font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted); padding-top: 0.15rem; }
 .nhat-ky p, .nhat-ky ul { margin: 0.25rem 0 0; color: var(--text-secondary); }
 .nhat-ky ul { padding-left: 1.1rem; }
 
-/* (9) Hệ sinh thái */
+/* (8) Hệ sinh thái */
 .he-sinh-thai { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem 1.5rem; }
 .he-sinh-thai img { width: auto; height: 2.25rem; display: block; }
 .he-sinh-thai p { margin: 0; flex: 1 1 18rem; color: var(--text-secondary); }
@@ -334,7 +324,7 @@ html[data-os="windows"] li[data-nen-tang="windows"] .nen-tang__may-nay, html[dat
 }
 @media (max-width: 720px) {
   .ba-buoc__ds { grid-template-columns: 1fr; }
-  .tinh-huong__o, .may-scan__luoi { grid-template-columns: 1fr; }
+  .tinh-huong__o { grid-template-columns: 1fr; }
   .so-do { grid-template-columns: 1fr; gap: 1.6rem; }
   .so-do li + li::before { content: '↓'; left: 50%; top: -1.35rem; transform: translateX(-50%); }
   .so-do li:nth-child(3)::before { display: block; }

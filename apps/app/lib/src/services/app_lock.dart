@@ -10,10 +10,21 @@ abstract interface class PinCrypto {
   int lockoutSeconds(int failures);
 }
 
+/// Chữ trên hộp sinh trắc của hệ điều hành. App chỉ tiếng Việt (ADR-0021): phải truyền đủ, nếu không plugin
+/// điền mặc định tiếng Anh.
+final class BiometricText {
+  const BiometricText({required this.reason, required this.title, required this.hint, required this.cancel});
+
+  final String reason;
+  final String title;
+  final String hint;
+  final String cancel;
+}
+
 /// Sinh trắc học của hệ điều hành.
 abstract interface class BiometricAuth {
   Future<bool> available();
-  Future<bool> authenticate(String reason);
+  Future<bool> authenticate(BiometricText text);
 }
 
 /// Kết quả một lần nhập PIN.
@@ -117,9 +128,9 @@ class AppLockController extends ChangeNotifier with WidgetsBindingObserver {
     return PinRejected(failures, waitNext);
   }
 
-  Future<bool> unlockWithBiometric(String reason) async {
+  Future<bool> unlockWithBiometric(BiometricText text) async {
     if (!settings.biometricEnabled) return false;
-    if (!await biometric.authenticate(reason)) return false;
+    if (!await biometric.authenticate(text)) return false;
     await _resetFailures();
     _unlock();
     return true;

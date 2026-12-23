@@ -26,8 +26,15 @@ jobs:
       - run: ./scripts/sync-standards.sh --check
       - name: Không còn tên thương hiệu cũ (NAMING_CONVENTION.md mục 21, phiếu HD-0007)
         run: NAMING_LEGACY=full NAMING_STRICT=1 .standards/scripts/check-naming.sh
+      - name: Giao diện - tương phản điều hướng, Sáng / Tối / Hệ thống (DESIGN_SYSTEM.md mục 1.1, BG-0008)
+        run: python3 -I .standards/scripts/check-giao-dien-app.py apps/app/lib apps/app/lib/l10n apps/site/src
       - name: Tài sản nhận diện khớp ảnh gốc (BRAND_ASSETS.md mục 12, 15)
         run: python3 -I tools/brand/build_brand.py --check
+      - name: Logo trọn vẹn, không chạm mép, icon trong vùng an toàn (BRAND_ASSETS.md 15.2, phiếu HD-0159)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/logo-venv"
+          "$RUNNER_TEMP/logo-venv/bin/pip" install --quiet pillow==13.0.0
+          PY="$RUNNER_TEMP/logo-venv/bin/python" ./tools/brand/check_logo.sh
       - name: Test công cụ phát hành (mô tả gói cập nhật)
         run: python3 -I -m unittest discover -s packaging/tools -p 'test_*.py'
 
@@ -98,6 +105,8 @@ jobs:
           echo "$bin" >> "$GITHUB_PATH"
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: fuzz/Cargo.lock khớp crate (Fuzz chỉ chạy định kỳ - lệch lock từng làm đỏ âm thầm 13/12/2026)
+        run: cargo metadata --manifest-path fuzz/Cargo.toml --locked --format-version 1 > /dev/null
       - name: Test + độ phủ (≥ 85% dòng cho tsuscan-imaging, tsuscan-doc, tsuscan-vault)
         run: |
           cargo llvm-cov --workspace --locked --no-report -- --nocapture

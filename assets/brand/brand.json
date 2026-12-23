@@ -17,7 +17,7 @@
   "icon": {
     "mark_scale_in_tile": 0.74,
     "mark_scale_maskable": 0.62,
-    "mark_scale_adaptive_foreground": 0.6,
+    "mark_scale_adaptive_foreground": 0.48,
     "squircle_exponent": 5.0
   }
 }

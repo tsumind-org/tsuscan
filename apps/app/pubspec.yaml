@@ -3,7 +3,7 @@ description: "TsuScan - quét tài liệu xử lý trên thiết bị, OCR tiế
 publish_to: 'none'
 
 # YY.M.DDNN+mã bản dựng (DESIGN_SYSTEM.md mục 6). Chưa phát hành: 0.x đến P12.
-version: 26.12.1101+26121101
+version: 26.12.1402+26121402
 
 environment:
   sdk: ^3.13.7
@@ -20,6 +20,8 @@ dependencies:
   intl: ^0.20.3
   flutter_secure_storage: ^11.2.0
   local_auth: ^3.0.2
+  # AndroidAuthMessages: chữ tiếng Việt cho hộp sinh trắc (local_auth không xuất lại).
+  local_auth_android: ^2.3.0
   shared_preferences: ^2.5.6
   path_provider: ^2.1.6
   file_selector: ^1.1.0

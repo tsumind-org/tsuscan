@@ -1,6 +1,6 @@
 # TsuScan: phát hành bản thử nghiệm Android khi đẩy thẻ `vYY.M.DDNN-beta.N` (hoặc `-rc.N`, bản ổn định `vYY.M.DDNN`) - Phase A3, ADR-0016.
-# Chuẩn: VERSIONING.md 2.2, APP_INTEGRITY.md 2.7 + 8.1, DISTRIBUTION_TRUST.md 1.3 + 2 + 3, ADR-0009 bộ quy ước (Windows x64 sẽ thêm ở
-# P10 - KHÔNG job Linux/macOS/iOS). Mẫu đã chạy thật: tsutmylink release.yml (ADR-0012).
+# Chuẩn: VERSIONING.md 2.2, APP_INTEGRITY.md 2.7 + 8.1, DISTRIBUTION_TRUST.md 1.3 + 2 + 3, ADR-0009 bộ quy ước + ADR-0017 repo (chỉ Android -
+# KHÔNG job Windows/Linux/macOS/iOS). Mẫu đã chạy thật: tsutmylink release.yml (ADR-0012).
 #
 # Luồng: thẻ khớp `version:` + `versionCode` của apps/app/pubspec.yaml → cổng (ci.yml gọi lại nguyên bản) → dựng 2 APK KHÔNG có bí mật
 # (chỉ ký khoá debug) → job ký (Environment `release`: chỉ thẻ v*, có người duyệt) chạy apksigner v2+v3, đối chiếu vân tay ghim, ký mô tả
@@ -33,6 +33,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
+      # Mọi job sau đều chờ job này, nên cổng trượt là không dựng, không ký, không tạo Release (APP_INTEGRITY.md 8.1).
+      - name: Cổng cài đặt + cập nhật một chạm
+        run: .standards/scripts/check-install-update.sh
       - id: v
         run: |
           set -euo pipefail
@@ -206,10 +209,11 @@ jobs:
           PRE: ${{ needs.version.outputs.pre }}
         run: |
           set -euo pipefail
+          if [ "$PRE" = true ]; then NHAN='Bản thử nghiệm Android'; else NHAN='Bản chính thức Android'; fi
           cat > notes.md <<EOF
           TsuScan $V - quét tài liệu, OCR tiếng Việt, xử lý ngay trên thiết bị. Dữ liệu mã hoá, chỉ nằm trên điện thoại của bạn.
 
-          **Bản thử nghiệm Android** (Android 8.0 trở lên). Windows: sắp có.
+          **$NHAN** (Android 8.0 trở lên).
           - \`tsuscan_${V}_android-arm64.apk\` - hầu hết điện thoại đời mới.
           - \`tsuscan_${V}_android-universal.apk\` - máy 32-bit, máy ảo, khi không chắc chọn tệp nào.
           APK ký bằng khoá riêng của TsuScan; app tự kiểm bản mới và cập nhật bằng nút **Cập nhật ngay**. Cần cho phép cài từ nguồn này

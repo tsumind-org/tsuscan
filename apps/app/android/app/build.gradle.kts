@@ -80,6 +80,11 @@ flutter {
 }
 
 dependencies {
+    // local_auth_android 2.3.0 kéo androidx.biometric 1.1.0, vốn hỏi FingerprintManagerCompat của androidx.core trên
+    // Android 8/9. Từ androidx.core 1.18.0 lớp đó là bản rỗng (luôn false) ⇒ app báo "chưa cài sinh trắc" dù đã có vân
+    // tay (thử máy ảo API 28, 13/12/2026). biometric 1.4.0 có FingerprintManagerCompat nội bộ. Gỡ khi local_auth_android
+    // tự kéo biometric >= 1.4.0.
+    implementation("androidx.biometric:biometric:1.4.0")
     // In-App Updates CHỈ ở bản Play; bản GitHub không có mã đóng của Google.
     "playImplementation"("com.google.android.play:app-update:2.1.0")
     testImplementation("junit:junit:4.13.2")

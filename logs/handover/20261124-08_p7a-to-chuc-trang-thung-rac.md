@@ -2,7 +2,7 @@
 
 - **Mã phiếu**: 20261124-08
 - **Từ**: agent-scan (phiên d786, 24/11/2026) - **Đến**: phiên P7a/P7b tiếp theo
-- **Trạng thái**: MỞ - chờ 👤 cắm điện thoại Android (gỡ lỗi USB); mọi phần không cần máy thật đã xong
+- **Trạng thái**: ĐÓNG 14/12/2026 - P7a + P7b chạy thật trên Galaxy M32 đạt (mục 7)
 - **Nhánh git**: `feat/p7a-organize` (tách từ `feat/p6-camera` trước khi PR #9 gộp ⇒ sau khi #9 gộp squash phải
   `git rebase --onto origin/main feat/p6-camera feat/p7a-organize` hoặc cherry-pick commit P7a). PR vào `main`, squash.
 
@@ -105,3 +105,17 @@ phiếu này (mục 7 ghi kết quả + model máy/Android), STATE bỏ ghi chú
 - **09/12/2026 - agent-scan (rà sâu HD-0061)**: GIỮ MỞ có chủ đích. P7a/P7b/P7c đã gộp (P7c 04/12/2026), cổng CI xanh; còn duy nhất
   chạy thật trên Galaxy M32 (mục 3 + mục 6 "Chạy thật Android"), cần 👤 cắm cáp + bật gỡ lỗi USB. adb nay ở
   `~/tools/android-sdk/platform-tools/adb` (đường `adb.exe` Windows cũ không còn). Việc 👤 đã ghi ở đầu hàng đợi `logs/STATE.md`.
+- **14/12/2026 - agent-scan (P12)**: **P7a ĐẠT trên Galaxy M32 (SM-M325FV, Android 13)**, bản ký thật `26.12.1301-beta.2`, adb Windows
+  `C:\Users\tsumind\tools\platform-tools`. Dùng 2 tài liệu thử riêng từ ảnh tổng hợp `testdata/edges/` (không động tài liệu của chủ dự án;
+  dọn sạch sau khi thử, xoá ảnh khỏi `Download`). Đạt: xoá ⇒ biến khỏi thư viện + "Hoàn tác" trở lại; thùng rác ghi "Xóa hẳn ngày 13/01/2027"
+  (+30 ngày); tìm kiếm không ra tài liệu trong thùng rác, khôi phục ⇒ ra lại; xoá vĩnh viễn + Dọn sạch (hộp xác nhận nút đỏ, "Không thể
+  hoàn tác"); xoay phải/trái tải lại ảnh thu nhỏ đúng chiều < 2 s; đưa lên trước; chuyển trang sang tài liệu khác; tách ⇒ "(phần 2)"; ghép ⇒
+  nguồn rỗng vào thùng rác; kính lúp khi kéo góc (góc sát mép trên ⇒ đặt dưới, đúng thiết kế), biến mất khi thả; `force-stop` + mở lại
+  giữ mọi thay đổi; logcat 0 FATAL. **Lỗi tìm được**: SnackBar "Hoàn tác" không bao giờ tự ẩn (Flutter 3.47: SnackBar có `action` mặc
+  định `persist: true`) ⇒ sửa ở nhánh `fix/p12-snackbar-tu-an` + test hồi quy, vào bản `26.12.1402`. Ghi nhận (không sửa): thoát màn
+  "Duyệt trang" sau khi nhập ảnh không hỏi xác nhận (màn camera có hỏi). **Còn mở**: P7b (chú thích/ký/che) chạy thật trên M32.
+- **14/12/2026 - agent-scan (P12, P7b)**: **P7b trên Galaxy M32** (bản ký `26.12.1301-beta.2`, tài liệu + chữ ký thử riêng, đã dọn; KHÔNG dùng
+  chữ ký có sẵn của chủ dự án): ĐẠT bút, văn bản (cỡ +/−, kéo di chuyển), chữ ký (vẽ, đặt tên, chèn), Hoàn tác/Làm lại, hộp "Bỏ thay đổi?" khi
+  quay lại, lưu ⇒ ảnh thu nhỏ có chú thích, che vĩnh viễn (hộp xác nhận nói rõ xoá điểm ảnh + OCR, sau đó Hoàn tác tắt), xoá chữ ký (hộp nêu tên,
+  "chữ ký đã chèn không bị ảnh hưởng"). **Lỗi**: bút "Đánh dấu" ghi nét nhưng không vẽ (BlendMode.multiply trên Impeller/Mali) ⇒ bỏ multiply,
+  vào bản `26.12.1402`; kiểm lại bằng APK thử `com.tsumind.tsuscan.thu`. Ghi nhận nhỏ: khung chọn chữ hơi hẹp hơn chữ thật.

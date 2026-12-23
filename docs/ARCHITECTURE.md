@@ -3,7 +3,7 @@
 ## 1. Tổng quan
 
 ```
-┌──────────────────────── apps/app (Flutter: Android · iOS · Windows · macOS · Linux · Web) ────────────────────────┐
+┌──────────────────────── apps/app (Flutter: Android; iOS · Windows · macOS · Linux · Web dừng) ───────────────────┐
 │ Giao diện (chỉ vi), điều hướng, camera (plugin), kho bí mật HĐH, sinh trắc, chia sẻ, in                          │
 └───────────────┬───────────────────────────────────────────────────────────────────────────────┬──────────────────┘
                 │ flutter_rust_bridge (FFI; web: WASM)                                           │ mTLS 1.3 ghim vân tay,
@@ -73,12 +73,13 @@ Mọi bước chạy **ngoại tuyến**; dữ liệu không bao giờ lên inte
 
 ## 7. Nền tảng theo giai đoạn (`LANGUAGE_SELECTION.md` 5.3, `PRODUCT_POLICY.md` mục 2 - phiếu NN1, 02/12/2026)
 
-Loại sản phẩm: **đa nền tảng (máy tính + điện thoại)**. Thay quyết định 19/11/2026 "iOS/macOS phát triển song song" (chủ
+Loại sản phẩm: **app điện thoại, chỉ Android** (ADR-0017, 14/12/2026; trước đó đa nền tảng máy tính + điện thoại). Thay quyết định 19/11/2026 "iOS/macOS phát triển song song" (chủ
 dự án chốt lại 02/12/2026 qua `PRODUCT_POLICY.md` v4.0.0 mục 2.1).
 
 | Giai đoạn | Nền tảng | Vì sao |
 | --- | --- | --- |
-| **GĐ1 (hiện tại)** | **Android** (camera, luồng cốt lõi) + **Windows** (máy scan thật WIA/TWAIN, P10) | Hai nền tảng đông người dùng nhất của đúng loại sản phẩm |
+| **Hiện tại (ADR-0017, 14/12/2026)** | **Chỉ Android** (camera, luồng cốt lõi) | Chủ dự án quyết: TsuScan không cần bản Windows, dồn sức hoàn thiện Android |
+| ⏸ (trước ADR-0017: GĐ1) | Windows (máy scan thật WIA/TWAIN, P10) | Dừng; khôi phục theo ADR-0017 mục 3 |
 | GĐ2 | Linux (SANE) + Web/PWA tại `/app` (lõi Rust → WASM) | Linux đã dựng được trên CI; PWA cần kho IndexedDB chỉ giữ bản mã (P11) |
 | GĐ3 | iOS + macOS (ICA) | Cần máy Mac + Apple Developer Program, dự kiến đầu 2027 (5.3 điểm 5) |
 
@@ -86,15 +87,16 @@ dự án chốt lại 02/12/2026 qua `PRODUCT_POLICY.md` v4.0.0 mục 2.1).
 - **Dừng (bộ quy ước ADR-0009 2.4, 04/12/2026 - ADR-0012 repo)**: job CI iOS + macOS đã gỡ; thư mục
   `apps/app/{ios,macos,linux,web}` giữ nguyên, không dựng/sửa. Job Linux trong `ci.yml` chỉ là khung kiểm thử tích hợp
   (chạy thật app, kiểm `vault.db` đã mã hoá), không đóng gói. Tới lịch GĐ2/GĐ3 ⇒ hỏi chủ dự án ngày, ghi Phase `⏰`.
-- **Windows: một target `x64`** (ADR-0009 2.2.1, phiếu KN5R). Không thuộc ngoại lệ ARM64 (a)/(b)/(c) - Windows 11 ARM
-  chạy bản x64 qua Prism; không có job ARM64.
+- **Windows DỪNG** (ADR-0017, 14/12/2026): job CI `app-platforms.yml` đã gỡ, mã `apps/app/windows/` giữ nguyên, không dựng/ký/phát hành.
+  Khi còn làm: một target `x64` (ADR-0012, phiếu KN5R), không ARM64.
 - **Khả năng chuyển (điểm 1)**: toàn bộ logic ở `crates/*` không gọi API riêng của hệ điều hành (trừ `tsuscan-scanner`
   backend phần cứng, tách theo `cfg`); định danh chốt sẵn cho mọi nền tảng: `com.tsumind.tsuscan` (đổi định danh cũ ngày 05/12/2026 khi chưa phát hành,
   `NAMING_CONVENTION.md` mục 21.1, phiếu HD-0007).
-- **Cổng sang GĐ kế (điểm 2)**: GĐ1 có bản chính thức trên Google Play + winget/Microsoft Store; 0 lỗi mức cao đang mở;
+- **Cổng sang GĐ kế (điểm 2)**: Android có bản chính thức trên Google Play; 0 lỗi mức cao đang mở;
   đạt ngân sách tốc độ `LANGUAGE_SELECTION.md` 5.1 và chỉ tiêu `docs/PLAN.md`; đạt cổng `APP_INTEGRITY.md`;
   `docs/THREAT_MODEL.md` đã rà cho nền tảng mới (GĐ2: SANE/libsecret, WASM + IndexedDB; GĐ3: Keychain, ICA).
-- Thứ tự giữ đúng bảng 5.3 ⇒ không phải đảo thứ tự, không cần AKB `decision` theo điểm 6. Nếu có lý do người dùng cụ thể
+- **Đảo thứ tự** so với bảng 5.3 / ADR-0009 bộ quy ước: chỉ Android, bỏ Windows (ADR-0017, chủ dự án 14/12/2026; phiếu XD-0064; AKB `decision`
+  ghi theo điểm 6). Nếu có lý do người dùng cụ thể
   để đưa iOS/PWA lên sớm (vd. phiếu `20261125-AP3` iPhone qua PWA) ⇒ chủ dự án quyết, ghi lại ở đây.
 
 ### 7.1. Vị trí cài đặt và dữ liệu (`INSTALL_LOCATIONS.md` v1.0.0, phiếu DP-0003, 04/12/2026)
@@ -104,19 +106,17 @@ Chưa phát hành bản nào ⇒ không có dữ liệu cũ phải chép (mục 
 
 | Nền tảng | Chương trình | Dữ liệu người dùng | Bộ đệm / nhật ký | Đóng gói |
 | --- | --- | --- | --- | --- |
-| Windows (x64) | theo bộ cài theo người dùng (`%LOCALAPPDATA%\Programs\TsuMIND\TsuScan`), chọn công cụ ở P12 | `%APPDATA%\TsuMIND\TsuScan\library` (kho mã hoá), `...\models` (mô hình OCR tải theo manifest) - từ `Runner.rc` `CompanyName=TsuMIND`, `ProductName=TsuScan` (sửa 04/12/2026) | `%TEMP%` (tệp tạm xuất/chia sẻ), không ghi nhật ký ra tệp | P12: winget `Scope: user` + Scoop; không MSI theo máy |
+| Windows (x64) - ⏸ ADR-0017 | theo bộ cài theo người dùng (`%LOCALAPPDATA%\Programs\TsuMIND\TsuScan`), chọn công cụ ở P12 | `%APPDATA%\TsuMIND\TsuScan\library` (kho mã hoá), `...\models` (mô hình OCR tải theo manifest) - từ `Runner.rc` `CompanyName=TsuMIND`, `ProductName=TsuScan` (sửa 04/12/2026) | `%TEMP%` (tệp tạm xuất/chia sẻ), không ghi nhật ký ra tệp | P12: winget `Scope: user` + Scoop; không MSI theo máy |
 | Android | hộp cát | `getFilesDir()/library`, `/models` | `getCacheDir()` | Google Play |
 
-- Mô hình OCR (~48 MB) đang ở thư mục dữ liệu roaming; chuyển sang `%LOCALAPPDATA%\TsuMIND\TsuScan\Data` (MAY - dữ liệu lớn
-  gắn máy) cùng Phase CN2 nếu đo thấy ảnh hưởng hồ sơ roaming.
-- **Cập nhật một chạm** (`APP_INTEGRITY.md` 2.7) + `app-integrity.json` (`install_scope: "per-user"`, `silent_update`): chưa có
-  - Phase CN2 trong `docs/PLAN.md`, BẮT BUỘC xong trước P12 (bản phát hành đầu tiên).
+- **Cập nhật một chạm** (`APP_INTEGRITY.md` 2.7) + `app-integrity.json` (`install_scope: "sandbox"`, `silent_update: true`, `platforms:
+  ["android"]`): xong ở Phase A2 (Android kênh `github` PackageInstaller, kênh `play` mở Google Play).
 
 ## 8. Website sản phẩm (`PRODUCT_POLICY.md` 5.1)
 
 - **Host**: `scan.tsumind.com` (tên miền chuẩn `NAMING_CONVENTION.md` mục 3.4), mã ở `apps/site` (Astro tĩnh,
   Cloudflare Pages dự án `tsuscan`, deploy tầng 0 qua `.github/workflows/website.yml`). Dựng ở P11 (08/12/2026).
-- **Trang**: `/` (9 khối dưới đây), `/bao-mat/`, `/nhat-ky/`, `/privacy/` (URL chính sách của hồ sơ Play), `/terms/`, 404.
+- **Trang**: `/` (8 khối dưới đây), `/bao-mat/`, `/nhat-ky/`, `/privacy/` (URL chính sách của hồ sơ Play), `/terms/`, 404.
   JS phía trình duyệt: `public/theme.js` (mọi trang) + `public/thu.js` (chỉ trang chủ, `defer`); không JS vẫn đọc đủ nội dung.
 - **Kiểu hero: bản chạy thử tương tác "trước / sau"** - một ảnh mẫu chụp nghiêng (giấy tờ giả, tự tạo) có thanh trượt kéo
   ngang: bên trái ảnh gốc kèm khung dò mép, bên phải trang đã nắn phẳng + lọc, rê chuột lên chữ thấy lớp chữ OCR tiếng
@@ -125,10 +125,9 @@ Chưa phát hành bản nào ⇒ không có dữ liệu cũ phải chép (mục 
 - **Thứ tự khối**: (1) hero chạy thử; (2) "Ba bước" Chụp → Làm sạch → Tìm lại (dải ngang, mỗi bước một đoạn ảnh động
   ngắn); (3) tính năng theo **tình huống giấy tờ** dạng thẻ chọn (CCCD 2 mặt, hợp đồng nhiều trang, sách, bảng trắng,
   danh thiếp → vCard), mỗi thẻ đổi ảnh minh hoạ bên cạnh - không dùng lưới biểu tượng; (4) "Ảnh không rời máy": sơ đồ
-  xử lý trên thiết bị + mã hoá (bảo mật và quyền riêng tư); (5) máy scan thật trên Windows; (6) nền tảng + tải về ghi rõ
-  giai đoạn (chưa phát hành: "Windows: sắp có" / "Android: sắp có" / "Linux, macOS, iOS: tạm dừng phát triển" - bộ quy ước
-  ADR-0009), không thu email chờ;
-  (7) câu hỏi thường gặp; (8) nhật ký phiên bản; (9) khối "Thuộc hệ sinh thái TsuMIND"; chân trang `/privacy`, `/terms`.
+  xử lý trên thiết bị + mã hoá (bảo mật và quyền riêng tư); (5) nền tảng + tải về: chỉ Android (ADR-0017 - khối "máy scan thật
+  trên Windows" đã bỏ 14/12/2026; không liệt kê nền tảng đã dừng, `PRODUCT_POLICY.md` 5.1 điểm 4a), không thu email chờ;
+  (6) câu hỏi thường gặp; (7) nhật ký phiên bản; (8) khối "Thuộc hệ sinh thái TsuMIND"; chân trang `/privacy`, `/terms`.
 - **Điểm nhấn riêng**: thanh trượt trước/sau ở hero; ô tìm thử "tim khong dau" trên văn bản mẫu tô sáng kết quả có dấu;
   chuyển động đặc trưng là đường quét sáng chạy dọc trang (tắt khi `prefers-reduced-motion`).
 - **Kỹ thuật bắt buộc (5.1 điểm 5)**: LCP ≤ 2,5 giây, JS ≤ 170 KB; CSP không `unsafe-inline` cho script, HSTS, `nosniff`,

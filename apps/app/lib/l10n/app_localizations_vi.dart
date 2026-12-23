@@ -298,6 +298,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get lockBiometricReason => 'Mở khóa TsuScan';
 
   @override
+  String get lockBiometricTitle => 'Cần xác thực';
+
+  @override
+  String get lockBiometricHint => 'Xác minh danh tính';
+
+  @override
+  String get lockBiometricCancel => 'Dùng mã PIN';
+
+  @override
   String lockWrongPin(int count) {
     return 'Sai mã PIN ($count lần)';
   }

@@ -80,6 +80,7 @@ class _DocumentPageState extends State<DocumentScreen> {
       ..showSnackBar(
         SnackBar(
           duration: const Duration(seconds: 10),
+          persist: MediaQuery.accessibleNavigationOf(context),
           content: Text(l.smartRenameSuggestion(title)),
           action: SnackBarAction(
             label: l.actionRename,
@@ -257,6 +258,8 @@ class _DocumentPageState extends State<DocumentScreen> {
     if (!ok || !mounted) return;
     final app = _app;
     final messenger = ScaffoldMessenger.of(context);
+    // Flutter >= 3.47: SnackBar có nút mặc định `persist: true` (không tự ẩn, bám qua mọi màn). Chỉ giữ khi dùng trình đọc màn hình.
+    final keepSnack = MediaQuery.accessibleNavigationOf(context);
     try {
       await app.repository.trashDocument(widget.documentId);
       if (mounted) Navigator.of(context).pop();
@@ -266,6 +269,8 @@ class _DocumentPageState extends State<DocumentScreen> {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
+            duration: const Duration(seconds: 8),
+            persist: keepSnack,
             content: Text(l.trashMoved(title)),
             action: SnackBarAction(
               label: l.actionUndo,

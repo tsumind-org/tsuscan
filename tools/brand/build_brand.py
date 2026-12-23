@@ -91,8 +91,22 @@ def build() -> int:
     def load_master(name: str) -> np.ndarray:
         return np.asarray(Image.open(BRAND / 'source' / 'master' / name).convert('RGBA'), np.float32) / 255.0
 
-    mark = load_master('tsuscan-mark.png')
-    mark_light = load_master('tsuscan-mark-light.png')
+    # Master có nét tới sát mép (quầng sáng tia quét cột 2..1664/1666) ⇒ mọi bản thu nhỏ chạm mép và bị cắt mất nét
+    # (HD-0159, BRAND_ASSETS.md 15.2 điểm 1). Chừa lề trong suốt MARGIN mỗi cạnh TRƯỚC khi sinh mọi cỡ; KEEP là phần
+    # nội dung còn lại trên cạnh ảnh đã đệm - icon chia cho KEEP để dấu hiệu giữ nguyên cỡ nhìn thấy như trước.
+    margin = 0.08
+    keep = 1 - 2 * margin
+
+    def pad(rgba: np.ndarray) -> np.ndarray:
+        n = rgba.shape[0]
+        out_n = int(round(n / keep))
+        out = np.zeros((out_n, out_n, 4), np.float32)
+        off = (out_n - n) // 2
+        out[off : off + n, off : off + n] = rgba
+        return out
+
+    mark = pad(load_master('tsuscan-mark.png'))
+    mark_light = pad(load_master('tsuscan-mark-light.png'))
 
     def to_image(rgba: np.ndarray) -> Image.Image:
         return Image.fromarray(np.round(np.clip(rgba, 0, 1) * 255).astype(np.uint8), 'RGBA')
@@ -140,7 +154,7 @@ def build() -> int:
     def tile(size: int, mark_scale: float, shape: str, inset: float = 0.0) -> np.ndarray:
         """shape: 'square' (nền liền, không trong suốt) | 'squircle' (góc trong suốt)."""
         canvas = background(size)
-        mark_px = int(round(size * (1 - inset * 2) * mark_scale))
+        mark_px = int(round(size * (1 - inset * 2) * mark_scale / keep))
         offset = (size - mark_px) // 2
         over(canvas, resize(mark, mark_px), offset, offset)
         if shape == 'squircle':
@@ -206,7 +220,7 @@ def build() -> int:
     # Android adaptive: nền liền + tiền cảnh 108dp (vùng an toàn 66dp) + đơn sắc cho themed icon
     def adaptive_foreground(size: int, monochrome: bool = False) -> np.ndarray:
         canvas = np.zeros((size, size, 4), np.float32)
-        mark_px = int(round(size * icon_cfg['mark_scale_adaptive_foreground']))
+        mark_px = int(round(size * icon_cfg['mark_scale_adaptive_foreground'] / keep))
         scaled = resize(mark, mark_px)
         if monochrome:
             # themed icon chỉ dùng alpha: bỏ quầng mờ (alpha thấp) để nét không loang thành vệt trắng
@@ -224,8 +238,8 @@ def build() -> int:
     # ------------------------------------------------ dist/social: og-image + ảnh đại diện
     font_dir = APP / 'assets' / 'fonts'
     og = background(1200)[285:915].copy()  # 1200x630, giữ dải toả ở giữa
-    og_mark = resize(mark, 440)
-    over(og, og_mark, 110, 95)
+    og_mark = resize(mark, round(440 / keep))  # nội dung vẫn 440 px như trước, lề đệm trong suốt
+    over(og, og_mark, 110 - (og_mark.shape[0] - 440) // 2, 95 - (og_mark.shape[0] - 440) // 2)
     og_image = to_image(og)
     draw = ImageDraw.Draw(og_image)
     title_font = ImageFont.truetype(str(font_dir / 'Inter-Bold.ttf'), 96)

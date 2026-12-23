@@ -12,17 +12,16 @@ cargo test --workspace                               # lõi Rust
 export PATH="$HOME/tools/flutter-3.47.8/bin:$PATH"   # Flutter 3.47.8 (bản CI ghim)
 cargo install flutter_rust_bridge_codegen --version 2.13.0 --locked
 ./scripts/gen-bridge.sh                              # chỉ khi đổi API trong crates/tsuscan-ffi/src/api
-cd apps/app && flutter test && flutter run           # máy tính; Android thêm --flavor github (play: kèm --dart-define=TSUSCAN_CHANNEL=play)
+cd apps/app && flutter test && flutter run           # chạy thử trên máy Linux; Android thêm --flavor github (play: kèm --dart-define=TSUSCAN_CHANNEL=play)
 ```
 
 - Chụp tài liệu, sách, CCCD, danh thiếp, bảng trắng; dò mép, nắn phẳng, khử bóng, làm phẳng trang cong.
 - OCR tiếng Việt + Anh ngay trên máy, PDF tìm kiếm được, xuất DOCX/XLSX.
-- Điều khiển máy scan thật trên Windows.
-- Không tài khoản, không máy chủ: đồng bộ điện thoại ⇄ máy tính trực tiếp qua cùng Wi-Fi (ghép đôi bằng mã QR), sao lưu
+- Không tài khoản, không máy chủ: đồng bộ giữa các điện thoại trực tiếp qua cùng Wi-Fi (ghép đôi bằng mã QR), sao lưu
   bằng tệp `.tsubak` mã hóa do bạn tự giữ ([ADR-0013](docs/adr/0013-du-lieu-chi-o-thiet-bi-dong-bo-tsulink.md)).
 - Miễn phí, không quảng cáo, mã nguồn mở (AGPL-3.0).
 
-Nền tảng đang phát triển: Windows và Android (`docs/ARCHITECTURE.md` mục 7).
+Nền tảng: Android (`docs/ARCHITECTURE.md` mục 7, [ADR-0017](docs/adr/0017-chi-android-dung-windows.md)).
 
 ## Giấy phép
 
