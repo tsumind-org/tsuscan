@@ -33,6 +33,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
+      # Mọi job sau đều chờ job này, nên cổng trượt là không dựng, không ký, không tạo Release (APP_INTEGRITY.md 8.1).
+      - name: Cổng cài đặt + cập nhật một chạm
+        run: .standards/scripts/check-install-update.sh
       - id: v
         run: |
           set -euo pipefail
