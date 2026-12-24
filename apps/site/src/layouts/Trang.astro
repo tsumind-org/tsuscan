@@ -10,7 +10,7 @@ import '../styles/fonts-display.css';
 import '../../../../.standards/tokens/tokens.css';
 import '../../../../.standards/tokens/products.css';
 import '../styles/site.css';
-import { EMAIL_BAO_MAT, SAN_PHAM, SITE, TRANG_CHU } from '../lib/noi-dung';
+import { EMAIL_LIEN_HE, SAN_PHAM, SITE, TRANG_CHU } from '../lib/noi-dung';
 
 interface Props {
   tieuDe?: string;     // Tên trang; bỏ trống ở trang chủ
@@ -130,7 +130,7 @@ const taiVe = '/#tai-ve';
             <ul class="chan-trang__lien-ket">
               <li><a href="/nhat-ky/">{t.nhatKy}</a></li>
               <li><a href="/bao-mat/">{t.baoMat}</a></li>
-              <li><a href={`mailto:${EMAIL_BAO_MAT}`}>{t.baoLoi}</a></li>
+              <li><a href={`mailto:${EMAIL_LIEN_HE}`}>{t.baoLoi}</a></li>
             </ul>
           </nav>
         </div>
