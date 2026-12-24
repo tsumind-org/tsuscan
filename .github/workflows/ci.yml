@@ -272,7 +272,8 @@ jobs:
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: '17'
+          # AGP 9.3 lint gọi API Java 21 (List.removeLast): JDK 17 làm bản release dựng lỗi.
+          java-version: '21'
           cache: gradle
           # Plugin Flutter cũng kéo phụ thuộc Gradle ⇒ khoá tính cả pubspec.lock.
           cache-dependency-path: |
