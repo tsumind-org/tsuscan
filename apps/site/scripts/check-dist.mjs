@@ -68,6 +68,8 @@ function kiemTra(tep, html) {
       if (ld[0].includes('<')) loi.push(`${ten}: JSON-LD có ký tự < chưa thoát`);
     }
   } else if (ld.length) loi.push(`${ten}: JSON-LD chỉ đặt ở trang chủ`);
+  // Trang quyền riêng tư vẫn nêu máy chủ tải tệp bằng chữ; chỉ cấm liên kết (HD-0248).
+  if (/(?:href|content)="[^"]*github\.com/i.test(html)) loi.push(`${ten}: còn liên kết tới github.com`);
   for (const m of html.matchAll(/(?:href|src|poster)="(\/[^"#?]*)/g)) lienKet.push([ten, m[1]]);
   for (const m of html.matchAll(/srcset="([^"]+)"/g)) for (const p of m[1].split(',')) lienKet.push([ten, p.trim().split(/\s+/)[0]]);
   // og:image phải có thật (PRODUCT_POLICY 5.1: /og-image.png 1200x630)
@@ -81,7 +83,11 @@ if (!scriptSrc.split(/\s+/).includes("'self'")) loi.push(`_headers: CSP thiếu 
 if (/'unsafe-(inline|eval)'/.test(csp)) loi.push(`_headers: CSP không được có 'unsafe-inline'/'unsafe-eval'`);
 for (const js of ['theme.js', 'thu.js']) if (!existsSync(join(dist, js))) loi.push(`thiếu dist/${js}`);
 if (!existsSync(join(dist, 'og-image.png'))) loi.push('thiếu dist/og-image.png');
+// Tệp cài đi qua /tai/ (public/_redirects chuyển tiếp sang nơi phát hành), không có tệp thật trong dist.
+const chuyenTiep = readFileSync(join(dist, '_redirects'), 'utf8').split('\n').some((d) => d.startsWith('/tai/:the/:tep '));
+if (!chuyenTiep) loi.push('_redirects: thiếu luật /tai/:the/:tep');
 for (const [ten, duong] of lienKet) {
+  if (/^\/tai\/v[\d.]+(?:-[a-z]+\.\d+)?\/tsuscan_[\w.-]+\.apk$/.test(duong) && chuyenTiep) continue;
   const dich = join(dist, decodeURI(duong));
   if (!existsSync(dich) && !existsSync(join(dich, 'index.html'))) loi.push(`${ten}: liên kết nội bộ gãy: ${duong}`);
 }

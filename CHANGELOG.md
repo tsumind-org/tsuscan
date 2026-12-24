@@ -4,6 +4,8 @@ Theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản theo
 
 ## [Chưa phát hành]
 
+- Nút **Tải thủ công** trong app mở website `scan.tsumind.com`. Tệp cài trên website tải qua đường `/tai/`, trang web không còn liên kết GitHub.
+
 ## [26.12.1402] - 14/12/2026 - Bản chính thức Android đầu tiên
 
 - Sửa lỗi: thông báo "Đã chuyển ... vào thùng rác" (nút Hoàn tác) và gợi ý đổi tên không tự ẩn, bám theo qua mọi màn; nay tự ẩn sau

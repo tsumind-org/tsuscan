@@ -1276,5 +1276,5 @@ class AppLocalizationsVi extends AppLocalizations {
   String get externalDestSite => 'trang sản phẩm';
 
   @override
-  String get externalDestRelease => 'ghi chú phát hành';
+  String get externalDestRelease => 'trang tải bản mới';
 }

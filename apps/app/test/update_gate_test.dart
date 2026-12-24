@@ -28,7 +28,7 @@ const _title = 'Cần cập nhật ứng dụng';
 const _now = 'Cập nhật ngay';
 const _export = 'Xuất dữ liệu';
 const _latest = '26.12.1501';
-const _releaseUrl = 'https://github.com/tsumind-org/tsuscan/releases/latest';
+const _releaseUrl = 'https://scan.tsumind.com/';
 
 Finder get _modal => find.byKey(const ValueKey('update-lock'));
 
@@ -494,7 +494,7 @@ void main() {
   group('danh sách trắng URL (PRODUCT_POLICY 3.9 điểm 2)', () {
     String? ok(String u) => allowedExternalUri(u)?.toString();
 
-    test('cho phép: tsumind.com, *.tsumind.com, github.com/tsumind-org, trang cửa hàng của chính app', () {
+    test('cho phép: tsumind.com, *.tsumind.com, trang cửa hàng của chính app', () {
       expect(ok('https://tsumind.com/apps?app=tsuscan'), 'https://tsumind.com/apps?app=tsuscan');
       expect(ok('https://scan.tsumind.com/'), 'https://scan.tsumind.com/');
       expect(ok('https://SCAN.TSUMIND.COM/tai-ve'), 'https://scan.tsumind.com/tai-ve');
@@ -520,6 +520,7 @@ void main() {
         'https://github.com/ke-gian/tsuscan',
         'https://github.com/tsumind-org/%2E%2E/ke-gian/tsuscan',
         'https://github.com/tsumind-org',
+        'https://github.com/tsumind-org/tsuscan/releases/latest',
         'https://github.com/',
         'https://raw.githubusercontent.com/tsumind-org/tsuscan/main/x',
         'https://play.google.com/store/apps/details?id=com.khac',

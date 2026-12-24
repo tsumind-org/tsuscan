@@ -28,7 +28,7 @@ pub const MANIFEST_URL: &str = "https://tsumind.com/.well-known/tsudev/versions.
 pub const SIGNATURE_URL: &str = "https://tsumind.com/.well-known/tsudev/versions.json.sig"; // TMNC-EXCEPTION: đường bản kê đang phục vụ; /.well-known/tsumind/ còn 404 (kiểm 09/12/2026)
 
 /// Trang tải mặc định khi bản kê không có `url` hợp lệ.
-pub const DEFAULT_UPDATE_URL: &str = "https://github.com/tsumind-org/tsuscan/releases/latest";
+pub const DEFAULT_UPDATE_URL: &str = "https://scan.tsumind.com/";
 
 /// Kênh phân phối của bản dựng (biết lúc dựng). Tên trùng khoá `channels` của bản kê.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -315,12 +315,12 @@ pub fn app_header_value(current: &str, channel: Channel, platform: Platform) -> 
 
 /// Chỉ nhận URL cập nhật trỏ tới nơi phát hành chính thức của sản phẩm này - bản kê đã ký, nhưng hạn chế thêm một lớp
 /// để một mục sai không đưa người dùng tới trang lạ. Không khớp ⇒ `None` (lớp gọi dùng [`DEFAULT_UPDATE_URL`]).
+/// Trang Release trên GitHub (bản kê cũ còn ghi) cũng rơi về website: người dùng không bị đưa tới kho mã (HD-0248).
 #[must_use]
 pub fn allowed_update_url(url: &str) -> Option<String> {
     // Tiền tố Play kết thúc giữa mã gói: chỉ nhận đúng mã gói (hết chuỗi hoặc tham số kế tiếp).
     const PLAY: &str = "https://play.google.com/store/apps/details?id=com.tsumind.tsuscan";
     const PREFIXES: &[&str] = &[
-        "https://github.com/tsumind-org/tsuscan/releases/",
         "https://scan.tsumind.com/",
         PLAY,
         "ms-windows-store://pdp/?productid=",

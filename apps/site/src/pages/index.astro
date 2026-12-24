@@ -7,8 +7,8 @@
 import Trang from '../layouts/Trang.astro';
 import mau from '../data/mau.json';
 import { NHAT_KY } from '../lib/nhat-ky';
-import { APK, NGAY_PHAT_HANH, PHIEN_BAN, TRANG_PHAT_HANH, VAN_TAY_CHUNG_THU } from '../lib/tai-ve';
-import { MOTA_NGAN, REPO_URL, SAN_PHAM, SITE, TRANG_CHU } from '../lib/noi-dung';
+import { APK, NGAY_PHAT_HANH, PHIEN_BAN, VAN_TAY_CHUNG_THU } from '../lib/tai-ve';
+import { MOTA_NGAN, SAN_PHAM, SITE, TRANG_CHU } from '../lib/noi-dung';
 
 const ngoai = { target: '_blank', rel: 'noopener noreferrer' } as const;
 const { w: KW, h: KH } = mau.khung;
@@ -240,9 +240,8 @@ const jsonLd = JSON.stringify({
         <svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
           <path d="M14 34h21a8 8 0 0 0 1-15.9A11 11 0 0 0 15.3 17 8.5 8.5 0 0 0 14 34Z"/><path d="M8 8l32 32"/></svg>
         <p><b>Không có đường nào đưa tài liệu lên mạng.</b> Không tài khoản, không máy chủ đồng bộ, không thống kê sử dụng, không
-          báo lỗi tự động. App chỉ kết nối để tải mô hình nhận dạng khi bạn bấm Tải, và để kiểm, tải bản cập nhật. Danh sách kết nối được khai trong
-          <a href={`${REPO_URL}/blob/main/network-egress.json`} {...ngoai}>network-egress.json ↗</a> và kiểm tự động ở mỗi thay đổi mã.
-          Chi tiết: <a href="/privacy/">Quyền riêng tư</a>.</p>
+          báo lỗi tự động. App chỉ kết nối để tải mô hình nhận dạng khi bạn bấm Tải, và để kiểm, tải bản cập nhật. Danh sách kết nối được kiểm tự động
+          ở mỗi thay đổi mã. Xem đủ ở <a href="/privacy/">Quyền riêng tư</a>.</p>
       </div>
     </div>
   </section>
@@ -264,7 +263,7 @@ const jsonLd = JSON.stringify({
       </ul>
       <div class="ban-cai">
         <h3>Android {PHIEN_BAN} <span class="ban-cai__nhan">Bản chính thức</span></h3>
-        <p>Phát hành {NGAY_PHAT_HANH}. Android 8 trở lên. <a href={TRANG_PHAT_HANH} {...ngoai}>Ghi chú phát hành ↗</a></p>
+        <p>Phát hành {NGAY_PHAT_HANH}. Android 8 trở lên. <a href="/nhat-ky/">Nhật ký phiên bản</a></p>
         <ul class="ban-cai__tep">
           {APK.map((a, i) => (
             <li>
@@ -286,8 +285,7 @@ const jsonLd = JSON.stringify({
           <p class="ban-cai__bam"><code>{VAN_TAY_CHUNG_THU}</code></p>
         </details>
       </div>
-      <p class="tai-ve__theo-doi">Muốn biết ngay khi có bản mới? Bấm "Watch › Custom › Releases" trên
-        <a href={REPO_URL} {...ngoai}>kho mã GitHub ↗</a>. Chúng tôi không thu email.</p>
+      <p class="tai-ve__theo-doi">App tự báo khi có bản mới. Các thay đổi ghi ở <a href="/nhat-ky/">nhật ký phiên bản</a>. Chúng tôi không thu email.</p>
     </div>
   </section>
 

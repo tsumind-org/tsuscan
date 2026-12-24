@@ -4,12 +4,12 @@
 // (docs/store/IDENTITY.md). Chỉ ghi điều app làm THẬT - đối chiếu khi sửa: network-egress.json, docs/store/IDENTITY.md mục 3
 // (quyền Android), models/manifest.toml, ADR-0011, ADR-0013, docs/THREAT_MODEL.md.
 import Trang from '../layouts/Trang.astro';
-import { REPO_URL, TRANG_CHU } from '../lib/noi-dung';
+import { TRANG_CHU } from '../lib/noi-dung';
 const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
 const ketNoi = [
   ['Tải mô hình nhận dạng chữ (chỉ khi bạn bấm Tải)', 'github.com (Release `models-v1` của kho TsuScan) và máy chủ tải tệp mà GitHub chuyển hướng tới (release-assets.githubusercontent.com, objects.githubusercontent.com)', 'Yêu cầu tải tệp mô hình công khai, User-Agent "TsuScan-ModelFetch/1". Không kèm ảnh, chữ, tên tệp hay mã máy của bạn. Tệp tải về được kiểm mã băm SHA-256 trước khi dùng.'],
   ['Kiểm tra bản cập nhật (khi mở app, khi quay lại app sau một lúc và định kỳ vài giờ)', 'tsumind.com (bản kê phiên bản chung và chữ ký của nó)', 'Yêu cầu tải hai tệp công khai, User-Agent "TsuScan" (không phiên bản, không thiết bị). Không kèm dữ liệu hay mã máy của bạn.'],
-  ['Tải bản cập nhật (chỉ khi bạn bấm Cập nhật ngay, bản tải từ GitHub)', 'github.com (Release của kho TsuScan) và máy chủ tải tệp mà GitHub chuyển hướng tới (release-assets.githubusercontent.com, objects.githubusercontent.com)', 'Yêu cầu tải APK và mô tả gói công khai, User-Agent "TsuScan". App kiểm chữ ký và mã băm trước khi giao cho Android cài.'],
+  ['Tải bản cập nhật (chỉ khi bạn bấm Cập nhật ngay, bản tải từ website)', 'github.com (Release của kho TsuScan) và máy chủ tải tệp mà GitHub chuyển hướng tới (release-assets.githubusercontent.com, objects.githubusercontent.com)', 'Yêu cầu tải APK và mô tả gói công khai, User-Agent "TsuScan". App kiểm chữ ký và mã băm trước khi giao cho Android cài.'],
   ['Mở website này (khi bạn bấm liên kết trong app)', 'scan.tsumind.com, mở bằng trình duyệt của máy', 'App chỉ chuyển địa chỉ cho trình duyệt.'],
 ];
 ---
@@ -31,8 +31,7 @@ const ketNoi = [
       </ul>
 
       <h2>Các kết nối mạng của app</h2>
-      <p>Đây là toàn bộ. Danh sách máy chủ khai trong tệp <a href={`${REPO_URL}/blob/main/network-egress.json`} {...ngoai}>network-egress.json ↗</a>
-        và được cổng kiểm tự động đối chiếu với mã nguồn ở mỗi thay đổi.</p>
+      <p>Đây là toàn bộ. Danh sách máy chủ được cổng kiểm tự động đối chiếu với mã nguồn ở mỗi thay đổi.</p>
       <div class="bang"><table>
         <thead><tr><th scope="col">Khi nào</th><th scope="col">Tới đâu</th><th scope="col">Gửi gì</th></tr></thead>
         <tbody>{ketNoi.map(([a, b, c]) => <tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>)}</tbody>
@@ -46,7 +45,7 @@ const ketNoi = [
         <li><b>Sinh trắc học</b> (vân tay, khuôn mặt): chỉ khi bạn bật khoá app bằng sinh trắc. Việc so khớp do hệ điều hành làm,
           app không nhận dữ liệu sinh trắc.</li>
         <li><b>Internet</b> (Android): chỉ cho các kết nối ở bảng trên.</li>
-        <li><b>Cài ứng dụng</b> (Android, bản tải từ GitHub): chỉ để cài bản cập nhật TsuScan đã kiểm chữ ký khi bạn bấm Cập nhật ngay; Android vẫn hỏi bạn xác nhận.</li>
+        <li><b>Cài ứng dụng</b> (Android, bản tải từ website): chỉ để cài bản cập nhật TsuScan đã kiểm chữ ký khi bạn bấm Cập nhật ngay; Android vẫn hỏi bạn xác nhận.</li>
         <li><b>Kho bảo mật của hệ điều hành</b> (Android Keystore): cất khoá của kho tài liệu.</li>
       </ul>
 

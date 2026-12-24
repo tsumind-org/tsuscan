@@ -24,6 +24,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 /// Thư mục tải của mọi bản phát hành (`/v<V>/<tệp>` nối sau).
+// GHLINK-MAY: updater tải gói đã ký, không phải liên kết người dùng bấm
 pub const RELEASE_BASE: &str = "https://github.com/tsumind-org/tsuscan/releases/download";
 /// Host được phép trên đường tải (GitHub chuyển hướng tệp Release sang hai host lưu trữ của mình).
 pub const ALLOWED_HOSTS: &[&str] = &[
@@ -796,7 +797,7 @@ mod tests {
         let (d, g, a) = urls(RELEASE_BASE, T, NEW);
         assert_eq!(
             d,
-            "https://github.com/tsumind-org/tsuscan/releases/download/v26.12.1001/tsuscan_26.12.1001_update-windows-x64.json"
+            format!("{RELEASE_BASE}/v26.12.1001/tsuscan_26.12.1001_update-windows-x64.json")
         );
         assert_eq!(g, format!("{d}.sig"));
         assert!(a.ends_with("/v26.12.1001/tsuscan_26.12.1001_windows-x64-setup.exe"));
