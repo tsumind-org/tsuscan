@@ -1,5 +1,6 @@
 // PRODUCT_POLICY.md mục 1.4: lần chạy đầu luôn tiếng Việt (ADR-0021 bộ quy ước), giao diện theo hệ thống.
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tsuscan/src/app.dart';

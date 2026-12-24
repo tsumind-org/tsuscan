@@ -3,3 +3,5 @@ template-arb-file: app_vi.arb
 output-localization-file: app_localizations.dart
 output-class: AppLocalizations
 nullable-getter: false
+# Flutter 3.50 tách Material ra gói material_ui (HD-0241): mã sinh còn nhập lối cũ. Gỡ khi app chuyển sang material_ui.
+header: "// ignore_for_file: deprecated_member_use"

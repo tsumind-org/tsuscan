@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +18,7 @@ void main() {
       'https://files.tsumind.com/',
       'https://tsumind.com:443/',
       'https://tsumind.com/a%20b',
+      'https://tsumind.com/apps?url=a%2Fb',
       'market://details?id=$_id',
       'https://play.google.com/store/apps/details?id=$_id',
     ];
@@ -34,6 +36,8 @@ void main() {
       'https://github.com/khac/tsuscan',
       'https://github.com/tsumind-org/tsuscan',
       'https://tsumind.com/%2e%2e/khac',
+      'https://tsumind.com/a%2Fb',
+      'https://tsumind.com/a%5cb',
       'https://github.com/tsumind-orgx/a',
       'https://github.com/tsumind-org/../khac/x',
       'https://github.com/tsumind-org/%2e%2e/khac',

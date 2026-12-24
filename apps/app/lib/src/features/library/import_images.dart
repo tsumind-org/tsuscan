@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';

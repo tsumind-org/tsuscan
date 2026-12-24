@@ -50,7 +50,7 @@ trong CI (danh sách cho phép: `deny.toml`). Cập nhật file này trong cùng
 
 | Gói | Phiên bản | Giấy phép | Mục đích |
 | --- | --- | --- | --- |
-| Flutter SDK, `flutter_localizations`, `intl` | 3.47.8 / 0.20 | BSD-3-Clause | Khung giao diện, i18n vi/en |
+| Flutter SDK, `flutter_localizations`, `intl` | 3.50.3 / 0.20 | BSD-3-Clause | Khung giao diện, i18n vi/en |
 | [flutter_rust_bridge](https://pub.dev/packages/flutter_rust_bridge) | 2.13.0 | MIT | Phía Dart của cầu nối |
 | [flutter_secure_storage](https://pub.dev/packages/flutter_secure_storage) | 11.2 | BSD-3-Clause | Khóa CSDL + bộ kiểm PIN trong Keystore/Keychain/DPAPI/libsecret |
 | [local_auth](https://pub.dev/packages/local_auth), [shared_preferences](https://pub.dev/packages/shared_preferences), [path_provider](https://pub.dev/packages/path_provider), [file_selector](https://pub.dev/packages/file_selector) | 3.0 / 2.5 / 2.1 / 1.1 | BSD-3-Clause | Sinh trắc học, cài đặt, thư mục dữ liệu app, chọn ảnh |

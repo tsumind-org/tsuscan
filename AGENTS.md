@@ -56,7 +56,7 @@ xuất tại repo `tsumind-standards` theo `.standards/docs/SYNC.md` mục 1.
 ```bash
 ./scripts/check-standards.sh
 cargo test --workspace                                # lõi Rust (từ P1)
-export PATH="$HOME/tools/flutter-3.47.8/bin:$PATH"    # Flutter 3.47.8 = bản CI ghim (~/tools/flutter là 3.50.1, KHÔNG dùng)
+export PATH="$HOME/tools/flutter-3.50.3/bin:$PATH"    # Flutter 3.50.3 = bản CI ghim
 cd apps/app && flutter test && flutter run -d linux
 ```
 
