@@ -16,13 +16,16 @@ env:
 
 jobs:
   standards:
+    permissions: { contents: read, pull-requests: read }
     name: Quy ước TsuMIND
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false }
+        with: { fetch-depth: 0, persist-credentials: false }
       - run: ./scripts/check-standards.sh
+        env:
+          GH_TOKEN: ${{ github.token }} # đọc tiêu đề, mô tả PR (cổng dấu vết, HD-0017)
       - run: ./scripts/sync-standards.sh --check
       - name: Không còn tên thương hiệu cũ (NAMING_CONVENTION.md mục 21, phiếu HD-0007)
         run: NAMING_LEGACY=full NAMING_STRICT=1 .standards/scripts/check-naming.sh
