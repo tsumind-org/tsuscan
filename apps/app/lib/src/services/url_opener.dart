@@ -35,8 +35,10 @@ Uri? allowedExternalUri(String raw) {
       final labels = host.split('.');
       // Rỗng ⇒ dấu chấm cuối/kép; `xn--` ⇒ tên miền đồng hình (hệ không dùng IDN).
       if (labels.any((l) => l.isEmpty || l.startsWith('xn--'))) return null;
-      // `%2e`, `%2f`, `%5c` trong đường dẫn: trình duyệt hiểu khác bản phân tích ⇒ trượt.
-      if (RegExp(r'%(2e|2f|5c)', caseSensitive: false).hasMatch(u.path)) return null;
+      // `%2e`, `%2f`, `%5c` trong đường dẫn: trình duyệt hiểu khác bản phân tích ⇒ trượt. Kiểm trên chuỗi gốc vì `Uri` đã
+      // giải mã `%2e` và rút gọn `..` trước khi trả `path`.
+      final rawPath = rest.substring(authority.length).split(RegExp(r'[?#]')).first;
+      if (RegExp(r'%(2e|2f|5c)', caseSensitive: false).hasMatch(rawPath)) return null;
       if (u.pathSegments.any((s) => s == '.' || s == '..')) return null;
       final ok = switch (host) {
         'tsumind.com' => true,
