@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -106,8 +107,10 @@ class _TsuScanAppState extends State<TsuScanApp> {
         supportedLocales: const [kAppLocale],
         localizationsDelegates: const [
           AppLocalizations.delegate,
+          // ignore: deprecated_member_use
           GlobalMaterialLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
+          // ignore: deprecated_member_use
           GlobalCupertinoLocalizations.delegate,
         ],
         localeResolutionCallback: (_, _) => kAppLocale,

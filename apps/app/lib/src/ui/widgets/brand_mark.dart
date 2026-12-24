@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 /// Dấu hiệu TsuScan (cú + tia quét) nền trong suốt, tự chọn bản theo độ sáng giao diện.

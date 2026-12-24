@@ -3,6 +3,7 @@
 // không chỉ đọc lại ThemeData, để lỗi "biểu tượng trắng trên viên nhạt" không quay lại.
 import 'dart:math' as math;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tsuscan/src/ui/theme/app_theme.dart';
