@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "com.tsumind.tsuscan"
-    compileSdk = flutter.compileSdkVersion
+    // androidx.biometric 1.4.0 đòi API 36.1 trở lên khi biên dịch; targetSdk vẫn theo Flutter.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
