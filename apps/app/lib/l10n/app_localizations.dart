@@ -2314,7 +2314,7 @@ abstract class AppLocalizations {
   /// No description provided for @externalDestRelease.
   ///
   /// In vi, this message translates to:
-  /// **'ghi chú phát hành'**
+  /// **'trang tải bản mới'**
   String get externalDestRelease;
 }
 

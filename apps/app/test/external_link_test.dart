@@ -17,7 +17,6 @@ void main() {
       'https://files.tsumind.com/',
       'https://tsumind.com:443/',
       'https://tsumind.com/a%20b',
-      'https://github.com/tsumind-org/tsuscan',
       'market://details?id=$_id',
       'https://play.google.com/store/apps/details?id=$_id',
     ];
@@ -33,6 +32,8 @@ void main() {
       r'https://tsumind.com\@evil.vn/',
       'https://%74sumind.com/',
       'https://github.com/khac/tsuscan',
+      'https://github.com/tsumind-org/tsuscan',
+      'https://tsumind.com/%2e%2e/khac',
       'https://github.com/tsumind-orgx/a',
       'https://github.com/tsumind-org/../khac/x',
       'https://github.com/tsumind-org/%2e%2e/khac',

@@ -10,7 +10,7 @@ import '../styles/fonts-display.css';
 import '../../../../.standards/tokens/tokens.css';
 import '../../../../.standards/tokens/products.css';
 import '../styles/site.css';
-import { REPO_URL, SAN_PHAM, SITE, TRANG_CHU } from '../lib/noi-dung';
+import { EMAIL_LIEN_HE, SAN_PHAM, SITE, TRANG_CHU } from '../lib/noi-dung';
 
 interface Props {
   tieuDe?: string;     // Tên trang; bỏ trống ở trang chủ
@@ -32,7 +32,7 @@ const menu = [
       { href: '/nhat-ky/', ten: 'Nhật ký' },
       { href: '/bao-mat/', ten: 'Bảo mật' },
     ];
-const t = { boQua: 'Bỏ qua tới nội dung', chinh: 'Chính', ma: 'Mã nguồn', tai: 'Tải về', trangChu: 'Trang chủ', giaoDien: 'Giao diện',
+const t = { boQua: 'Bỏ qua tới nội dung', chinh: 'Chính', tai: 'Tải về', trangChu: 'Trang chủ', giaoDien: 'Giao diện',
       sang: 'Sáng', toi: 'Tối', heThong: 'Hệ thống', moTaChan: 'quét giấy tờ và nhận dạng chữ tiếng Việt ngay trên máy. Ảnh và chữ của bạn không rời thiết bị.',
       dieuKhoan: 'Điều khoản sử dụng', riengTu: 'Quyền riêng tư', spKhac: 'Sản phẩm khác', heSinhThai: 'Hệ sinh thái TsuMIND', duAn: 'Dự án',
       baoLoi: 'Báo lỗi, góp ý', nhatKy: 'Nhật ký thay đổi', baoMat: 'Bảo mật' };
@@ -130,8 +130,7 @@ const taiVe = '/#tai-ve';
             <ul class="chan-trang__lien-ket">
               <li><a href="/nhat-ky/">{t.nhatKy}</a></li>
               <li><a href="/bao-mat/">{t.baoMat}</a></li>
-              <li><a href={REPO_URL} target="_blank" rel="noopener noreferrer">{t.ma}</a></li>
-              <li><a href={`${REPO_URL}/issues`} target="_blank" rel="noopener noreferrer">{t.baoLoi}</a></li>
+              <li><a href={`mailto:${EMAIL_LIEN_HE}`}>{t.baoLoi}</a></li>
             </ul>
           </nav>
         </div>

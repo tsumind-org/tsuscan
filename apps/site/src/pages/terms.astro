@@ -2,7 +2,7 @@
 // Trang /terms/: điều khoản RIÊNG của TsuScan (PRODUCT_POLICY 5.1 điểm 4, LEGAL_COMPLIANCE mục 6 bước 1), bổ sung cho
 // Điều khoản sử dụng chung của TsuMIND (chủ sở hữu, luật áp dụng, khiếu nại). Giấy phép: AGPL-3.0 (ADR-0004, tệp LICENSE).
 import Trang from '../layouts/Trang.astro';
-import { REPO_URL, TRANG_CHU } from '../lib/noi-dung';
+import { EMAIL_LIEN_HE, TRANG_CHU } from '../lib/noi-dung';
 const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
 ---
 <Trang tieuDe="Điều khoản sử dụng" moTa="Điều khoản sử dụng TsuScan: phần mềm miễn phí mã nguồn mở AGPL-3.0, dữ liệu ở trên thiết bị, nhận dạng chữ có thể sai và giới hạn trách nhiệm." duongDan="/terms/">
@@ -15,8 +15,8 @@ const ngoai = { target: '_blank', rel: 'noopener noreferrer' };
         quyết khiếu nại). Cách app xử lý dữ liệu: <a href="/privacy/">Quyền riêng tư</a>.</p>
 
       <h2>1. Miễn phí, mã nguồn mở</h2>
-      <p>TsuScan miễn phí, không quảng cáo. Mã nguồn phát hành theo giấy phép GNU AGPL-3.0 tại
-        <a href={REPO_URL} {...ngoai}>{REPO_URL.replace('https://', '')} ↗</a>; bản sửa đổi phân phối lại phải công khai mã theo
+      <p>TsuScan miễn phí, không quảng cáo. Mã nguồn phát hành theo giấy phép GNU AGPL-3.0; cần mã nguồn của bản bạn đang dùng,
+        viết thư tới <a href={`mailto:${EMAIL_LIEN_HE}`}>{EMAIL_LIEN_HE}</a>. Bản sửa đổi phân phối lại phải công khai mã theo
         cùng giấy phép.</p>
 
       <h2>2. Giấy tờ bạn quét</h2>

@@ -311,15 +311,10 @@ mod tests {
         );
         assert!(cache.load(now, keys::PRODUCTION).is_some());
         // `tsuscan` chỉ có mục trong bản kê từ lần nâng `latest` đầu tiên (WEB-0016): chưa có ⇒ không được khoá; có rồi ⇒ bản
-        // mới nhất phải mở và URL cập nhật là trang Release của repo.
+        // mới nhất phải mở và URL cập nhật là website sản phẩm.
         for platform in [Platform::Windows, Platform::Android] {
             let g = cached(&cache, now, "26.12.0201", Channel::Github, platform);
-            assert!(
-                g.update_url
-                    .starts_with("https://github.com/tsumind-org/tsuscan/releases/"),
-                "{platform:?}: {}",
-                g.update_url
-            );
+            assert_eq!(g.update_url, crate::DEFAULT_UPDATE_URL, "{platform:?}");
             match g.latest {
                 None => assert!(!g.locked, "{platform:?}: chưa có mục mà đã khoá"),
                 Some(latest) => {

@@ -10,7 +10,7 @@ abstract interface class UrlOpener {
 const kAndroidPackage = 'com.tsumind.tsuscan';
 
 /// Danh sách trắng ghim trong mã (`PRODUCT_POLICY.md` 3.9 điểm 2): `https` tới `tsumind.com` / `*.tsumind.com` (so theo nhãn
-/// tên miền), `github.com/tsumind-org/...`, trang Play của chính app; hoặc `market://details?id=<chính app>`. Không cổng, không
+/// tên miền), trang Play của chính app; hoặc `market://details?id=<chính app>`. Không cổng, không
 /// thông tin đăng nhập. Trả URL ĐÃ TUẦN TỰ HOÁ LẠI từ bản phân tích - nơi gọi mở đúng chuỗi này, không mở chuỗi gốc. Áp cả
 /// cho URL tới từ bản kê có chữ ký (lọc hai lớp: lõi + đây).
 Uri? allowedExternalUri(String raw) {
@@ -35,13 +35,14 @@ Uri? allowedExternalUri(String raw) {
       final labels = host.split('.');
       // Rỗng ⇒ dấu chấm cuối/kép; `xn--` ⇒ tên miền đồng hình (hệ không dùng IDN).
       if (labels.any((l) => l.isEmpty || l.startsWith('xn--'))) return null;
-      // `%2e`, `%2f`, `%5c` trong đường dẫn: trình duyệt hiểu khác bản phân tích ⇒ thoát khỏi `tsumind-org`.
-      if (RegExp(r'%(2e|2f|5c)', caseSensitive: false).hasMatch(u.path)) return null;
+      // `%2e`, `%2f`, `%5c` trong đường dẫn: trình duyệt hiểu khác bản phân tích ⇒ trượt. Kiểm trên chuỗi gốc vì `Uri` đã
+      // giải mã `%2e` và rút gọn `..` trước khi trả `path`.
+      final rawPath = rest.substring(authority.length).split(RegExp(r'[?#]')).first;
+      if (RegExp(r'%(2e|2f|5c)', caseSensitive: false).hasMatch(rawPath)) return null;
       if (u.pathSegments.any((s) => s == '.' || s == '..')) return null;
       final ok = switch (host) {
         'tsumind.com' => true,
         _ when labels.length > 2 && labels[labels.length - 2] == 'tsumind' && labels.last == 'com' => true,
-        'github.com' => u.pathSegments.length >= 2 && u.pathSegments.first == 'tsumind-org',
         'play.google.com' => u.path == '/store/apps/details' && _onlyOwnId(u),
         _ => false,
       };
