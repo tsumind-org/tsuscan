@@ -3,4 +3,4 @@ Contact: mailto:security@tsumind.com
 Expires: 2027-12-01T00:00:00.000Z
 Preferred-Languages: vi, en
 Canonical: https://scan.tsumind.com/.well-known/security.txt
-Policy: https://scan.tsumind.com/bao-mat/
+Policy: https://scan.tsumind.com/security/

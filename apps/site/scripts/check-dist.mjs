@@ -91,12 +91,12 @@ for (const [ten, duong] of lienKet) {
   const dich = join(dist, decodeURI(duong));
   if (!existsSync(dich) && !existsSync(join(dich, 'index.html'))) loi.push(`${ten}: liên kết nội bộ gãy: ${duong}`);
 }
-// security.txt (RFC 9116, phiếu 20261125-SEC2 E4): có mailto security@tsumind.com, Policy trỏ /bao-mat/, Expires còn
+// security.txt (RFC 9116, phiếu 20261125-SEC2 E4): có mailto security@tsumind.com, Policy trỏ /security/, Expires còn
 // >= 30 ngày và không quá 1 năm tính từ lúc build - quá hạn thì dừng build để nhớ gia hạn.
 {
   const st = readFileSync(join(dist, '.well-known/security.txt'), 'utf8');
   if (!/^Contact: mailto:security@tsumind\.com$/m.test(st)) loi.push('security.txt: thiếu Contact: mailto:security@tsumind.com');
-  if (!/^Policy: https:\/\/scan\.tsumind\.com\/bao-mat\/$/m.test(st)) loi.push('security.txt: Policy phải là https://scan.tsumind.com/bao-mat/');
+  if (!/^Policy: https:\/\/scan\.tsumind\.com\/security\/$/m.test(st)) loi.push('security.txt: Policy phải là https://scan.tsumind.com/security/');
   const het = Date.parse(st.match(/^Expires: (\S+)$/m)?.[1] ?? '');
   const conNgay = (het - Date.now()) / 86_400_000;
   if (!(conNgay >= 30 && conNgay <= 366)) loi.push(`security.txt: Expires còn ${Math.round(conNgay)} ngày (cần 30-366)`);
@@ -120,6 +120,16 @@ for (const [ten, duong] of lienKet) {
   const rd = existsSync(join(dist, '_redirects')) ? readFileSync(join(dist, '_redirects'), 'utf8') : '';
   if (!/^\/en\/\* \/ 301$/m.test(rd)) loi.push('_redirects: thiếu dòng "/en/* / 301"');
   if (existsSync(join(dist, 'en'))) loi.push('dist/en/ còn tồn tại (sản phẩm chỉ tiếng Việt)');
+}
+// Đường dẫn cũ phải chuyển 301 thẳng tới trang có thật (HD-0245).
+{
+  const cu = {'bao-mat': 'security', 'nhat-ky': 'changelog'};
+  const rd = readFileSync(join(dist, '_redirects'), 'utf8').split('\n');
+  for (const [a, b] of Object.entries(cu)) {
+    for (const d of [`/${a}/ /${b}/ 301`, `/${a} /${b}/ 301`]) if (!rd.includes(d)) loi.push(`_redirects: thiếu dòng "${d}"`);
+    if (!existsSync(join(dist, b, 'index.html'))) loi.push(`301 trỏ tới trang không có: /${b}/`);
+    if (existsSync(join(dist, a, 'index.html'))) loi.push(`còn trang ở đường dẫn cũ: /${a}/`);
+  }
 }
 for (const l of loi) console.error('[check-dist] LỖI', l);
 console.log(`[check-dist] ${loi.length} lỗi`);

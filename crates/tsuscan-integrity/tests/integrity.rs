@@ -291,7 +291,7 @@ fn chot_chan_theo_nen_tang() {
         "platforms": {
             "windows": { "latest": "26.12.1501" },
             "android": { "latest": "26.12.0201", "paused": true,
-                         "url": "https://scan.tsumind.com/nhat-ky/" }
+                         "url": "https://scan.tsumind.com/changelog/" }
         }
     }));
     let w = gate(ch.clone(), Channel::Github, Platform::Windows, "26.12.0201");
