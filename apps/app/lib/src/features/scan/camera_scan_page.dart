@@ -89,17 +89,29 @@ class _CameraScanPageState extends State<CameraScanPage> with WidgetsBindingObse
     _lock = AppScope.of(context).lock..addListener(_onLock);
     // Khóa chờ cập nhật cũng vậy: lớp phủ chỉ chặn thao tác, camera phải tự nhả (APP_INTEGRITY.md 2.2.1).
     _updates = UpdateGateScope.controllerOf(context)?..addListener(_onLock);
+    _wasBlocked = _blocked;
     unawaited(_start());
   }
 
   bool get _blocked => (_lock?.locked ?? true) || (_updates?.locked ?? false);
 
+  bool _wasBlocked = false;
+
+  /// Cổng báo cả khi chỉ đổi huy hiệu: chỉ làm gì khi trạng thái khóa thật sự đổi, và chỉ mở camera khi app ở trước mặt.
   void _onLock() {
-    if (_blocked) {
+    final blocked = _blocked;
+    if (blocked == _wasBlocked) return;
+    _wasBlocked = blocked;
+    if (blocked) {
       unawaited(_stop());
-    } else if (!_inReview && mounted) {
+    } else if (!_inReview && mounted && _error != _CamError.denied && _foreground) {
       unawaited(_start());
     }
+  }
+
+  static bool get _foreground {
+    final state = WidgetsBinding.instance.lifecycleState;
+    return state == null || state == AppLifecycleState.resumed;
   }
 
   @override
@@ -128,6 +140,7 @@ class _CameraScanPageState extends State<CameraScanPage> with WidgetsBindingObse
   Future<void> _start() async {
     if (_ctrl != null || _starting || _blocked) return;
     _starting = true;
+    var released = false;
     try {
       final desc = _desc ?? await _pickCamera();
       if (desc == null) {
@@ -147,6 +160,7 @@ class _CameraScanPageState extends State<CameraScanPage> with WidgetsBindingObse
       await _applyFlash(ctrl);
       // Đóng màn hoặc bị khóa trong lúc camera đang mở: nhả ngay, không giữ lại.
       if (!mounted || _blocked) {
+        released = true;
         await ctrl.dispose();
         return;
       }
@@ -159,6 +173,8 @@ class _CameraScanPageState extends State<CameraScanPage> with WidgetsBindingObse
       if (mounted) setState(() => _error = denied ? _CamError.denied : _CamError.failed);
     } finally {
       _starting = false;
+      // Hết khóa đúng lúc đang nhả: lượt mở của [_onLock] đã bị bỏ qua vì `_starting`, nên mở lại ở đây.
+      if (released && mounted && !_blocked && !_inReview && _foreground) unawaited(_start());
     }
   }
 

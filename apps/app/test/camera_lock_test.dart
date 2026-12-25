@@ -23,6 +23,10 @@ final class _FakeCamera extends CameraPlatform {
   /// Đặt trước để giữ lượt khởi tạo dở dang.
   Completer<void>? holdInit;
 
+  /// Giữ lượt nhả dở dang.
+  Completer<void>? holdDispose;
+  bool denied = false;
+
   @override
   Future<List<CameraDescription>> availableCameras() async => const [
     CameraDescription(name: 'sau', lensDirection: CameraLensDirection.back, sensorOrientation: 90),
@@ -36,7 +40,7 @@ final class _FakeCamera extends CameraPlatform {
 
   @override
   Future<void> initializeCamera(int cameraId, {ImageFormatGroup imageFormatGroup = ImageFormatGroup.unknown}) async =>
-      holdInit?.future;
+      denied ? throw CameraException('CameraAccessDenied', 'từ chối') : holdInit?.future;
 
   @override
   Stream<CameraInitializedEvent> onCameraInitialized(int cameraId) =>
@@ -61,7 +65,10 @@ final class _FakeCamera extends CameraPlatform {
   Widget buildPreview(int cameraId) => const SizedBox.expand();
 
   @override
-  Future<void> dispose(int cameraId) async => open.remove(cameraId);
+  Future<void> dispose(int cameraId) async {
+    open.remove(cameraId);
+    await holdDispose?.future;
+  }
 }
 
 final class _Checker implements UpdateChecker {
@@ -151,6 +158,35 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(camera.open, isEmpty);
+    await tester.pumpWidget(const SizedBox());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  testWidgets('hết khóa đúng lúc đang nhả: camera vẫn mở lại', (tester) async {
+    camera.holdInit = Completer<void>();
+    await openCamera(tester);
+    await recheck(tester, _locked);
+    camera.holdDispose = Completer<void>();
+    camera.holdInit!.complete();
+    await tester.pump(const Duration(milliseconds: 100));
+    await recheck(tester, unknownUpdateGate);
+    expect(camera.open, isEmpty, reason: 'lượt nhả chưa xong');
+    camera.holdDispose!.complete();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(camera.open, hasLength(1));
+    await tester.pumpWidget(const SizedBox());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  testWidgets('đã từ chối quyền: cổng chỉ đổi huy hiệu thì không tự xin lại', (tester) async {
+    camera.denied = true;
+    await openCamera(tester);
+    final created = camera.created;
+    expect(created, greaterThan(0));
+    await recheck(
+      tester,
+      const UpdateGateDto(locked: false, updateUrl: '', behind: 0, badge: UpdateBadge.none, fresh: true),
+    );
+    expect(camera.created, created);
     await tester.pumpWidget(const SizedBox());
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 }
