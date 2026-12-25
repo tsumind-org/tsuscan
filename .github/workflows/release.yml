@@ -36,6 +36,10 @@ jobs:
       # Mọi job sau đều chờ job này, nên cổng trượt là không dựng, không ký, không tạo Release (APP_INTEGRITY.md 8.1).
       - name: Cổng cài đặt + cập nhật một chạm
         run: .standards/scripts/check-install-update.sh
+      - name: Bản kê phiên bản đã có sản phẩm
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I .standards/scripts/nang-ban-ke.py --kiem-da-noi --version "${GITHUB_REF_NAME#v}"
       - id: v
         run: |
           set -euo pipefail
