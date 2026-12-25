@@ -1,3 +1,8 @@
+# Đường dẫn cũ, giữ vĩnh viễn (URL_AND_UI_TERMS.md, HD-0245)
+/bao-mat/ /security/ 301
+/bao-mat /security/ 301
+/nhat-ky/ /changelog/ 301
+/nhat-ky /changelog/ 301
 /en/* / 301
 # Tệp cài tải qua miền TsuMIND (HD-0248): chỉ kho phát hành của TsuScan, không nhận đích từ người dùng.
 /tai/:the/:tep https://github.com/tsumind-org/tsuscan/releases/download/:the/:tep 302

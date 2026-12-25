@@ -116,7 +116,7 @@ Chưa phát hành bản nào ⇒ không có dữ liệu cũ phải chép (mục 
 
 - **Host**: `scan.tsumind.com` (tên miền chuẩn `NAMING_CONVENTION.md` mục 3.4), mã ở `apps/site` (Astro tĩnh,
   Cloudflare Pages dự án `tsuscan`, deploy tầng 0 qua `.github/workflows/website.yml`). Dựng ở P11 (08/12/2026).
-- **Trang**: `/` (8 khối dưới đây), `/bao-mat/`, `/nhat-ky/`, `/privacy/` (URL chính sách của hồ sơ Play), `/terms/`, 404.
+- **Trang**: `/` (8 khối dưới đây), `/security/`, `/changelog/`, `/privacy/` (URL chính sách của hồ sơ Play), `/terms/`, 404.
   JS phía trình duyệt: `public/theme.js` (mọi trang) + `public/thu.js` (chỉ trang chủ, `defer`); không JS vẫn đọc đủ nội dung.
 - **Kiểu hero: bản chạy thử tương tác "trước / sau"** - một ảnh mẫu chụp nghiêng (giấy tờ giả, tự tạo) có thanh trượt kéo
   ngang: bên trái ảnh gốc kèm khung dò mép, bên phải trang đã nắn phẳng + lọc, rê chuột lên chữ thấy lớp chữ OCR tiếng

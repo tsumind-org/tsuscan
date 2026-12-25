@@ -1,4 +1,4 @@
-// Nhật ký phiên bản cho người dùng (trang chủ hiện 3 mục đầu, /nhat-ky/ hiện đủ). Mốc chưa có bản cài ghi `phatHanh: false`,
+// Nhật ký phiên bản cho người dùng (trang chủ hiện 3 mục đầu, /changelog/ hiện đủ). Mốc chưa có bản cài ghi `phatHanh: false`,
 // đúng như docs/PLAN.md, không hứa ngày. Thêm bản phát hành ⇒ thêm mục đầu danh sách + gửi phiếu WEB cho website chính.
 export interface MucNhatKy {
   ngay: string;      // dd/mm/yyyy
