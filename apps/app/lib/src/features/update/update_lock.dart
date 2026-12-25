@@ -381,6 +381,10 @@ class UpdateGateScope extends InheritedNotifier<UpdateGateController> {
   const UpdateGateScope({super.key, required UpdateGateController controller, required super.child})
     : super(notifier: controller);
 
+  /// Bộ điều khiển cổng cho phần giữ thiết bị (camera) tự nhả khi khóa; không đăng ký dựng lại. Ngoài cổng ⇒ `null`.
+  static UpdateGateController? controllerOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<UpdateGateScope>()?.notifier;
+
   /// Mức huy hiệu hiện tại; ngoài cổng (test màn lẻ) ⇒ `none`.
   static UpdateBadge badgeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<UpdateGateScope>()?.notifier?.badge ?? UpdateBadge.none;
