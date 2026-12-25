@@ -5,6 +5,7 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [x] 25/12/2026: nâng `tsubak` lên tsulink v0.13.2 (LO-0025), bỏ phần chừa lề bản kê tạm khi xuất `.tsubak`. Vào bản phát hành kế.
 - [ ] **Phase P12 - bản chính thức Android `26.12.1402`** (chủ dự án 14/12/2026 "phát hành bản Android hoàn chỉnh"; 15/12 uỷ quyền agent tự chọn
   phương án tối ưu; P9 TsuLink sang bản sau): ĐÃ CÔNG BỐ 14/12 23:51 (Release latest, không Pre-release, VirusTotal 0/73), bản kê
   `tsuscan.github.latest = 26.12.1402`, website `scan.tsumind.com` "Bản chính thức" (PR #85). Phiếu WEB-0039 (website chính), KN-0060 (bộ quy ước)
