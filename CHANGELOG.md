@@ -4,6 +4,7 @@ Theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản theo
 
 ## [Chưa phát hành]
 
+- Sao lưu có dung lượng sát trần 2 GiB: xuất và khôi phục dùng chung một cách tính, không còn trừ hao.
 - Nút **Tải thủ công** trong app mở website `scan.tsumind.com`. Tệp cài trên website tải qua đường `/tai/`, trang web không còn liên kết GitHub.
 
 ## [26.12.1402] - 14/12/2026 - Bản chính thức Android đầu tiên

@@ -717,9 +717,8 @@ impl Vault {
         model.validate(&sizes)?;
         let mut json =
             serde_json::to_vec_pretty(&model).map_err(|_| bad("không tuần tự hóa được mô hình"))?;
-        // Khi nhập, `tsubak` tính cả bản kê vào trần tổng: chừa lề ước lượng bản kê (đường dẫn + kích thước + SHA-256).
-        let manifest = blobs.iter().map(|(p, _)| p.len() as u64 + 160).sum::<u64>() + 1024;
-        let total = sizes.values().map(|&n| n as u64).sum::<u64>() + json.len() as u64 + manifest;
+        // Cùng công thức với `tsubak` khi xuất và khi nhập: chỉ nội dung tệp, không tính bản kê (từ v0.13.2, LO-0025).
+        let total = sizes.values().map(|&n| n as u64).sum::<u64>() + json.len() as u64;
         if json.len() as u64 > MAX_MODEL_BYTES || total > tsubak::MAX_TOTAL_BYTES {
             json.zeroize();
             return Err(too_large());

@@ -17,13 +17,13 @@ getrandom = "0.4.3"
 unicode-normalization = "0.1.26"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json.workspace = true
-# Khuôn `.tsubak` (P8, ADR-0013 mục 2.3): crate không mạng của repo tsulink, ghim commit của thẻ v0.13.0.
-tsubak = { git = "https://github.com/tsumind-org/tsulink", rev = "af85e4cf1bdd15fa674f31ff4bfc26462d32c38e" }
+# Khuôn `.tsubak` (P8, ADR-0013 mục 2.3): crate không mạng của repo tsulink, ghim commit của thẻ v0.13.2.
+tsubak = { git = "https://github.com/tsumind-org/tsulink", rev = "79f49a1c4d07c1fd99f4198f0533661215167e4e" }
 
 [lints]
 workspace = true
 
 [dev-dependencies]
 serde_json.workspace = true
-tsubak = { git = "https://github.com/tsumind-org/tsulink", rev = "af85e4cf1bdd15fa674f31ff4bfc26462d32c38e" }
+tsubak = { git = "https://github.com/tsumind-org/tsulink", rev = "79f49a1c4d07c1fd99f4198f0533661215167e4e" }
 unicode-normalization = "0.1.26"
