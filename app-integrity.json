@@ -17,6 +17,10 @@
     "badge": {
       "icons": "apps/app/assets/update-badge",
       "test": "apps/app/test/update_gate_test.dart"
+    },
+    "no_skip_test": {
+      "test": "apps/app/test/update_gate_test.dart",
+      "case": "bản cũ thấy yêu cầu cập nhật: modal khoá, nguyên văn, đúng hai nút"
     }
   },
   "legacy_mechanism": null,
