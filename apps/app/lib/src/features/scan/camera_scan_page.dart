@@ -11,9 +11,11 @@ import '../../app_scope.dart';
 import '../../data/scan_engine.dart';
 import '../../services/app_lock.dart';
 import '../../services/system_settings.dart';
+import '../../services/update_gate.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/feedback.dart';
 import '../../utils/temp_file.dart';
+import '../update/update_lock.dart';
 import 'codes_sheet.dart';
 import 'quad_view.dart';
 import 'scan_labels.dart';
@@ -67,6 +69,7 @@ class _CameraScanPageState extends State<CameraScanPage> with WidgetsBindingObse
   // Người dùng vừa được đưa sang Cài đặt để bật quyền ⇒ khi quay lại thì thử mở camera.
   bool _openedSettings = false;
   AppLockController? _lock;
+  UpdateGateController? _updates;
   final _perf = _DetectPerf();
 
   ScanSession get _s => widget.session;
@@ -84,11 +87,15 @@ class _CameraScanPageState extends State<CameraScanPage> with WidgetsBindingObse
     if (_lock != null) return;
     // Khóa app ⇒ tắt camera ngay (không quay sau màn khóa); mở khóa ⇒ bật lại.
     _lock = AppScope.of(context).lock..addListener(_onLock);
+    // Khóa chờ cập nhật cũng vậy: lớp phủ chỉ chặn thao tác, camera phải tự nhả (APP_INTEGRITY.md 2.2.1).
+    _updates = UpdateGateScope.controllerOf(context)?..addListener(_onLock);
     unawaited(_start());
   }
 
+  bool get _blocked => (_lock?.locked ?? true) || (_updates?.locked ?? false);
+
   void _onLock() {
-    if (_lock?.locked ?? false) {
+    if (_blocked) {
       unawaited(_stop());
     } else if (!_inReview && mounted) {
       unawaited(_start());
@@ -99,6 +106,7 @@ class _CameraScanPageState extends State<CameraScanPage> with WidgetsBindingObse
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _lock?.removeListener(_onLock);
+    _updates?.removeListener(_onLock);
     unawaited(SystemChrome.setPreferredOrientations(const []));
     unawaited(_stop());
     super.dispose();
@@ -118,7 +126,7 @@ class _CameraScanPageState extends State<CameraScanPage> with WidgetsBindingObse
   }
 
   Future<void> _start() async {
-    if (_ctrl != null || _starting || (_lock?.locked ?? true)) return;
+    if (_ctrl != null || _starting || _blocked) return;
     _starting = true;
     try {
       final desc = _desc ?? await _pickCamera();
@@ -135,16 +143,17 @@ class _CameraScanPageState extends State<CameraScanPage> with WidgetsBindingObse
         imageFormatGroup: ImageFormatGroup.yuv420,
       );
       await ctrl.initialize();
-      if (!mounted) {
+      await ctrl.lockCaptureOrientation(DeviceOrientation.portraitUp);
+      await _applyFlash(ctrl);
+      // Đóng màn hoặc bị khóa trong lúc camera đang mở: nhả ngay, không giữ lại.
+      if (!mounted || _blocked) {
         await ctrl.dispose();
         return;
       }
-      await ctrl.lockCaptureOrientation(DeviceOrientation.portraitUp);
-      await _applyFlash(ctrl);
       _ctrl = ctrl;
       _tracker.reset();
       await _startStream();
-      setState(() => _error = null);
+      if (mounted) setState(() => _error = null);
     } on CameraException catch (e) {
       final denied = e.code.startsWith('CameraAccessDenied') || e.code == 'CameraAccessRestricted';
       if (mounted) setState(() => _error = denied ? _CamError.denied : _CamError.failed);
