@@ -5,6 +5,7 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
+- [x] 31/12/2026: công bố `26.12.3102` (HD-0330): VirusTotal 0/74, bản kê đã nâng, website đổi số bản và SHA-256. Còn: thử "Cập nhật ngay" từ 26.12.1402 trên máy thật.
 - [x] 25/12/2026: nâng `tsubak` lên tsulink v0.13.2 (LO-0025), bỏ phần chừa lề bản kê tạm khi xuất `.tsubak`. Vào bản phát hành kế.
 - [ ] **Phase P12 - bản chính thức Android `26.12.1402`** (chủ dự án 14/12/2026 "phát hành bản Android hoàn chỉnh"; 15/12 uỷ quyền agent tự chọn
   phương án tối ưu; P9 TsuLink sang bản sau): ĐÃ CÔNG BỐ 14/12 23:51 (Release latest, không Pre-release, VirusTotal 0/73), bản kê
