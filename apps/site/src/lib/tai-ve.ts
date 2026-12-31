@@ -2,15 +2,15 @@
 // phát hành bản mới ⇒ sửa tệp này + nhat-ky.ts và gửi phiếu WEB. Vân tay chứng thư đọc từ data/android/ (nguồn ghim duy nhất).
 import vanTay from '../../../../data/android/apk-signing-cert.sha256?raw';
 
-export const PHIEN_BAN = '26.12.1402';
-export const NGAY_PHAT_HANH = '14/12/2026';
+export const PHIEN_BAN = '26.12.3102';
+export const NGAY_PHAT_HANH = '31/12/2026';
 export const VAN_TAY_CHUNG_THU = vanTay.trim();
 
 const tep = (kienTruc: string) => `/tai/v${PHIEN_BAN}/tsuscan_${PHIEN_BAN}_android-${kienTruc}.apk`;
 
 export const APK = [
-  { nut: 'Tải APK cho điện thoại', ghiChu: 'arm64 - hầu hết điện thoại đời mới', dungLuong: '50,8 MB', url: tep('arm64'),
-    sha256: 'd9fd012b6d3330c859dba1e15d0f87d4f69781b26299494c9bb8baa40b24aa81' },
-  { nut: 'Tải APK đủ kiến trúc', ghiChu: 'máy 32-bit, máy ảo, khi không chắc', dungLuong: '140,7 MB', url: tep('universal'),
-    sha256: 'e1dfaeaf74640c78297b2d73017523cd6478f912fa87c7dc186277b7a988647c' },
+  { nut: 'Tải APK cho điện thoại', ghiChu: 'arm64 - hầu hết điện thoại đời mới', dungLuong: '50,5 MB', url: tep('arm64'),
+    sha256: 'dbde364d414c025ee3f13f88080c5f8625c12aa508f1138607901243e49f284a' },
+  { nut: 'Tải APK đủ kiến trúc', ghiChu: 'máy 32-bit, máy ảo, khi không chắc', dungLuong: '139,7 MB', url: tep('universal'),
+    sha256: '434b0f4ffa6858a3cfcc574139957799c52bfe2bb0a691cfc1074dd093d0f0e5' },
 ];

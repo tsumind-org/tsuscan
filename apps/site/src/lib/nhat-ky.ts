@@ -9,6 +9,12 @@ export interface MucNhatKy {
 
 export const NHAT_KY: MucNhatKy[] = [
   {
+    ngay: '31/12/2026', ten: '26.12.3102: hỏi trước khi mở trình duyệt, sao lưu kho lớn', phatHanh: true,
+    y: ['Mọi liên kết ra ngoài app hiện địa chỉ đầy đủ và chờ bạn đồng ý rồi mới mở.',
+      'App nhả camera khi màn hình "Cần cập nhật ứng dụng" hiện lên.',
+      'Sao lưu có dung lượng sát mức 2 GiB: xuất và khôi phục dùng chung một cách tính.'],
+  },
+  {
     ngay: '14/12/2026', ten: '26.12.1402: bản chính thức đầu tiên', phatHanh: true,
     y: ['Bản chính thức đầu tiên cho Android 8 trở lên. Từ bản này app tự báo khi có bản mới và cập nhật bằng nút "Cập nhật ngay".',
       'Bút "Đánh dấu" hiện nét đúng trên mọi máy; thông báo "Hoàn tác" sau khi xoá tự ẩn sau vài giây.',
