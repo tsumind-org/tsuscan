@@ -65,7 +65,7 @@ jobs:
   cong-ci:
     name: Cổng - quy ước, gitleaks, lõi Rust, ML, app
     needs: version
-    permissions: { contents: read }
+    permissions: { contents: read, pull-requests: read }
     uses: ./.github/workflows/ci.yml
 
   android:
