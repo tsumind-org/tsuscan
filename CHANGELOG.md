@@ -4,6 +4,8 @@ Theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản theo
 
 ## [Chưa phát hành]
 
+## [26.12.3102] - 31/12/2026
+
 ## [26.12.3101] - 31/12/2026
 
 - Sao lưu có dung lượng sát trần 2 GiB: xuất và khôi phục dùng chung một cách tính, không còn trừ hao.
