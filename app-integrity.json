@@ -28,5 +28,9 @@
   "version_raise": {
     "environment": "versions",
     "workflow": ".github/workflows/kenh-phat-hanh.yml"
-  }
+  },
+  "version_files": [
+    "apps/app/pubspec.yaml",
+    "apps/app/lib/src/app_version.dart"
+  ]
 }
