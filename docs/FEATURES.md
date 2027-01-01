@@ -72,6 +72,6 @@ Cột "Phase" là phase hiện thực. "+" = TsuScan làm hơn app tham chiếu.
 | OCR/AI trên đám mây | Dữ liệu chỉ ở thiết bị (ADR-0013), tốn phí |
 | Đồng bộ/sao lưu đám mây, tài khoản, liên kết chia sẻ qua máy chủ | Dữ liệu chỉ ở thiết bị (ADR-0013, bộ quy ước ADR-0008) |
 | 24 từ khôi phục khóa | Không có máy chủ giữ khóa bọc ⇒ 24 từ không mở được gì; khôi phục = `.tsubak` hoặc thiết bị đã đồng bộ (ADR-0015) |
-| Quảng cáo, gói trả phí, hình mờ | Sản phẩm 0 đồng, mã nguồn mở |
+| Quảng cáo, gói trả phí, hình mờ | Trái nguyên tắc sản phẩm |
 | Dịch máy trực tuyến | Gửi nội dung ra ngoài; có thể xét dịch trên máy sau 1.0 |
 | Thư viện độc quyền (ML Kit, Firebase) | F-Droid từ chối, rò dữ liệu đo lường |

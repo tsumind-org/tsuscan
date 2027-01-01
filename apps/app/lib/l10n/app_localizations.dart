@@ -524,7 +524,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLicense.
   ///
   /// In vi, this message translates to:
-  /// **'Mã nguồn mở AGPL-3.0'**
+  /// **'Giấy phép AGPL-3.0'**
   String get settingsLicense;
 
   /// No description provided for @settingsLicenses.

@@ -29,7 +29,7 @@
 **Mô tả đầy đủ** (≤ 4000 ký tự) - vi (bản nháp, rà lại theo tính năng thật của bản gửi):
 
 ```text
-TsuScan biến điện thoại thành máy quét tài liệu. Mọi xử lý - nắn ảnh, lọc màu, nhận dạng chữ - chạy ngay trên thiết bị. Ảnh và chữ của bạn không bao giờ rời máy: không tài khoản, không máy chủ, không quảng cáo.
+TsuScan biến điện thoại thành máy quét tài liệu. Mọi xử lý - nắn ảnh, lọc màu, nhận dạng chữ - chạy ngay trên thiết bị. Ảnh và chữ của bạn không bao giờ rời máy: không tài khoản, không máy chủ.
 
 QUÉT GỌN TRONG VÀI GIÂY
 • Dò mép giấy, nắn phối cảnh, chỉnh góc bằng tay có kính lúp.
@@ -50,7 +50,7 @@ GIẤY TỜ LÀ CHUYỆN RIÊNG
 • Toàn bộ kho tài liệu được mã hóa trên máy; khóa ứng dụng bằng mã PIN hoặc sinh trắc.
 • Sao lưu tệp .tsubak đã mã hóa do bạn tự giữ, nhập lại trên máy khác.
 • Không thu thập dữ liệu, không công cụ phân tích hành vi.
-• Mã nguồn mở AGPL-3.0: ai cũng kiểm được cách mã hóa.
+• Giấy phép AGPL-3.0: ai cũng kiểm được cách mã hóa.
 ```
 
 ## 3. Dữ liệu và quyền (nguồn cho tờ khai An toàn dữ liệu)

@@ -44,12 +44,11 @@ const tinhHuong = [
 ];
 
 const hoiDap = [
-  ['TsuScan có miễn phí không?', 'Có. Mọi tính năng quét, nhận dạng chữ, mã hoá, sao lưu đều miễn phí. Không quảng cáo.'],
   ['Ảnh của tôi có được gửi lên mạng để nhận dạng chữ không?', 'Không. Dò mép, nắn ảnh, nhận dạng chữ đều chạy trên máy của bạn. App chỉ dùng mạng để tải mô hình nhận dạng khi bạn bấm Tải và để kiểm, tải bản cập nhật; không yêu cầu nào chứa ảnh hay chữ của bạn.'],
   ['Có cần tạo tài khoản không?', 'Không có tài khoản nào cả. Bạn có thể khoá app bằng mã PIN hoặc vân tay, khuôn mặt; việc mở khoá diễn ra trên máy.'],
   ['Đổi điện thoại thì chuyển tài liệu thế nào?', 'Xuất kho ra một tệp .tsubak mã hoá bằng cụm mật khẩu bạn đặt, chép sang máy mới rồi nhập lại. Chúng tôi không giữ bản sao nào, nên hãy nhớ cụm mật khẩu.'],
   ['Có bản cài chưa?', 'Có. Bản chính thức cho Android ở mục Tải về; app tự kiểm và cập nhật bản mới. Nên xuất sao lưu .tsubak định kỳ. TsuScan tập trung cho Android, không có bản máy tính. Không cần để lại email.'],
-  ['Mã nguồn có mở không?', 'Có, giấy phép AGPL-3.0. Ai cũng có thể kiểm cách TsuScan mã hoá và xác nhận app không gửi dữ liệu đi.'],
+  ['TsuScan phát hành theo giấy phép nào?', 'GNU AGPL-3.0. Ai cũng có thể kiểm cách TsuScan mã hoá và xác nhận app không gửi dữ liệu đi.'],
 ];
 
 const nenTang = [
@@ -66,8 +65,6 @@ const jsonLd = JSON.stringify({
   applicationSubCategory: 'Quét tài liệu',
   operatingSystem: 'Android',
   inLanguage: 'vi',
-  isAccessibleForFree: true,
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'VND' },
   license: 'https://www.gnu.org/licenses/agpl-3.0.html',
   image: `${SITE}/og-image.png`,
   author: { '@type': 'Organization', name: 'TsuMIND', url: TRANG_CHU },
@@ -317,7 +314,7 @@ const jsonLd = JSON.stringify({
     <div class="khung">
       <div class="he-sinh-thai">
         <picture class="chi-toi"><source type="image/avif" srcset="/brand/tsumind-logo-horizontal-240w.avif 1x, /brand/tsumind-logo-horizontal-480w.avif 2x"><source type="image/webp" srcset="/brand/tsumind-logo-horizontal-240w.webp 1x, /brand/tsumind-logo-horizontal-480w.webp 2x"><img src="/brand/tsumind-logo-horizontal-240w.png" srcset="/brand/tsumind-logo-horizontal-480w.png 2x" alt="TsuMIND" width="240" height="108" loading="lazy" decoding="async"></picture><picture class="chi-sang"><source type="image/avif" srcset="/brand/tsumind-logo-horizontal-light-240w.avif 1x, /brand/tsumind-logo-horizontal-light-480w.avif 2x"><source type="image/webp" srcset="/brand/tsumind-logo-horizontal-light-240w.webp 1x, /brand/tsumind-logo-horizontal-light-480w.webp 2x"><img src="/brand/tsumind-logo-horizontal-light-240w.png" srcset="/brand/tsumind-logo-horizontal-light-480w.png 2x" alt="TsuMIND" width="240" height="108" loading="lazy" decoding="async"></picture>
-        <p><b id="he-sinh-thai">Thuộc hệ sinh thái TsuMIND.</b> Các phần mềm cùng nguyên tắc: tiếng Việt, dữ liệu ở thiết bị, mã nguồn mở.</p>
+        <p><b id="he-sinh-thai">Thuộc hệ sinh thái TsuMIND.</b> Các phần mềm cùng nguyên tắc: tiếng Việt, dữ liệu ở thiết bị.</p>
         <a class="nut nut--phu" href={`${TRANG_CHU}/apps`} {...ngoai}>Sản phẩm khác ↗</a>
       </div>
     </div>
