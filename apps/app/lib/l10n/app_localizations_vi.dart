@@ -264,7 +264,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get settingsLicense => 'Mã nguồn mở AGPL-3.0';
+  String get settingsLicense => 'Giấy phép AGPL-3.0';
 
   @override
   String get settingsLicenses => 'Giấy phép bên thứ ba';
