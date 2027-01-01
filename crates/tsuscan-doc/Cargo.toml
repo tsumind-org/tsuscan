@@ -14,9 +14,9 @@ tsuscan-ml.workspace = true
 image.workspace = true
 thiserror.workspace = true
 # Ghi PDF (cú pháp mức thấp, không tự nén/mã hóa: phần đó do crate này làm).
-pdf-writer = "0.15.0"
+pdf-writer = "0.16.0"
 # Đọc + vẽ PDF nhập vào (thuần Rust, forbid(unsafe) ở crate gốc, có giải mã AES).
-hayro = "0.9.0"
+hayro = "0.10.0"
 # Nén: Flate (miniz_oxide), JPEG (jpeg-encoder), CCITT G4 cho trang đen trắng (fax).
 miniz_oxide = "0.9.1"
 jpeg-encoder = "0.7.1"
