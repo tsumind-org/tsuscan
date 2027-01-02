@@ -4,6 +4,8 @@ Theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản theo
 
 ## [Chưa phát hành]
 
+- Giao diện phẳng: nút, thẻ, menu và hộp thoại một màu, tách nhau bằng đường kẻ mảnh, không còn bóng đổ.
+
 ## [26.12.3102] - 31/12/2026
 
 - Không đổi gì ở app. Sửa quy trình phát hành: bản 26.12.3101 không dựng được vì cổng kiểm thiếu quyền, nên phát hành lại với số bản này.

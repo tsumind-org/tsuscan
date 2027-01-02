@@ -154,7 +154,6 @@ extension on _QuadEditorState {
                 focalPointOffset: Offset(0, -dy),
                 decoration: MagnifierDecoration(
                   shape: CircleBorder(side: BorderSide(color: color, width: 2)),
-                  shadows: const [BoxShadow(blurRadius: 6, color: Color(0x55000000))],
                 ),
               ),
               Center(child: Icon(Icons.add, size: 18, color: color)),
