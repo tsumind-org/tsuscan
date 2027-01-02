@@ -89,7 +89,9 @@ class PagerFooter extends StatelessWidget {
                     value: pageSize,
                     isDense: true,
                     focusColor: Colors.transparent,
-                    dropdownColor: p.bgSurface,
+                    // Nút chọn không khai được viền cho danh sách ⇒ dùng nền đậm hơn một bậc để tách khỏi trang khi không có bóng.
+                    elevation: 0,
+                    dropdownColor: p.bgSubtle,
                     borderRadius: BorderRadius.circular(TsRadius.md),
                     items: [for (final s in SettingsStore.pageSizes) DropdownMenuItem(value: s, child: Text('$s'))],
                     onChanged: loading ? null : (v) => v == null ? null : _changeSize(context, v),

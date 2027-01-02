@@ -119,6 +119,12 @@ ThemeData buildTheme(Brightness brightness) {
   );
   final buttonShape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(TsRadius.control));
   const minButton = Size(64, 48);
+  // Kiểu phẳng (ADR-0074): lớp nổi tách khỏi trang bằng viền mảnh, không bóng.
+  RoundedRectangleBorder flat(double radius) => RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(radius),
+    side: BorderSide(color: p.border),
+  );
+  const noElevation = WidgetStatePropertyAll<double>(0);
   return base.copyWith(
     colorScheme: scheme,
     textTheme: text,
@@ -137,21 +143,37 @@ ThemeData buildTheme(Brightness brightness) {
       surfaceTintColor: Colors.transparent,
       titleTextStyle: text.titleLarge,
     ),
-    cardTheme: CardThemeData(
-      color: p.bgSurface,
-      elevation: 0,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(TsRadius.lg),
-        side: BorderSide(color: p.border),
-      ),
-    ),
+    cardTheme: CardThemeData(color: p.bgSurface, elevation: 0, margin: EdgeInsets.zero, shape: flat(TsRadius.lg)),
     dialogTheme: DialogThemeData(
       backgroundColor: p.bgSurface,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(TsRadius.lg)),
+      elevation: 0,
+      shape: flat(TsRadius.lg),
     ),
-    bottomSheetTheme: BottomSheetThemeData(backgroundColor: p.bgSurface, surfaceTintColor: Colors.transparent),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: p.bgSurface,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      modalElevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(TsRadius.lg)),
+        side: BorderSide(color: p.border),
+      ),
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: p.bgSurface,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      shape: flat(TsRadius.md),
+    ),
+    menuTheme: MenuThemeData(
+      style: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(p.bgSurface),
+        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+        elevation: noElevation,
+        shape: WidgetStatePropertyAll(flat(TsRadius.md)),
+      ),
+    ),
     inputDecorationTheme: InputDecorationTheme(
       border: border,
       enabledBorder: border,
@@ -172,8 +194,9 @@ ThemeData buildTheme(Brightness brightness) {
         foregroundColor: p.onPrimary,
         minimumSize: minButton,
         shape: buttonShape,
-      ),
+      ).copyWith(elevation: noElevation),
     ),
+    elevatedButtonTheme: const ElevatedButtonThemeData(style: ButtonStyle(elevation: noElevation)),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: p.textPrimary,
@@ -188,11 +211,17 @@ ThemeData buildTheme(Brightness brightness) {
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: p.primary,
       foregroundColor: p.onPrimary,
+      elevation: 0,
+      focusElevation: 0,
+      hoverElevation: 0,
+      highlightElevation: 0,
+      disabledElevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(TsRadius.lg)),
     ),
     // BG-0008 + DESIGN_SYSTEM "Biểu tượng trên nền trạng thái": đặt CẢ viên chỉ báo và màu biểu tượng/nhãn theo
     // WidgetState.selected. Thiếu iconTheme thì M3 lấy onSecondaryContainer (trắng) trên viên nhạt ⇒ tab đang chọn mất hình.
     navigationBarTheme: NavigationBarThemeData(
+      elevation: 0,
       backgroundColor: p.bgSurface,
       indicatorColor: navIndicator(p),
       surfaceTintColor: Colors.transparent,
@@ -206,6 +235,7 @@ ThemeData buildTheme(Brightness brightness) {
       ),
     ),
     navigationRailTheme: NavigationRailThemeData(
+      elevation: 0,
       backgroundColor: p.bgSurface,
       indicatorColor: navIndicator(p),
       selectedIconTheme: IconThemeData(color: p.primary),
@@ -215,6 +245,8 @@ ThemeData buildTheme(Brightness brightness) {
     ),
     // Chip đang chọn dùng cùng nền nhạt như viên điều hướng: biểu tượng avatar/dấu chọn màu primary vẫn nhìn rõ.
     chipTheme: ChipThemeData(
+      elevation: 0,
+      pressElevation: 0,
       selectedColor: navIndicator(p),
       checkmarkColor: p.primary,
       // Chip bị vô hiệu giữ vẻ mờ 38% của M3.
@@ -238,6 +270,7 @@ ThemeData buildTheme(Brightness brightness) {
     switchTheme: SwitchThemeData(trackOutlineColor: WidgetStatePropertyAll(p.borderControl)),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
+      elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(TsRadius.md)),
     ),
   );
